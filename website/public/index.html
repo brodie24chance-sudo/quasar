@@ -41,6 +41,21 @@ img,video{display:block;max-width:100%}
 .wrap{max-width:1200px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
 
 /* ---------- navigation: a translucent layer the page scrolls under ---------- */
+/* a quiet notice about download warnings, above everything; can be hidden */
+.notice{background:var(--card);border-bottom:1px solid var(--line);font-size:.8125rem;color:var(--sub);padding-top:env(safe-area-inset-top,0px)}
+.notice .wrap{display:flex;align-items:flex-start;gap:12px;padding-top:10px;padding-bottom:10px}
+.notice svg{flex:none;width:16px;height:16px;margin-top:2px;color:#e0b34f}
+.notice p{margin:0;flex:1;line-height:1.5}
+.notice b{color:var(--text);font-weight:500}
+.notice a{color:var(--text);text-decoration:underline;text-decoration-color:rgba(237,237,237,.35);text-underline-offset:3px;white-space:nowrap;transition:text-decoration-color .15s var(--ease)}
+.notice a:hover{text-decoration-color:var(--text)}
+.notice button{flex:none;display:grid;place-items:center;width:28px;height:28px;margin:-4px -6px -4px 0;border:0;border-radius:6px;background:none;color:var(--muted);cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.notice button:hover{background:var(--raised);color:var(--text)}
+.notice button:active{transform:scale(.94)}
+.notice button svg{color:inherit;margin:0}
+.notice[hidden]{display:none}
+#faq-warn p+p{margin-top:-8px}
+#faq-warn,section{scroll-margin-top:80px}
 nav.top{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);
   background:rgba(20,20,21,.72);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);
   box-shadow:0 1px 0 transparent;transition:box-shadow .3s var(--ease)}
@@ -217,6 +232,13 @@ footer .brand img{width:18px;height:18px;border-radius:4px}
 </style>
 </head>
 <body>
+<aside class="notice" id="notice" role="note" aria-label="About download warnings">
+  <div class="wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>
+    <p><b>Heads up:</b> Chrome may call the download suspicious, and Windows may show “Windows protected your PC”. Orlune isn't code-signed yet, so it's not recognised. Choose <b>Keep</b>, then <b>More info › Run anyway</b>. <a href="#faq-warn" id="notice-more">How to check your download</a></p>
+    <button type="button" id="notice-x" aria-label="Hide this notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button>
+  </div>
+</aside>
 
 <nav class="top" id="nav">
   <div class="wrap">
@@ -371,8 +393,10 @@ footer .brand img{width:18px;height:18px;border-radius:4px}
     <div class="label">FAQ</div>
     <h2>Questions people ask first</h2>
     <div class="faq">
-      <details><summary>Why does Windows warn me when I run Setup<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
-        <p>Windows shows “Windows protected your PC” for apps it hasn't seen many times yet. Click <kbd>More info</kbd>, then <kbd>Run anyway</kbd>. Setup installs Orlune, then downloads the app files and a model. To check your copy is the real one, its SHA-256 is <code class="hash" data-dl="sha256">113686f6644c87ad2c096838221c05fe901351286a282792da0a1494e991af99</code></p></details>
+      <details id="faq-warn"><summary>Why do Chrome and Windows warn me about Setup<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
+        <p>Orlune isn't signed with a Microsoft-trusted certificate yet, and it's new, so browsers and Windows haven't seen it often. That's what the warnings are about, not anything found in the file.</p>
+        <p><b>In Chrome</b>, if it says the file “isn't commonly downloaded” or “may be dangerous”, open the downloads list, click the file's <kbd>⋮</kbd> menu and choose <kbd>Keep</kbd>. <b>In Windows</b>, if “Windows protected your PC” appears, click <kbd>More info</kbd>, then <kbd>Run anyway</kbd>. Setup then installs Orlune and downloads the app files and a model.</p>
+        <p>To check your copy is the real one, its SHA-256 fingerprint is <code class="hash" data-dl="sha256">785e03d59922bb8f3b178a08705a086cc7807fa973e961b1430e12e71cf29985</code>. In PowerShell, <code class="hash">Get-FileHash .\Orlune-Setup.exe</code> should show the same value.</p></details>
       <details><summary>Does it really work without the internet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
         <p>Yes. Once a model is downloaded, Orlune answers with the network off. Only model downloads, update checks and web search (when you switch it on) go online.</p></details>
       <details><summary>Is it free<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
@@ -410,6 +434,16 @@ footer .brand img{width:18px;height:18px;border-radius:4px}
 <script>
 "use strict";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// download-warning notice: hidden for good once dismissed; its link opens the matching FAQ answer
+(function () {
+  const n = document.getElementById("notice");
+  try { if (localStorage.getItem("notice-signing") === "hidden") n.hidden = true; } catch (e) {}
+  document.getElementById("notice-x").addEventListener("click", () => {
+    n.hidden = true; try { localStorage.setItem("notice-signing", "hidden"); } catch (e) {}
+  });
+  document.getElementById("notice-more").addEventListener("click", () => { const d = document.getElementById("faq-warn"); if (d) d.open = true; });
+})();
 
 // the nav gets its hairline only once content scrolls under it
 (function () {
