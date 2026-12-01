@@ -28,9 +28,11 @@ function parseRange(header: string, size: number): { start: number; end: number 
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
 		const url = new URL(request.url);
-		// one address for the site: www.getorlune.one -> getorlune.one
-		if (url.hostname.startsWith("www.")) {
-			url.hostname = url.hostname.slice(4);
+		// one address for the site: www.getorlune.one and the workers.dev address both go to getorlune.one
+		if (url.hostname.startsWith("www.") || url.hostname.endsWith(".workers.dev")) {
+			url.protocol = "https:";
+			url.hostname = "getorlune.one";
+			url.port = "";
 			return Response.redirect(url.toString(), 301);
 		}
 		if (!url.pathname.startsWith("/video/") || (request.method !== "GET" && request.method !== "HEAD")) {
