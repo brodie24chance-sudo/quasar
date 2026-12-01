@@ -28,10 +28,9 @@ function ensureLogin() {
       $("auth-tab-in").classList.toggle("on", mode === "in"); $("auth-tab-up").classList.toggle("on", mode === "up");
       $("auth-go").textContent = mode === "in" ? "Log in" : "Create account";
       $("auth-sub").textContent = mode === "in" ? "Log in to pick up where you left off." : "Make an account to keep your chats and training.";
-      $("auth-users").hidden = mode !== "in" || !st.users.length; err.textContent = "";
+      err.textContent = ""; document.getElementById("auth").dataset.mode = mode;
     };
-    $("auth-users").innerHTML = "";
-    st.users.forEach((u) => { const b = document.createElement("button"); b.className = "chipbtn"; b.textContent = u; b.onclick = () => { $("auth-name").value = u; $("auth-pw").focus(); }; $("auth-users").appendChild(b); });
+    // account names are never shown or filled in: whoever is at the PC types their own
     $("auth-tab-in").onclick = () => { mode = "in"; paint(); };
     $("auth-tab-up").onclick = () => { mode = "up"; paint(); };
     const go = async () => {
@@ -46,7 +45,7 @@ function ensureLogin() {
     $("auth-go").onclick = go;
     [$("auth-name"), $("auth-pw")].forEach((i) => i.addEventListener("keydown", (e) => e.key === "Enter" && go()));
     paint(); auth.hidden = false;
-    if (st.users.length === 1) { $("auth-name").value = st.users[0]; $("auth-pw").focus(); } else $("auth-name").focus();
+    $("auth-name").value = ""; $("auth-name").focus();
   });
 }
 $("logout").onclick = async () => {
