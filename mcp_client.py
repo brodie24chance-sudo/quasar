@@ -34,7 +34,7 @@ class McpServer:
         threading.Thread(target=self._read_err, daemon=True).start()
         try:
             init = self.request("initialize", {"protocolVersion": PROTOCOL, "capabilities": {},
-                                               "clientInfo": {"name": "Quasar", "version": version}}, timeout=30)
+                                               "clientInfo": {"name": "Orlune", "version": version}}, timeout=30)
             if "error" in init:
                 raise RuntimeError(init["error"].get("message", "initialize failed"))
             self.notify("notifications/initialized", {})
@@ -102,7 +102,7 @@ class McpServer:
                         slot[0].set()
             elif "id" in msg and "method" in msg:  # a request from the server (sampling, roots...): politely decline
                 try:
-                    self._send({"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32601, "message": "Not supported by Quasar"}})
+                    self._send({"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32601, "message": "Not supported by Orlune"}})
                 except Exception:
                     pass
         self._release_all("The tool server stopped.")

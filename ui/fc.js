@@ -46,7 +46,7 @@
   const img = boot.querySelector("img");
   const brand = document.createElement("div"); brand.className = "fc-brand";
   if (img) brand.appendChild(img);
-  const name = document.createElement("span"); name.textContent = "Quasar"; brand.appendChild(name);
+  const name = document.createElement("span"); name.textContent = "Orlune"; brand.appendChild(name);
   boot.prepend(brand);
   const row = document.createElement("div"); row.className = "fc-load";
   row.innerHTML = '<i class="fc-ring"></i>';

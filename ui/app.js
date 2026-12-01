@@ -32,7 +32,7 @@ const fmtN = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2200); }
 
 // only real web and mail links may be clickable: a reply (or a web page it quoted) must never get to run code in the
-// app through a javascript:, data: or file: link, because the page can reach Quasar's backend
+// app through a javascript:, data: or file: link, because the page can reach Orlune's backend
 function safeUrl(href, kinds) {
   try { const u = new URL(String(href || "").trim(), "https://invalid.local/"); return u.hostname !== "invalid.local" && kinds.includes(u.protocol) ? u.href : null; } catch (e) { return null; }
 }
@@ -396,7 +396,7 @@ document.addEventListener("keydown", (e) => {
 
 // ---------- context window ----------
 let lastOutcome = "happy", lastTimings = null, sessionTokens = 0, nCtx = 0, usageSeq = 0;
-const SEG = [["Your messages", "#3b82f6"], ["Quasar replies", "#10b981"], ["System + training", "#d99a1c"], ["Formatting", "#8a8a8a"]];
+const SEG = [["Your messages", "#3b82f6"], ["Orlune replies", "#10b981"], ["System + training", "#d99a1c"], ["Formatting", "#8a8a8a"]];
 const kfmt = (n) => (n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n));
 async function countTokens(text) {
   if (!text) return 0;

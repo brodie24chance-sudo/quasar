@@ -16,7 +16,7 @@ const SX_ICONS = {
   "_": '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.5M12 16h.01"/>',
 };
 // sections, in order, like Claude's: general first, the AI parts, then the app itself
-const SX_ORDER = [["General", ["Answers", "Appearance", "My prompts"]], ["Quasar's AI", ["Models and agents", "Memory", "Voice", "Tools (MCP)", "Scheduled tasks"]], ["App", ["Updates", "Danger zone"]]];
+const SX_ORDER = [["General", ["Answers", "Appearance", "My prompts"]], ["Orlune's AI", ["Models and agents", "Memory", "Voice", "Tools (MCP)", "Scheduled tasks"]], ["App", ["Updates", "Danger zone"]]];
 const SX_RENAME = { "Danger zone": "Data" };
 const sxSvg = (d, s = 17) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 

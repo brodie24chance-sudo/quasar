@@ -1,5 +1,5 @@
 "use strict";
-// Web in normal chat: with the Web switch on, Quasar searches the internet for your message, reads the top pages
+// Web in normal chat: with the Web switch on, Orlune searches the internet for your message, reads the top pages
 // and answers from them with numbered sources [1] [2] you can click. Pages that need JavaScript are loaded in the
 // built-in browser. Agents get the same thing as the web_research tool.
 
@@ -9,7 +9,7 @@ if (!api().web_research) {
 
 // composer switch
 (function () {
-  const b = document.createElement("button"); b.id = "web-toggle"; b.className = "sw"; b.title = "Search the web: Quasar looks your question up, reads the top pages and cites them";
+  const b = document.createElement("button"); b.id = "web-toggle"; b.className = "sw"; b.title = "Search the web: Orlune looks your question up, reads the top pages and cites them";
   b.innerHTML = "<i></i><span>Web</span>";
   ($("check-toggle") || $("math-toggle") || $("img-toggle")).after(b);
   const paint = () => { b.classList.toggle("on", !!state.settings.webChat); b.hidden = state.settings.web === false; };

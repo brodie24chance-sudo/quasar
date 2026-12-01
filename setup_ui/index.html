@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Quasar Setup</title>
+<title>Orlune Setup</title>
 <style>
 :root{--line:#2b2b33;--text:#f4f4f6;--dim:#b9b9c4;--yellow:#f9f1a5;--red:#e74856;--purple:#f3f3f5;--mono:"Cascadia Mono","Cascadia Code",Consolas,monospace}
 *{box-sizing:border-box}
@@ -60,12 +60,12 @@ footer{border-top:1px solid var(--line)}
 </head>
 <body>
 <header class="pywebview-drag-region">
-  <img src="icon.png" alt=""><b>Quasar</b><span id="ver"></span><span class="sp"></span>
+  <img src="icon.png" alt=""><b>Orlune</b><span id="ver"></span><span class="sp"></span>
   <button class="x" id="close">✕</button>
 </header>
 <main>
   <section class="view" id="v-install">
-    <h1 id="i-title">Install Quasar</h1>
+    <h1 id="i-title">Install Orlune</h1>
     <p class="dim">An offline AI that runs entirely on this PC. No account, no internet needed after install.</p>
     <div>
       <p class="dim small" style="margin-bottom:6px">install location</p>
@@ -85,12 +85,12 @@ footer{border-top:1px solid var(--line)}
   </section>
 
   <section class="view" id="v-done">
-    <h1 id="d-title">Quasar is installed</h1>
+    <h1 id="d-title">Orlune is installed</h1>
     <p class="dim" id="d-msg">Find it in the Start menu, or launch it now.</p>
   </section>
 
   <section class="view" id="v-uninstall">
-    <h1>Uninstall Quasar</h1>
+    <h1>Uninstall Orlune</h1>
     <p class="dim">This removes the app and its shortcuts from this PC.</p>
     <div class="kv"><span>installed in</span><span id="u-dir"></span></div>
     <label class="row"><input type="checkbox" id="rm-data"> also delete my chats, settings, training and downloaded models</label>
@@ -112,10 +112,10 @@ footer{border-top:1px solid var(--line)}
 "use strict";
 const $ = (id) => document.getElementById(id);
 if (!window.pywebview) { // browser preview mock
-  let st = { phase: "idle", done: 0, total: 5.6e9, file: "", error: "", dir: "C:/Users/you/AppData/Local/Programs/Quasar" };
+  let st = { phase: "idle", done: 0, total: 5.6e9, file: "", error: "", dir: "C:/Users/you/AppData/Local/Programs/Orlune" };
   const run = () => { st.phase = "download"; st.done = 0; st.speed = 21.4e6; st.eta = 251; st.file = "downloading BODDA-1.gguf"; const i = setInterval(() => { st.done += 3e8; st.eta = Math.round((st.total - st.done) / st.speed); if (st.done >= st.total) { st.done = st.total; st.phase = "done"; clearInterval(i); } }, 300); return true; };
   window.pywebview = { api: { info: async () => ({ mode: location.hash === "#un" ? "uninstall" : "install", version: "1.0.0", dir: st.dir, payload: true, size: 5.76e9, download: 5.63e9, upgrade: false }),
-    pick_folder: async () => "D:/Apps/Quasar", check: async () => "", install: async () => run(), uninstall: async () => run(), progress: async () => ({ ...st }), launch: async () => {}, close: async () => true } };
+    pick_folder: async () => "D:/Apps/Orlune", check: async () => "", install: async () => run(), uninstall: async () => run(), progress: async () => ({ ...st }), launch: async () => {}, close: async () => true } };
   setTimeout(() => window.dispatchEvent(new Event("pywebviewready")), 50);
 }
 const eta = (t) => (t >= 3600 ? Math.floor(t / 3600) + "h " + Math.floor((t % 3600) / 60) + "m" : t >= 60 ? Math.floor(t / 60) + "m " + (t % 60) + "s" : t + "s");
@@ -130,18 +130,18 @@ async function poll() {
     if (s.phase === "error") { Mascot.set("dead"); $("e-msg").textContent = s.error; show("error"); buttons(mode === "install" ? "Try again" : "", "", "Close"); $("foot").textContent = ""; return; }
     if (s.phase === "done") {
       Mascot.set("idle"); Mascot.happy();
-      if (mode === "install") { show("done"); buttons("Launch Quasar", "go", "Close"); }
-      else { $("d-title").textContent = "Quasar was uninstalled"; $("d-msg").textContent = "Thanks for trying it."; show("done"); buttons("Close", "go", ""); }
+      if (mode === "install") { show("done"); buttons("Launch Orlune", "go", "Close"); }
+      else { $("d-title").textContent = "Orlune was uninstalled"; $("d-msg").textContent = "Thanks for trying it."; show("done"); buttons("Close", "go", ""); }
       $("foot").textContent = ""; return;
     }
     $("pct").textContent = pct + "%"; $("bar").style.width = pct + "%";
     const titles = { copy: mode === "install" ? "Installing" : "Uninstalling", download: "Downloading the model", verify: "Checking", finish: "Finishing" };
-    $("p-title").textContent = s.phase === "download" && /^(finding|downloading Quasar)/.test(s.file || "") ? "Downloading Quasar" : (titles[s.phase] || $("p-title").textContent);
+    $("p-title").textContent = s.phase === "download" && /^(finding|downloading Orlune)/.test(s.file || "") ? "Downloading Orlune" : (titles[s.phase] || $("p-title").textContent);
     $("p-bytes").textContent = mode === "install" ? gb(s.done) + " / " + gb(s.total) : "removing files";
     $("p-file").textContent = s.phase === "finish" ? "creating shortcuts" : s.file;
     $("p-speed").textContent = s.phase === "download" && s.speed ? (s.speed / 1e6).toFixed(1) + " MB/s · " + eta(s.eta) + " left" : "";
     $("p-note").textContent = s.note || "";
-    $("foot").textContent = s.phase === "download" ? (/^(finding|downloading Quasar)/.test(s.file || "") ? "keep this window open until Quasar is downloaded" : "you can close this; Setup will continue the download next time") : "do not close this window";
+    $("foot").textContent = s.phase === "download" ? (/^(finding|downloading Orlune)/.test(s.file || "") ? "keep this window open until Orlune is downloaded" : "you can close this; Setup will continue the download next time") : "do not close this window";
     if (s.phase === "download") Mascot.set("work");
     await new Promise((r) => setTimeout(r, 250));
   }
@@ -167,9 +167,9 @@ window.addEventListener("pywebviewready", async () => {
   const i = await api().info(); mode = i.mode; $("ver").textContent = i.version;
   if (mode === "uninstall") { $("u-dir").textContent = i.dir; show("uninstall"); buttons("Uninstall", "bad", "Cancel"); return; }
   $("dir").value = i.dir; $("size").textContent = "needs " + gb(i.size) + " of disk space" + (i.download ? " · downloads " + gb(i.download) + " once, so stay online during install" : " · no download needed");
-  if (i.upgrade) { $("i-title").textContent = "Update Quasar"; }
+  if (i.upgrade) { $("i-title").textContent = "Update Orlune"; }
   show("install"); buttons(i.upgrade ? "Update" : "Install", "go", "Cancel");
-  if (!i.payload) { $("e-msg").textContent = "Setup is damaged. Download Quasar-Setup.exe again."; show("error"); buttons("", "", "Close"); Mascot.set("dead"); }
+  if (!i.payload) { $("e-msg").textContent = "Setup is damaged. Download Orlune-Setup.exe again."; show("error"); buttons("", "", "Close"); Mascot.set("dead"); }
 });
 </script>
 </body>

@@ -16,7 +16,7 @@ const sleepT = (ms) => new Promise((r) => setTimeout(r, ms));
 (function () {
   const boot = $("boot"), log = document.createElement("pre"); log.id = "boot-log"; boot.appendChild(log);
   const line = (t, tag = "ok") => { const d = document.createElement("div"); d.innerHTML = tag === "dim" ? `<span class="dim">      ${esc(t)}</span>` : `<span class="${tag === "wait" ? "dim" : "ok"}">[ ${tag === "wait" ? ".." : "ok"} ]</span> ${esc(t)}`; log.appendChild(d); while (log.children.length > 8) log.firstChild.remove(); };
-  ["quasar // offline ai", "bootloader", "sandbox: python locked down", "engine: llama.cpp"].forEach((t, i) => setTimeout(() => line(t, i ? "ok" : "dim"), 180 + i * 260));
+  ["orlune // offline ai", "bootloader", "sandbox: python locked down", "engine: llama.cpp"].forEach((t, i) => setTimeout(() => line(t, i ? "ok" : "dim"), 180 + i * 260));
   let last = "";
   new MutationObserver(() => { const m = $("boot-msg").textContent.trim(); if (m && m !== last) { last = m; line(m, /^ready/i.test(m) ? "ok" : "wait"); } }).observe($("boot-msg"), { childList: true, characterData: true, subtree: true });
 })();
@@ -29,7 +29,7 @@ function typeInto(el, parts, speed = 22) {
 const baseBannerT = bannerNode;
 bannerNode = function () {
   const d = baseBannerT(), sub = document.createElement("div"); sub.className = "greet-sub"; d.appendChild(sub);
-  const s = lastStatus || {}; setTimeout(() => typeInto(sub, [`quasar v${s.version || ""} · ${s.model || "no model"} · ${(s.mode || "").toLowerCase() || "gpu"} · offline`]), 500);
+  const s = lastStatus || {}; setTimeout(() => typeInto(sub, [`orlune v${s.version || ""} · ${s.model || "no model"} · ${(s.mode || "").toLowerCase() || "gpu"} · offline`]), 500);
   return d;
 };
 const baseUserNodeT = userNode;
@@ -41,7 +41,7 @@ $("ps").textContent = "❯";
 // ---------- one consistent composer: every control is the same kind of pill ----------
 (function () {
   const wrap = document.createElement("div"); wrap.className = "sel";
-  wrap.innerHTML = `<button id="chatmode-btn" class="pill" title="What Quasar does with your message"></button><div id="chatmode-menu" class="menu" hidden></div>`;
+  wrap.innerHTML = `<button id="chatmode-btn" class="pill" title="What Orlune does with your message"></button><div id="chatmode-menu" class="menu" hidden></div>`;
   $("attach-btn").after(wrap);
   $("attach-btn").textContent = "+"; $("attach-btn").classList.add("pill");
   $("chatmode-btn").onclick = (e) => { e.stopPropagation(); const m = $("chatmode-menu"); if (!m.hidden) { m.hidden = true; return; } paintChatMenu(); m.hidden = false; };
@@ -175,7 +175,7 @@ $("messages").addEventListener("click", (e) => {
   const b = document.createElement("button"); b.id = "sum-chat"; b.textContent = "summarize"; b.title = "A short summary of this whole chat"; b.hidden = true; $("dl-chip").before(b);
   b.onclick = async () => {
     const c = cur(); if (!c || generating || c.sumBusy) return;
-    const text = c.messages.filter((m) => !m.kind || m.kind === "imagine").slice(-30).map((m) => (m.role === "user" ? "You: " : "Quasar: ") + (m.content || "")).join("\n\n");
+    const text = c.messages.filter((m) => !m.kind || m.kind === "imagine").slice(-30).map((m) => (m.role === "user" ? "You: " : "Orlune: ") + (m.content || "")).join("\n\n");
     c.sumBusy = true; c.summary = ""; c.sumHidden = false; paintChatSum(); Mascot.set("think");
     try { c.summary = await streamSummary(text, (t) => { c.summary = t; paintChatSum(); }); } catch (e) { c.summary = "Could not summarize: " + e.message; }
     c.sumBusy = false; paintChatSum(); save(); Mascot.set("idle"); Mascot.happy();

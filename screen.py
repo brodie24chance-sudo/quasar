@@ -1,4 +1,4 @@
-"""Screenshots and global hotkeys for Quasar, using only Windows' own APIs (no extra libraries).
+"""Screenshots and global hotkeys for Orlune, using only Windows' own APIs (no extra libraries).
 capture_png(): the whole virtual screen (all monitors) as PNG bytes, sharp on scaled displays.
 Hotkeys: Ctrl+Alt+Q opens a quick question (with the copied text), Ctrl+Alt+S asks about the screen."""
 import ctypes
@@ -104,7 +104,7 @@ class Hotkeys:
 
 
 def bring_to_front(title):
-    """Restore and focus the Quasar window (Windows only lets a background app do this right after a hotkey)."""
+    """Restore and focus the Orlune window (Windows only lets a background app do this right after a hotkey)."""
     hwnd = user32.FindWindowW(None, title)
     if hwnd:
         user32.ShowWindow(hwnd, 9)  # SW_RESTORE

@@ -105,17 +105,17 @@ paletteActions = function () {
   return A;
 };
 
-// ---------- keep my model: Quasar never swaps the chat model by itself ----------
+// ---------- keep my model: Orlune never swaps the chat model by itself ----------
 (function () {
   const l = document.createElement("label"); l.className = "row wide";
-  l.innerHTML = `<input id="set-lock" type="checkbox"><span>Never switch models by itself<small>Quasar always uses the model you picked. If it can't load, you get a message instead of a silent swap to another model. Quasar never chooses a model from how hard your question is.</small></span>`;
+  l.innerHTML = `<input id="set-lock" type="checkbox"><span>Never switch models by itself<small>Orlune always uses the model you picked. If it can't load, you get a message instead of a silent swap to another model. Orlune never chooses a model from how hard your question is.</small></span>`;
   $("p-settings").insertBefore(l, $("delete-all"));
   $("set-lock").onchange = (e) => { state.settings.lock = e.target.checked; api().set_model_lock && api().set_model_lock(e.target.checked); save(); };
   const baseApplyLock = applySettings;
   applySettings = function () { baseApplyLock(); const on = state.settings.lock !== false; $("set-lock").checked = on; api().set_model_lock && api().set_model_lock(on); };
 })();
 
-// ---------- point Quasar at a file or folder (File Helper agent) ----------
+// ---------- point Orlune at a file or folder (File Helper agent) ----------
 async function pointAt(kind) {
   if (generating) return toast("Wait for the reply to finish first");
   const agent = agentById("files"); if (!agent) return toast("The File Helper agent is missing");
@@ -135,7 +135,7 @@ async function pointAt(kind) {
   b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   $("attach-btn").after(b);
   const menu = document.createElement("div"); menu.id = "point-menu"; menu.hidden = true;
-  menu.innerHTML = `<div class="pm-h">Work with…</div><button data-k="file">A file…<span>PDF, Word, Excel, text, code, logs, any size</span></button><button data-k="folder">A folder…<span>explore, search and summarize, any size</span></button><div class="pm-f">Quasar reads it. It asks before it changes anything.</div>`;
+  menu.innerHTML = `<div class="pm-h">Work with…</div><button data-k="file">A file…<span>PDF, Word, Excel, text, code, logs, any size</span></button><button data-k="folder">A folder…<span>explore, search and summarize, any size</span></button><div class="pm-f">Orlune reads it. It asks before it changes anything.</div>`;
   document.body.appendChild(menu);
   const show = () => { const r = b.getBoundingClientRect(); menu.style.left = Math.max(8, r.left) + "px"; menu.style.bottom = (window.innerHeight - r.top + 8) + "px"; menu.hidden = !menu.hidden; };
   b.onclick = (e) => { e.stopPropagation(); show(); };

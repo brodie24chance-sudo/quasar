@@ -35,7 +35,7 @@ from version import VERSION as APP_VERSION
 from version import UPDATE_REPO
 
 APP_NAME = "Moku"            # internal: data folder, exe and update file names stay the same
-DISPLAY_NAME = "Quasar"      # what people see
+DISPLAY_NAME = "Orlune"      # what people see
 FROZEN = getattr(sys, "frozen", False)
 APP_DIR = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
 UI_DIR = os.path.join(getattr(sys, "_MEIPASS", APP_DIR), "ui")
@@ -303,7 +303,7 @@ class ServerManager:
         """Go back to a model that works instead of leaving the app stuck."""
         good = None if MODEL_LOCK else fallback_model(avoid=bad)
         if MODEL_LOCK and self._cur(gen):
-            self.state, self.message = "error", why + " Quasar will not switch models by itself. Open Models and pick one."
+            self.state, self.message = "error", why + " Orlune will not switch models by itself. Open Models and pick one."
             return
         if good and self._cur(gen):
             self.notice = why + f" Switched back to {os.path.basename(good)[:-5]}."
@@ -543,7 +543,7 @@ class Api:
 
     # --- updates (Moku-Update-vX.Y.Z.zip)
     def update_pick(self):
-        picked = WINDOW.create_file_dialog(webview.OPEN_DIALOG, file_types=("Quasar update (*.zip)",)) if WINDOW else None
+        picked = WINDOW.create_file_dialog(webview.OPEN_DIALOG, file_types=("Orlune update (*.zip)",)) if WINDOW else None
         if not picked:
             return {"ok": False, "error": ""}
         return UPDATES.check(picked[0] if isinstance(picked, (list, tuple)) else picked)
@@ -773,7 +773,7 @@ class Api:
                                env=dict(os.environ, MOKU_IN=tmp, MOKU_OUT=out), capture_output=True,
                                creationflags=CREATE_NO_WINDOW, timeout=30)
             if not os.path.isfile(out):
-                return {"ok": False, "error": "That file is not an image Quasar can read."}
+                return {"ok": False, "error": "That file is not an image Orlune can read."}
             return {"ok": True, "id": iid}
         except subprocess.TimeoutExpired:
             return {"ok": False, "error": "Converting that picture took too long."}
@@ -848,18 +848,18 @@ class Api:
 
     def web_search(self, query, n=5):
         if not WEB_ALLOWED:
-            return {"ok": False, "text": "Web access is switched off in Quasar's settings."}
+            return {"ok": False, "text": "Web access is switched off in Orlune's settings."}
         return {"ok": True, "text": webtools.search(query, n)}
 
     def web_fetch(self, url):
         if not WEB_ALLOWED:
-            return {"ok": False, "text": "Web access is switched off in Quasar's settings."}
+            return {"ok": False, "text": "Web access is switched off in Orlune's settings."}
         return {"ok": True, "text": webtools.fetch(url)}
 
     def web_research(self, query, pages=3):
         """Search and read the top pages in one go; returns the text plus numbered sources for citing."""
         if not WEB_ALLOWED:
-            return {"ok": False, "text": "Web access is switched off in Quasar's settings.", "sources": []}
+            return {"ok": False, "text": "Web access is switched off in Orlune's settings.", "sources": []}
         return webtools.research(query, max(1, min(int(pages or 3), 5)))
 
     # --- agent workspace (a folder the user picked; writes only after the user approves each one)
@@ -1002,7 +1002,7 @@ class Api:
         for r in RECOMMENDED:
             why = []
             if r["use"] == "code" and prof["coder"]:
-                why.append("You use Quasar a lot for code")
+                why.append("You use Orlune a lot for code")
             if r["use"] == "fast" and SPECS.fit(r["size"])[0] == "great" and SPECS.fit(5627044704)[0] != "great":
                 why.append("BODDA-1 is heavy for this PC; this one runs smoothly")
             if r["use"] == "fast" and not why:
@@ -1035,7 +1035,7 @@ class Api:
 
     # --- screen, OCR, MCP tool servers
     def screen_capture(self, hide=True):
-        """A PNG of the monitor the mouse is on, as base64. Quasar hides itself for a moment so it is not in the picture."""
+        """A PNG of the monitor the mouse is on, as base64. Orlune hides itself for a moment so it is not in the picture."""
         try:
             if hide and WINDOW:
                 WINDOW.minimize(); time.sleep(0.45)
@@ -1053,7 +1053,7 @@ class Api:
     def ocr_image_data(self, b64):
         """Read the text in a picture the page holds (pasted or attached)."""
         import tempfile
-        path = os.path.join(tempfile.gettempdir(), "quasar_ocr_input.png")
+        path = os.path.join(tempfile.gettempdir(), "orlune_ocr_input.png")
         if len(str(b64)) > 40 * 1024 * 1024 * 4 // 3 + 64:
             return {"ok": False, "error": "That picture is too big to read (over 40 MB)."}
         try:
@@ -1091,7 +1091,7 @@ class Api:
     def mcp_call(self, server, tool, args):
         return MCP.call(server, tool, args if isinstance(args, dict) else {})
 
-    # --- voice: talk to Quasar (whisper.cpp) and natural voice replies (Piper), both optional downloads
+    # --- voice: talk to Orlune (whisper.cpp) and natural voice replies (Piper), both optional downloads
     def voice_status(self):
         inst = {}
         for kind in ("listen", "speak"):
@@ -1302,7 +1302,7 @@ def render_page(url, settle=1.8):
     w = None
     try:
         loaded = threading.Event()
-        w = webview.create_window("Quasar page reader", url, hidden=True, width=1280, height=900, focus=False)
+        w = webview.create_window("Orlune page reader", url, hidden=True, width=1280, height=900, focus=False)
         w.events.loaded += lambda: loaded.set()
         if not loaded.wait(20):
             return None
@@ -1417,21 +1417,31 @@ def _files_selftest():
     return {"pdf": (r1.get("text") or r1.get("error") or "")[:70], "docx": (r2.get("text") or r2.get("error") or "")[:70]}
 
 
+OLD_EXES = ("Moku.exe", "Quasar.exe")   # earlier names of the program; update zips still carry copies for old updaters
+OLD_LINKS = ("Moku.lnk", "Quasar.lnk")
+
+
 def rename_shortcuts():
-    """The app was called Moku before: rename its Start menu / desktop shortcuts and its entry in Installed apps."""
+    """The app was called Moku, then Quasar: point its Start menu / desktop shortcuts and its Installed apps entry at
+    Orlune.exe, and remove the old program copies once it runs under its own name."""
     if not FROZEN:
         return
     try:
         import ctypes
         import winreg
-        exe = os.path.join(APP_DIR, "Quasar.exe")
+        exe = os.path.join(APP_DIR, "Orlune.exe")
         if not os.path.isfile(exe):
             return
         buf = ctypes.create_unicode_buffer(260)
         for csidl in (0x02, 0x10):  # Start menu programs, desktop
             ctypes.windll.shell32.SHGetFolderPathW(None, csidl, None, 0, buf)
-            old, new = os.path.join(buf.value, "Moku.lnk"), os.path.join(buf.value, DISPLAY_NAME + ".lnk")
-            if os.path.isfile(old):
+            new = os.path.join(buf.value, DISPLAY_NAME + ".lnk")
+            for old in [os.path.join(buf.value, n) for n in OLD_LINKS]:
+                if not os.path.isfile(old):
+                    continue
+                if os.path.isfile(new):  # already made: just drop the old one
+                    os.remove(old)
+                    continue
                 env = dict(os.environ, Q_LNK=new, Q_EXE=exe, Q_DIR=APP_DIR)
                 ps = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:Q_LNK);$s.TargetPath=$env:Q_EXE;"
                       "$s.WorkingDirectory=$env:Q_DIR;$s.IconLocation=$env:Q_EXE;$s.Save()")
@@ -1446,14 +1456,25 @@ def rename_shortcuts():
             winreg.SetValueEx(k, "DisplayIcon", 0, winreg.REG_SZ, exe)
     except Exception:
         pass
-    old_exe = os.path.join(APP_DIR, "Moku.exe")
-    if os.path.isfile(old_exe) and os.path.isfile(os.path.join(APP_DIR, "Quasar.exe")):
+    if not os.path.isfile(os.path.join(APP_DIR, "Orlune.exe")):
+        return
+    running_new = os.path.basename(sys.executable).lower() == "orlune.exe"
+    for name in OLD_EXES:
+        old_exe = os.path.join(APP_DIR, name)
+        if not os.path.isfile(old_exe) or os.path.basename(sys.executable).lower() == name.lower():
+            if os.path.isfile(old_exe):  # this is the copy that is running right now: hide it, remove it next time
+                try:
+                    import ctypes
+                    ctypes.windll.kernel32.SetFileAttributesW(old_exe, 0x02)
+                except Exception:
+                    pass
+            continue
         try:
-            if os.path.basename(sys.executable).lower() == "quasar.exe":
+            if running_new:
                 os.remove(old_exe)
             else:
                 import ctypes
-                ctypes.windll.kernel32.SetFileAttributesW(old_exe, 0x02)  # running as Moku.exe: just hide it
+                ctypes.windll.kernel32.SetFileAttributesW(old_exe, 0x02)
         except Exception:
             pass
 
@@ -1497,7 +1518,7 @@ def main():
     global HOTKEYS
 
     def on_hotkey(name):
-        """Ctrl+Alt+Q: quick question about the copied text. Ctrl+Alt+S: ask about the screen (captured before Quasar shows)."""
+        """Ctrl+Alt+Q: quick question about the copied text. Ctrl+Alt+S: ask about the screen (captured before Orlune shows)."""
         try:
             payload = {"kind": name}
             if name == "quick":

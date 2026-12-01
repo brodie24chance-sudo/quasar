@@ -1,10 +1,10 @@
 "use strict";
-// Run buttons on code blocks. Python runs in Quasar's locked-down Python; JavaScript runs in a sandboxed
+// Run buttons on code blocks. Python runs in Orlune's locked-down Python; JavaScript runs in a sandboxed
 // Worker inside a sandboxed iframe with no network, so even an endless loop cannot freeze the app.
 
 if (!api().code_run) { // preview mock
   Object.assign(api(), {
-    code_run: async (code, full) => { await sleep(500); if (/open\(r?['"]C:/.test(code) && !full) return { ok: false, output: "PermissionError: Quasar sandbox: opening C:\\... is not allowed here.", exit: 0, ms: 120, blocked: true, full: false, folder: "", files: [] };
+    code_run: async (code, full) => { await sleep(500); if (/open\(r?['"]C:/.test(code) && !full) return { ok: false, output: "PermissionError: Orlune sandbox: opening C:\\... is not allowed here.", exit: 0, ms: 120, blocked: true, full: false, folder: "", files: [] };
       return { ok: true, output: "285 3.141592653589793", exit: 0, ms: 113, blocked: false, full: !!full, folder: "C:/x", files: [] }; },
     code_stop: async () => true, code_folder: async () => true,
   });
@@ -33,7 +33,7 @@ function outHTML(r, kind) {
     : `${r.ok ? "Ran" : r.timed_out ? "Stopped" : "Failed"} in ${(r.ms / 1000).toFixed(2)}s · ${where}`;
   const acts = r.running ? `<button class="ro-stop">Stop</button>`
     : `${r.blocked && kind === "py" ? '<button class="ro-full" title="Run again without the sandbox limits">Run with full access</button>' : ""}${r.files && r.files.length ? '<button class="ro-open">Open output folder</button>' : ""}<button class="ro-x" title="Hide output">✕</button>`;
-  return `<div class="runout ${state}"><div class="ro-h"><span>${head}</span><span class="ro-acts">${acts}</span></div>${r.running ? "" : `<pre>${esc(r.output || "")}</pre>`}${r.blocked && !r.full ? '<div class="ro-note">Quasar blocked something this code tried to do. Windows stops locked-down code changing files outside its own folder and starting programs; Quasar\'s own checks also stop it reading your other files and using the internet.</div>' : ""}${r.files && r.files.length ? `<div class="ro-note">Files made: ${esc(r.files.join(", "))}</div>` : ""}</div>`;
+  return `<div class="runout ${state}"><div class="ro-h"><span>${head}</span><span class="ro-acts">${acts}</span></div>${r.running ? "" : `<pre>${esc(r.output || "")}</pre>`}${r.blocked && !r.full ? '<div class="ro-note">Orlune blocked something this code tried to do. Windows stops locked-down code changing files outside its own folder and starting programs; Orlune\'s own checks also stop it reading your other files and using the internet.</div>' : ""}${r.files && r.files.length ? `<div class="ro-note">Files made: ${esc(r.files.join(", "))}</div>` : ""}</div>`;
 }
 function attachRuns(node, m) {
   if (!m || !m.runs) return;

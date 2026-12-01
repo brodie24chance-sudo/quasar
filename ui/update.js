@@ -29,8 +29,8 @@ async function onUpdateFile(path) {
   U.info = r;
   const notes = (r.notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
   const warn = r.newer ? "" : r.same ? `<p class="sub">You already have v${esc(r.version)}. Installing it again repairs the app.</p>` : `<p class="msg-err">This is older than your version (v${esc(r.current)}). Installing it goes back to v${esc(r.version)}.</p>`;
-  upModal(`<h2>Quasar v${esc(r.version)}</h2><p class="sub">You have v${esc(r.current)}${r.size ? " · " + gb(r.size) : ""}</p>${notes ? `<ul class="upd-notes">${notes}</ul>` : ""}${warn}
-    <p class="sub small">Your account, chats, training and models stay exactly as they are. Quasar restarts once to finish.</p>
+  upModal(`<h2>Orlune v${esc(r.version)}</h2><p class="sub">You have v${esc(r.current)}${r.size ? " · " + gb(r.size) : ""}</p>${notes ? `<ul class="upd-notes">${notes}</ul>` : ""}${warn}
+    <p class="sub small">Your account, chats, training and models stay exactly as they are. Orlune restarts once to finish.</p>
     <div class="acts"><span class="spacer"></span><button class="btn" id="up-no">Not now</button><button class="btn go" id="up-go">${r.newer ? "Update" : "Install anyway"}</button></div>`);
   $("up-no").onclick = upClose; $("up-go").onclick = () => installUpdate(r.path);
   Mascot.emote("happy", 8);
@@ -45,13 +45,13 @@ async function installUpdate(path, remote) {
   if (!started.ok) { Mascot.set("idle"); upModal(`<h2>Update not started</h2><p class="sub">Another update is already running.</p><div class="acts"><span class="spacer"></span><button class="btn go" id="up-ok">OK</button></div>`); $("up-ok").onclick = upClose; return; }
   for (;;) {
     const s = await api().update_progress(), pct = s.total ? Math.floor((s.done / s.total) * 100) : 0;
-    if (s.phase === "error") { Mascot.set("idle"); Mascot.emote("hurt", 18); upModal(`<h2>Update failed</h2><p class="msg-err">${esc(s.error)}</p><p class="sub small">Nothing was changed. Quasar is still on v${esc(U.info.current)}.</p><div class="acts"><span class="spacer"></span><button class="btn go" id="up-ok">OK</button></div>`); $("up-ok").onclick = upClose; return; }
-    $("up-t").textContent = s.phase === "download" ? "Downloading the update" : s.phase === "unpack" ? "Installing" : s.phase === "ready" ? "Restarting Quasar" : "Checking the update";
+    if (s.phase === "error") { Mascot.set("idle"); Mascot.emote("hurt", 18); upModal(`<h2>Update failed</h2><p class="msg-err">${esc(s.error)}</p><p class="sub small">Nothing was changed. Orlune is still on v${esc(U.info.current)}.</p><div class="acts"><span class="spacer"></span><button class="btn go" id="up-ok">OK</button></div>`); $("up-ok").onclick = upClose; return; }
+    $("up-t").textContent = s.phase === "download" ? "Downloading the update" : s.phase === "unpack" ? "Installing" : s.phase === "ready" ? "Restarting Orlune" : "Checking the update";
     $("up-pct").textContent = pct + "%"; $("up-bar").style.width = pct + "%"; $("up-f").textContent = s.phase === "download" ? gb(s.done) + " / " + gb(s.total) : (s.file || "");
     if (s.phase === "ready") break;
     await sleep(200);
   }
-  $("up-f").textContent = "Quasar will close and open again in a few seconds.";
+  $("up-f").textContent = "Orlune will close and open again in a few seconds.";
   Mascot.set("idle"); Mascot.happy();
   await sleep(900);
   const a = await api().update_apply();
@@ -94,13 +94,13 @@ async function checkOnline(manual) {
   U.info = r; U.online = r.newer ? r : null; btn.classList.toggle("has", !!r.newer);
   btn.title = r.newer ? "Update available: v" + r.version : "Check for updates";
   if (!r.newer) { if (manual) { toast("You're up to date (v" + r.current + ")"); Mascot.emote("happy", 8); } return; }
-  if (!manual) { toast("Quasar v" + r.version + " is available. Click Updates at the top."); return; }
+  if (!manual) { toast("Orlune v" + r.version + " is available. Click Updates at the top."); return; }
   showOnline(r);
 }
 function showOnline(r) {
   const notes = (r.notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
-  upModal(`<h2>Quasar v${esc(r.version)} is available</h2><p class="sub">You have v${esc(r.current)}${r.size ? " · " + gb(r.size) + " to download" : ""}</p>${notes ? `<ul class="upd-notes">${notes}</ul>` : ""}
-    <p class="sub small">Quasar checks the download against its checksum before installing. Your account, chats, training and models stay exactly as they are. Quasar restarts once to finish.</p>
+  upModal(`<h2>Orlune v${esc(r.version)} is available</h2><p class="sub">You have v${esc(r.current)}${r.size ? " · " + gb(r.size) + " to download" : ""}</p>${notes ? `<ul class="upd-notes">${notes}</ul>` : ""}
+    <p class="sub small">Orlune checks the download against its checksum before installing. Your account, chats, training and models stay exactly as they are. Orlune restarts once to finish.</p>
     <div class="acts"><span class="spacer"></span><button class="btn" id="up-no">Not now</button><button class="btn go" id="up-go">Download and update</button></div>`);
   $("up-no").onclick = upClose; $("up-go").onclick = () => { if (generating) return toast("Wait for the reply to finish first"); installUpdate("", true); };
   Mascot.emote("happy", 8);
@@ -109,7 +109,7 @@ $("upd-btn").onclick = () => (U.online ? showOnline(U.online) : checkOnline(true
 (function () {
   const sec = $("upd-sec");
   const box = document.createElement("div");
-  box.innerHTML = `<label class="row wide"><input id="set-updauto" type="checkbox"><span>Check for updates when Quasar starts<small>Off by default. Quasar contacts GitHub only for this check; nothing about you is sent.</small></span></label>
+  box.innerHTML = `<label class="row wide"><input id="set-updauto" type="checkbox"><span>Check for updates when Orlune starts<small>Off by default. Orlune contacts GitHub only for this check; nothing about you is sent.</small></span></label>
     <label class="sub small" style="display:block;margin-top:8px">Update source (GitHub, owner/name)<input id="set-updrepo" class="upd-src" placeholder="owner/moku" spellcheck="false"></label>
     <button class="btn" id="upd-now" style="margin-top:8px">Check for updates now</button>`;
   sec.appendChild(box);
@@ -124,7 +124,7 @@ $("upd-btn").onclick = () => (U.online ? showOnline(U.online) : checkOnline(true
 // drag overlay text: images attach, zips update
 window.addEventListener("dragenter", (e) => {
   const zip = [...(e.dataTransfer?.items || [])].some((i) => /zip/.test(i.type));
-  if (zip) { $("drop").hidden = false; $("drop").querySelector("b").textContent = "Drop to update Quasar"; $("drop").querySelector("span").textContent = "Moku-Update zip"; }
+  if (zip) { $("drop").hidden = false; $("drop").querySelector("b").textContent = "Drop to update Orlune"; $("drop").querySelector("span").textContent = "Moku-Update zip"; }
   else { $("drop").querySelector("b").textContent = "Drop to attach"; $("drop").querySelector("span").textContent = "images are shown to the model"; }
 });
 window.addEventListener("drop", () => { $("drop").hidden = true; });

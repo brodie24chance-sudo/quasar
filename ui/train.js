@@ -69,18 +69,18 @@ async function refreshKB() {
   $("kb-total").textContent = sources.length
     ? on.length + " of " + sources.length + " sources active · " + on.reduce((a, s) => a + s.files, 0) + " files · " + on.reduce((a, s) => a + s.chunks, 0) + " chunks · " + kfmtB(on.reduce((a, s) => a + s.chars, 0))
     : "nothing added yet";
-  el.innerHTML = sources.length ? "" : '<div class="empty">Add a project folder, some files, or paste text. Quasar reads them and looks up the relevant parts whenever you ask something.</div>';
+  el.innerHTML = sources.length ? "" : '<div class="empty">Add a project folder, some files, or paste text. Orlune reads them and looks up the relevant parts whenever you ask something.</div>';
   sources.forEach((s) => {
     const d = document.createElement("div"); d.className = "card src" + (s.enabled ? "" : " off");
     d.innerHTML = '<div class="row1"><span class="nm">' + esc(s.name) + '</span><span class="badge">' + s.kind + "</span></div>" +
-      '<div class="dim small path">' + esc(s.path || "pasted into Quasar") + "</div>" +
+      '<div class="dim small path">' + esc(s.path || "pasted into Orlune") + "</div>" +
       '<div class="stats"><span><b>' + s.files + "</b> files</span><span><b>" + s.chunks + "</b> chunks</span><span><b>" + kfmtB(s.chars) + "</b></span>" + (s.skipped ? "<span><b>" + s.skipped + "</b> skipped</span>" : "") + "</div>" +
       '<div class="acts"><button class="opt tg">' + (s.enabled ? "active" : "paused") + "</button>" + (s.kind !== "text" ? '<button class="opt rs">re-read</button>' : "") + '<button class="opt rm">remove</button></div>';
     d.querySelector(".tg").classList.toggle("on", s.enabled);
     d.querySelector(".tg").onclick = async () => { await api().kb_toggle(s.id, !s.enabled); refreshKB(); };
     const rs = d.querySelector(".rs");
     if (rs) rs.onclick = async () => { rs.textContent = "reading..."; const r = await api().kb_resync(s.id); toast(r.ok ? "re-read " + r.files + " files" : r.error); refreshKB(); };
-    d.querySelector(".rm").onclick = async () => { if (!confirm("Remove " + s.name + " from Quasar's knowledge? Your files are not touched.")) return; await api().kb_remove(s.id); refreshKB(); };
+    d.querySelector(".rm").onclick = async () => { if (!confirm("Remove " + s.name + " from Orlune's knowledge? Your files are not touched.")) return; await api().kb_remove(s.id); refreshKB(); };
     el.appendChild(d);
   });
 }
@@ -104,7 +104,7 @@ $("kb-paste-save").onclick = async () => {
 // ---------- examples + rules ----------
 function renderExamples() {
   const tr = T(), el = $("ex-list");
-  el.innerHTML = tr.examples.length ? "" : '<div class="empty">Show Quasar a question and the exact kind of answer you want. It copies the style, length and format in every chat.</div>';
+  el.innerHTML = tr.examples.length ? "" : '<div class="empty">Show Orlune a question and the exact kind of answer you want. It copies the style, length and format in every chat.</div>';
   tr.examples.forEach((e, i) => {
     const d = document.createElement("div"); d.className = "card ex" + (e.on ? "" : " off");
     d.innerHTML = '<label>when asked<textarea rows="2" class="q"></textarea></label><label>answer like this<textarea rows="4" class="a"></textarea></label>' +
@@ -121,7 +121,7 @@ function renderExamples() {
 }
 function renderRules() {
   const tr = T(), el = $("rule-list");
-  el.innerHTML = tr.rules.length ? "" : '<div class="empty">Short instructions Quasar follows in every reply. One per line, like "Use Python 3.12" or "Never use semicolons in Lua".</div>';
+  el.innerHTML = tr.rules.length ? "" : '<div class="empty">Short instructions Orlune follows in every reply. One per line, like "Use Python 3.12" or "Never use semicolons in Lua".</div>';
   tr.rules.forEach((r, i) => {
     const d = document.createElement("div"); d.className = "rule" + (r.on ? "" : " off");
     d.innerHTML = '<button class="opt tg">' + (r.on ? "on" : "off") + '</button><input spellcheck="false"><button class="x rm">✕</button>';
@@ -148,8 +148,8 @@ async function runTest() {
   if (!q) return;
   el.innerHTML = '<div class="empty">searching<span class="dots"></span></div>';
   const r = await api().kb_search(q, T().k);
-  if (!r.results.length) { el.innerHTML = '<div class="empty">Nothing matched. Quasar would answer this from its own knowledge only.</div>'; Mascot.emote("confused", 16); return; }
-  el.innerHTML = '<div class="dim small">Quasar would read these ' + r.results.length + " chunks before answering:</div>";
+  if (!r.results.length) { el.innerHTML = '<div class="empty">Nothing matched. Orlune would answer this from its own knowledge only.</div>'; Mascot.emote("confused", 16); return; }
+  el.innerHTML = '<div class="dim small">Orlune would read these ' + r.results.length + " chunks before answering:</div>";
   r.results.forEach((h, i) => {
     const d = document.createElement("div"); d.className = "card hit";
     d.innerHTML = '<div class="row1"><span class="nm">' + (i + 1) + ". " + esc(h.file) + '<span class="dim">:' + h.line + '</span></span><span class="badge">score ' + h.score + "</span></div>" +

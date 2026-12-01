@@ -6,7 +6,7 @@ if (!api().pc_specs) {
   Object.assign(api(), {
     pc_specs: async () => ({ cpu: "AMD Ryzen 7 7700X 8-Core Processor", cores: 16, ram: 34359738368, gpu: "Intel(R) Arc(TM) B580 Graphics", vram: 12706643968, tier: "Strong: 7 to 14B models run fast on your graphics card" }),
     recommendations: async () => ({ profile: { coder: true }, models: [
-      { id: "qwen25-coder-7b", name: "Qwen2.5 Coder 7B", use: "code", size: 4.68e9, about: "Trained mainly on code. Writes, explains and fixes code well; weaker at general chat.", fit: ["great", "Runs fully on your graphics card"], why: ["You use Quasar a lot for code"], for_you: true, installed: false, download: null },
+      { id: "qwen25-coder-7b", name: "Qwen2.5 Coder 7B", use: "code", size: 4.68e9, about: "Trained mainly on code. Writes, explains and fixes code well; weaker at general chat.", fit: ["great", "Runs fully on your graphics card"], why: ["You use Orlune a lot for code"], for_you: true, installed: false, download: null },
       { id: "qwen35-4b", name: "Qwen3.5 4B", use: "fast", size: 2.74e9, about: "Half the size of BODDA-1 and about twice as fast.", fit: ["great", "Runs fully on your graphics card"], why: ["Quicker replies when you don't need the big model"], for_you: false, installed: false, download: null }] }),
     rec_get: async () => ({ ok: true }), rec_cancel: async () => true, set_turbo: async () => ({ reloading: false }),
   });
@@ -29,7 +29,7 @@ function modeNote() { return curMode().note; }
 (function buildModePicker() {
   const t = $("think-toggle"); t.hidden = true; t.classList.add("gone");
   const wrap = document.createElement("div"); wrap.className = "sel";
-  wrap.innerHTML = `<button id="mode-btn" class="pill mode" title="How hard Quasar thinks (Ctrl+T cycles)"></button><div id="mode-menu" class="menu" hidden></div>`;
+  wrap.innerHTML = `<button id="mode-btn" class="pill mode" title="How hard Orlune thinks (Ctrl+T cycles)"></button><div id="mode-menu" class="menu" hidden></div>`;
   t.after(wrap);
   $("mode-btn").onclick = (e) => { e.stopPropagation(); const m = $("mode-menu"); m.hidden = !m.hidden; if (!m.hidden) paintModeMenu(); };
   document.addEventListener("click", (e) => { if (!e.target.closest("#mode-menu") && !e.target.closest("#mode-btn")) $("mode-menu").hidden = true; });

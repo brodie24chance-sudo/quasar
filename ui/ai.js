@@ -323,20 +323,20 @@ function paintMemory() {
   const el = $("mem-list"); if (!el) return;
   const m = MEM();
   el.innerHTML = m.length ? m.slice().reverse().map((x) => `<div class="mem-i"><span>${esc(x.text)}</span><button class="fc-ico mem-del" data-id="${x.id}" title="Forget this">${svgI('<path d="M6 6l12 12M18 6 6 18"/>', 14)}</button></div>`).join("")
-    : '<p class="dim small" style="margin:0">Nothing yet. Say "remember that …" in any chat, or let Quasar learn from what you tell it.</p>';
+    : '<p class="dim small" style="margin:0">Nothing yet. Say "remember that …" in any chat, or let Orlune learn from what you tell it.</p>';
   el.querySelectorAll(".mem-del").forEach((b) => (b.onclick = () => { state.settings.memory = MEM().filter((x) => x.id !== b.dataset.id); save(); paintMemory(); }));
 }
 (function () {
   const card = settingsGroup("Memory", "Memories are stored only on this PC and added to every chat. Say \"forget …\" in a chat to remove one.");
-  card.innerHTML = `<label class="row"><input id="set-mem" type="checkbox"><span>Use memory in chats<small>Quasar keeps short facts about you and uses them in every chat.</small></span></label>
-    <label class="row"><input id="set-mem-auto" type="checkbox"><span>Learn from what I say<small>When you mention something lasting about yourself, Quasar remembers it and tells you.</small></span></label>
+  card.innerHTML = `<label class="row"><input id="set-mem" type="checkbox"><span>Use memory in chats<small>Orlune keeps short facts about you and uses them in every chat.</small></span></label>
+    <label class="row"><input id="set-mem-auto" type="checkbox"><span>Learn from what I say<small>When you mention something lasting about yourself, Orlune remembers it and tells you.</small></span></label>
     <div><div id="mem-list" class="mem-list"></div><div class="mem-add"><input id="mem-new" class="upd-src" placeholder="Add a memory, e.g. I code Roblox games in Luau" spellcheck="false"><button class="btn" id="mem-add-btn">Add</button></div></div>`;
   $("set-mem").onchange = (e) => { state.settings.memoryOn = e.target.checked; save(); };
   $("set-mem-auto").onchange = (e) => { state.settings.memoryAuto = e.target.checked; save(); };
   const add = () => { if (addMemory($("mem-new").value)) $("mem-new").value = ""; };
   $("mem-add-btn").onclick = add; $("mem-new").onkeydown = (e) => { if (e.key === "Enter") add(); };
 
-  const sc = settingsGroup("Scheduled tasks", "Tasks run while Quasar is open. Each one has its own chat, so you can read every result.");
+  const sc = settingsGroup("Scheduled tasks", "Tasks run while Orlune is open. Each one has its own chat, so you can read every result.");
   sc.innerHTML = `<div id="sched-list" class="mem-list"></div>
     <div class="sched-form"><input id="sch-name" class="upd-src" placeholder="Name, e.g. Morning notes" spellcheck="false">
       <textarea id="sch-prompt" class="upd-src" rows="2" placeholder="What to ask, e.g. Summarise what changed in my notes folder today"></textarea>

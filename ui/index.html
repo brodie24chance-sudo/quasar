@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Quasar</title>
+<title>Orlune</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icon-small.png">
 <link rel="stylesheet" href="style.css">
@@ -22,7 +22,7 @@
   <div class="lg-aurora"><i></i><i></i><i></i></div>
   <div class="auth-card">
     <div class="lg-hero"><span id="lg-orb"></span><img src="icon.png" alt=""></div>
-    <h1><span class="lg-word">Quasar</span></h1>
+    <h1><span class="lg-word">Orlune</span></h1>
     <p id="auth-sub">Log in to pick up where you left off.</p>
     <div class="seg lg-seg"><i class="lg-ink"></i><button id="auth-tab-in" class="on">Log in</button><button id="auth-tab-up">Create account</button></div>
     <label class="lg-field"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><input id="auth-name" placeholder="Name" autocomplete="off" spellcheck="false" maxlength="24"></label>
@@ -45,11 +45,11 @@
 
 <div id="app" hidden>
   <aside id="sidebar">
-    <div id="side-head"><div class="brand"><img src="icon.png" alt="">Quasar</div><button id="sb-toggle" class="x" title="Hide sidebar (Ctrl+B)">«</button></div>
+    <div id="side-head"><div class="brand"><img src="icon.png" alt="">Orlune</div><button id="sb-toggle" class="x" title="Hide sidebar (Ctrl+B)">«</button></div>
     <button id="new-chat" class="nav new" title="Start a new chat">+ New chat <kbd>^N</kbd></button>
     <nav>
       <button class="nav" data-open="models" title="Installed models and downloads">Models <kbd>^M</kbd></button>
-      <button class="nav" data-open="train" title="Teach Quasar your code, files, examples and rules">Train <kbd>^K</kbd></button>
+      <button class="nav" data-open="train" title="Teach Orlune your code, files, examples and rules">Train <kbd>^K</kbd></button>
       <button class="nav" data-open="usage" title="How full the context window is">Context <kbd>^U</kbd></button>
       <button class="nav" data-open="settings" title="Prompt, temperature, display">Settings <kbd>^,</kbd></button>
     </nav>
@@ -80,7 +80,7 @@
       </div>
       <div class="box" id="box">
         <div id="attach" class="attach" hidden></div>
-        <div class="inrow"><span class="ps" id="ps">PS&gt;</span><textarea id="input" rows="1" placeholder="Message Quasar" spellcheck="false"></textarea></div>
+        <div class="inrow"><span class="ps" id="ps">PS&gt;</span><textarea id="input" rows="1" placeholder="Message Orlune" spellcheck="false"></textarea></div>
         <div class="bar">
           <button id="attach-btn" class="pill icon" title="Attach an image, or paste one (Ctrl+V)">＋</button>
           <input id="file-in" type="file" accept="image/*" multiple hidden>
@@ -108,7 +108,7 @@
     <div id="tab-web" class="tabpane">
       <div class="search"><input id="q" placeholder="Search Hugging Face" spellcheck="false"><button id="q-go" class="btn go">Search</button></div>
       <div class="chips"><button class="chipbtn" data-q="qwen">qwen</button><button class="chipbtn" data-q="llama">llama</button><button class="chipbtn" data-q="gemma">gemma</button><button class="chipbtn" data-q="phi">phi</button><button class="chipbtn" data-q="mistral">mistral</button></div>
-      <p class="sub small" style="margin:0">Browsing and downloading is the only part of Quasar that uses the internet. Files ending in Q4_K_M are a good balance of size and quality.</p>
+      <p class="sub small" style="margin:0">Browsing and downloading is the only part of Orlune that uses the internet. Files ending in Q4_K_M are a good balance of size and quality.</p>
       <div id="web-list" class="stagger"></div>
     </div>
     <div id="tab-imgm" class="tabpane">
@@ -119,7 +119,7 @@
 
   <aside class="panel right wide" id="p-train">
     <div class="p-head"><h3>Train</h3><button class="x" data-close>✕</button></div>
-    <p class="sub small" style="margin:0">Teach Quasar your own material. It does not rewrite the model. It gives the model your files, examples and rules every time you ask something, which changes its answers right away and can be undone at any time.</p>
+    <p class="sub small" style="margin:0">Teach Orlune your own material. It does not rewrite the model. It gives the model your files, examples and rules every time you ask something, which changes its answers right away and can be undone at any time.</p>
     <div class="tabs"><button class="tab on" data-tab="kb">Knowledge</button><button class="tab" data-tab="ex">Examples <span id="tc-ex" class="cnt"></span></button><button class="tab" data-tab="rule">Rules <span id="tc-rule" class="cnt"></span></button><button class="tab" data-tab="test">Test</button><i class="tab-ink"></i></div>
     <div id="tab-kb" class="tabpane on">
       <div class="acts"><button id="kb-add-folder" class="btn go">Add folder</button><button id="kb-add-files" class="btn">Add files</button><button id="kb-paste-toggle" class="btn">Paste text</button></div>
@@ -140,7 +140,7 @@
     <div id="tab-ex" class="tabpane"><div class="acts"><button id="ex-add" class="btn go">Add example</button></div><div id="ex-list"></div></div>
     <div id="tab-rule" class="tabpane"><div class="acts"><button id="rule-add" class="btn go">Add rule</button></div><div id="rule-list"></div></div>
     <div id="tab-test" class="tabpane">
-      <p class="sub small" style="margin:0">Type a question to see exactly which parts of your files Quasar would read before answering it.</p>
+      <p class="sub small" style="margin:0">Type a question to see exactly which parts of your files Orlune would read before answering it.</p>
       <div class="search"><input id="test-q" placeholder="e.g. how does the player jump" spellcheck="false"><button id="test-go" class="btn go">Test</button></div>
       <div id="test-list"></div>
     </div>

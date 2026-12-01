@@ -32,9 +32,9 @@ function renameChat() {
 
 // ---------- export / copy the whole chat ----------
 function chatMarkdown(c) {
-  const lines = ["# " + c.title, "", "_Exported from Quasar on " + new Date().toLocaleString() + "_", ""];
+  const lines = ["# " + c.title, "", "_Exported from Orlune on " + new Date().toLocaleString() + "_", ""];
   c.messages.filter((m) => !m.kind || m.kind === "imagine").forEach((m) => {
-    lines.push(m.role === "user" ? "## You" : "## Quasar" + (m.agentName ? " (" + m.agentName + ")" : ""), "", (m.content || "").trim(), "");
+    lines.push(m.role === "user" ? "## You" : "## Orlune" + (m.agentName ? " (" + m.agentName + ")" : ""), "", (m.content || "").trim(), "");
   });
   return lines.join("\n");
 }

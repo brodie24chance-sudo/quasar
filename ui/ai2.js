@@ -1,6 +1,6 @@
 "use strict";
 // Quick-ask hotkeys (Ctrl+Alt+Q with copied text, Ctrl+Alt+S about the screen), asking about the screen from inside
-// Quasar, and MCP tool servers for agents (every call approved unless you trust that server).
+// Orlune, and MCP tool servers for agents (every call approved unless you trust that server).
 
 if (!api().mcp_list) { // preview mock
   let servers = [{ name: "github", command: "npx -y @modelcontextprotocol/server-github", trust: false, enabled: true, status: "ready", error: "",
@@ -58,7 +58,7 @@ async function refreshMcp() {
   if (keys.length && !ag) {
     ag = { id: "mcp", name: "Connected tools", color: "#2fc9d6", builtin: true, tools: [], mode: "high", steps: 12,
       about: "Uses the tool servers you connected in Settings (MCP). You approve each tool call.",
-      instructions: "You help the user with the external tools that are connected to Quasar. Choose the right tool, call it with correct arguments as a JSON object, read the result and continue until the task is done. Explain what you are about to do before a tool call that changes anything." };
+      instructions: "You help the user with the external tools that are connected to Orlune. Choose the right tool, call it with correct arguments as a JSON object, read the result and continue until the task is done. Explain what you are about to do before a tool call that changes anything." };
     BUILTIN_AGENTS.push(ag);
   }
   if (ag) ag.tools = keys.slice();

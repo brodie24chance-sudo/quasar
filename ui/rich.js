@@ -432,7 +432,7 @@ setImageMode = function (on) { if (on) { const c = cur(); if (c && c.agent && c.
 (function () {
   const p = $("p-settings"), anchor = $("delete-all");
   const mk = (id, text, sub) => { const l = document.createElement("label"); l.className = "row wide"; l.innerHTML = `<input id="${id}" type="checkbox"><span>${text}<small>${sub}</small></span>`; p.insertBefore(l, anchor); return l.querySelector("input"); };
-  const web = mk("set-web", "Let agents use the web", "Agents with the web tools can search and open pages. This is the only time Quasar uses the internet apart from downloads you start; the words searched leave this PC.");
+  const web = mk("set-web", "Let agents use the web", "Agents with the web tools can search and open pages. This is the only time Orlune uses the internet apart from downloads you start; the words searched leave this PC.");
   const th = mk("set-thinkhl", "Colour thinking phrases", "Marks the AI's “let me try…” narration in purple so you can tell its thinking from its answer.");
   web.onchange = () => { state.settings.web = web.checked; api().set_web(web.checked); save(); };
   th.onchange = () => { state.settings.thinkhl = th.checked; save(); renderMessages(); };

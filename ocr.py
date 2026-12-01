@@ -39,7 +39,7 @@ def ocr_files(paths, timeout=180):
         return {}
     enc = base64.b64encode(PS.encode("utf-16-le")).decode()
     # the script reads the file list from $args, passed after -EncodedCommand is not possible, so write a tiny wrapper
-    wrapper = os.path.join(tempfile.gettempdir(), "quasar_ocr.ps1")
+    wrapper = os.path.join(tempfile.gettempdir(), "orlune_ocr.ps1")
     with open(wrapper, "w", encoding="utf-8-sig") as f:
         f.write(PS)
     r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", wrapper, *paths],
@@ -71,7 +71,7 @@ def pdf_page_jpegs(path, max_pages=40):
     except Exception:
         return []
     out = []
-    tmp = tempfile.mkdtemp(prefix="quasar_scan_")
+    tmp = tempfile.mkdtemp(prefix="orlune_scan_")
     try:
         r = pypdf.PdfReader(path)
         for i, page in enumerate(r.pages[:max_pages]):

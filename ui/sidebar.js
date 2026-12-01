@@ -46,7 +46,7 @@ const sbSvg = (k, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}
   const models = get("models"), agents = get("agents"), train = get("train");
   if (models) { row(models, "models", "Models"); models.title = "Your models and downloads (Ctrl+M)"; }
   if (agents) { row(agents, "agents", "Agents"); agents.title = "Agents that use tools (Ctrl+J)"; }
-  if (train) { row(train, "train", "Train"); train.title = "Teach Quasar your files, examples and rules (Ctrl+K)"; }
+  if (train) { row(train, "train", "Train"); train.title = "Teach Orlune your files, examples and rules (Ctrl+K)"; }
   const images = mk("sb-images", "images", "Images", "Make a picture from a description", () => {
     if (generating) return toast("Wait for the reply to finish first");
     const c = cur(); if (!c || c.messages.length || c.agent) newChat(); closePanels();
@@ -58,7 +58,7 @@ const sbSvg = (k, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}
 
   // Folders section (like notebooks): open a folder to work on
   const fl = document.createElement("div"); fl.className = "sb-sec"; fl.innerHTML = '<span>Folders</span>';
-  const open = mk("sb-folder", "plus", "Open a folder", "Let Quasar read and work on a folder", () => (typeof pointAt === "function" ? pointAt("folder") : null));
+  const open = mk("sb-folder", "plus", "Open a folder", "Let Orlune read and work on a folder", () => (typeof pointAt === "function" ? pointAt("folder") : null));
   nav.after(fl); fl.after(open);
 
   // Chats header with a filter

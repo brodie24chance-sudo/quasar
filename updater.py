@@ -42,7 +42,7 @@ def read_manifest(path):
                 return None, "That zip is not a Moku update."
             if not isinstance(m["version"], str) or not VERSION_RE.match(m["version"]) or (m.get("from") is not None and not VERSION_RE.match(str(m["from"]))):
                 return None, "That update has an invalid version number, so it was not opened."
-            if not m.get("delta") and not any(n in ("app/Moku.exe", "app/Quasar.exe") for n in names):
+            if not m.get("delta") and not any(n in ("app/Orlune.exe", "app/Quasar.exe", "app/Moku.exe") for n in names):
                 return None, "This update is incomplete (the program file is missing)."
             if m.get("delta") and not m.get("from"):
                 return None, "This partial update has no starting version."
@@ -270,7 +270,7 @@ class Installer:
                                 break
                             out.write(buf)
                             self.state["done"] += len(buf)
-            if not self.delta and not any(os.path.isfile(os.path.join(self.staging, e)) for e in ("Quasar.exe", "Moku.exe")):
+            if not self.delta and not any(os.path.isfile(os.path.join(self.staging, e)) for e in ("Orlune.exe", "Quasar.exe", "Moku.exe")):
                 raise RuntimeError("This update is incomplete.")
             self.state.update(phase="ready", file="")
         except zipfile.BadZipFile:
@@ -283,9 +283,10 @@ class Installer:
         if self.state["phase"] != "ready":
             return False
         script = os.path.join(os.path.dirname(self.staging), "apply-update.cmd")
-        exe = os.path.join(self.app_dir, "Quasar.exe")
-        if not os.path.isfile(exe) and not os.path.isfile(os.path.join(self.staging, "Quasar.exe")):
-            exe = os.path.join(self.app_dir, "Moku.exe")
+        # restart under the newest name the app folder will have after the copy
+        exe = next((os.path.join(self.app_dir, n) for n in ("Orlune.exe", "Quasar.exe", "Moku.exe")
+                    if os.path.isfile(os.path.join(self.staging, n)) or os.path.isfile(os.path.join(self.app_dir, n))),
+                   os.path.join(self.app_dir, "Orlune.exe"))
         ver = self.state["version"]
         if not VERSION_RE.match(str(ver)):
             self.state.update(phase="error", error="Invalid version number in the update.")

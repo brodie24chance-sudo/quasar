@@ -3,8 +3,8 @@
 import { createHash } from "node:crypto";
 import { copyFileSync, readFileSync, statSync, writeFileSync } from "node:fs";
 
-const src = new URL("../../installer/Quasar-Setup.exe", import.meta.url);
-const dst = new URL("../public/download/Quasar-Setup.exe", import.meta.url);
+const src = new URL("../../installer/Orlune-Setup.exe", import.meta.url);
+const dst = new URL("../public/download/Orlune-Setup.exe", import.meta.url);
 copyFileSync(src, dst);
 const bytes = readFileSync(dst);
 const version = /VERSION = "([^"]+)"/.exec(readFileSync(new URL("../../version.py", import.meta.url), "utf8"))[1];

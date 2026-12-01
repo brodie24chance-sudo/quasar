@@ -1,4 +1,4 @@
-"""Voice for Quasar, fully offline once installed:
+"""Voice for Orlune, fully offline once installed:
   * Recorder: the microphone through Windows' own audio API (winmm), 16 kHz mono, so no browser permission is involved.
   * listen(): speech to text with whisper.cpp (whisper-cli.exe + ggml-base.bin).
   * speak(): natural speech with Piper (piper.exe + an English voice), played with winsound.
@@ -98,7 +98,7 @@ class Voice:
         if not exe or not os.path.isfile(self._path("ggml-base.bin")):
             raise RuntimeError("Voice input is not installed yet.")
         r = subprocess.run([exe, "-m", self._path("ggml-base.bin"), "-f", wav_path, "-nt", "-np", "-l", "auto",
-                            "--prompt", "Quasar, an AI app. Roblox, Luau, Python, code."],
+                            "--prompt", "Orlune, an AI app. Roblox, Luau, Python, code."],
                            capture_output=True, timeout=180, creationflags=NO_WINDOW, cwd=os.path.dirname(exe))
         text = r.stdout.decode("utf-8", errors="replace").strip()
         return " ".join(line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("[")).strip()
@@ -108,7 +108,7 @@ class Voice:
         exe = self.piper_exe()
         if not exe or not self.ready("speak"):
             raise RuntimeError("Natural voices are not installed yet.")
-        out = os.path.join(tempfile.gettempdir(), "quasar_speak.wav")
+        out = os.path.join(tempfile.gettempdir(), "orlune_speak.wav")
         self.stop_speaking()
         r = subprocess.run([exe, "-m", self._path("en_US-lessac-medium.onnx"), "-f", out], input=text.encode("utf-8"),
                            capture_output=True, timeout=300, creationflags=NO_WINDOW, cwd=os.path.dirname(exe))
@@ -199,7 +199,7 @@ class Recorder:
         self.winmm.waveInClose(self.handle)
         self.handle = None
         data = b"".join(self.frames)
-        path = os.path.join(tempfile.gettempdir(), "quasar_listen.wav")
+        path = os.path.join(tempfile.gettempdir(), "orlune_listen.wav")
         with wave.open(path, "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(self.RATE); w.writeframes(data)
         return path, len(data) / (self.RATE * 2.0)

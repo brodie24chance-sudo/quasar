@@ -232,7 +232,7 @@ def extract(path):
         except Exception:
             t = ""
         res = ({"ok": True, "text": "[text read from the picture with text recognition]\n\n" + t, "kind": ext[1:]} if t.strip()
-               else {"ok": False, "error": "That picture has no readable text. Attach it with the + button in the chat to have Quasar look at it."})
+               else {"ok": False, "error": "That picture has no readable text. Attach it with the + button in the chat to have Orlune look at it."})
     elif k == "other":
         res = {"ok": False, "error": f"Moku cannot read {ext or 'this'} files as text."}
     elif k == "doc":

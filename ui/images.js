@@ -33,7 +33,7 @@ function setImageMode(on) {
   s.classList.toggle("on", IMG.mode); $("io-btn").hidden = !IMG.mode;
   $("think-toggle").hidden = IMG.mode; $("model-btn").parentElement.hidden = IMG.mode; $("ctx").hidden = IMG.mode;
   $("ps").textContent = IMG.mode ? "IMG>" : "PS>"; $("box").classList.toggle("imgmode", IMG.mode);
-  $("input").placeholder = IMG.mode ? "Describe a picture" : "Message Quasar";
+  $("input").placeholder = IMG.mode ? "Describe a picture" : "Message Orlune";
   if (!IMG.mode) $("img-opts").hidden = true;
   renderAttach();
   if (IMG.mode) loadImgModels().then(() => { if (!curImgModel()) { toast("Download an image model first"); openPanel("models"); setTab("imgm"); } else syncImgOpts(); });

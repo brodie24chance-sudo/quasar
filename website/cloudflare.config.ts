@@ -2,7 +2,7 @@ import { bindings, type CloudflareConfig } from "cf/config";
 
 export default {
   worker: {
-    "name": "quasar",
+    "name": "orlune",
     "compatibilityDate": "2026-11-27",
     // static files are served directly; only video requests run the Worker, so Safari can stream them in pieces
     "entrypoint": "./src/index.ts",

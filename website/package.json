@@ -1,7 +1,7 @@
 {
-  "name": "quasar",
+  "name": "orlune",
   "private": true,
-  "description": "The Quasar website. Static files in public/, plus a small Worker (src/index.ts) that serves /video/* in pieces for Safari. Deploy: npm run deploy",
+  "description": "The Orlune website. Static files in public/, plus a small Worker (src/index.ts) that serves /video/* in pieces for Safari. Deploy: npm run deploy",
   "devDependencies": {
     "cf": "^1.0.0-rc.7",
     "typescript": "^7.0.2",

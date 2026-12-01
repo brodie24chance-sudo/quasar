@@ -22,8 +22,8 @@ import webview
 
 import updater
 
-APP, PUBLISHER = "Moku", "Quasar"   # APP is the folder name (kept); people see "Quasar"
-NAME = "Quasar"
+APP, PUBLISHER = "Moku", "Orlune"   # APP is the folder name (kept); people see "Orlune"
+NAME = "Orlune"
 try:
     from version import UPDATE_REPO, VERSION
 except ImportError:
@@ -38,7 +38,7 @@ DEFAULT_DIR = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~"
 REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Moku"
 UNINSTALL = "--uninstall" in sys.argv
 NO_WINDOW, DETACHED = 0x08000000, 0x00000008
-OWNED = ("Quasar.exe", "Moku.exe", "_internal", "resources", "Uninstall.exe")  # the only things the uninstaller removes from the folder
+OWNED = ("Orlune.exe", "Quasar.exe", "Moku.exe", "_internal", "resources", "Uninstall.exe")  # the only things the uninstaller removes from the folder
 
 # The model, pinned to one exact commit so the bytes can never silently change.
 MODEL_NAME = "BODDA-1.gguf"
@@ -80,7 +80,7 @@ def make_shortcut(lnk, target):
 
 
 def kill_app():
-    r = subprocess.run(["taskkill", "/F", "/T", "/IM", "Quasar.exe", "/IM", "Moku.exe"], capture_output=True, creationflags=NO_WINDOW)
+    r = subprocess.run(["taskkill", "/F", "/T", "/IM", "Orlune.exe", "/IM", "Quasar.exe", "/IM", "Moku.exe"], capture_output=True, creationflags=NO_WINDOW)
     if r.returncode == 0:
         time.sleep(2.5)  # give Windows a moment to release the files it had open
 
@@ -120,7 +120,7 @@ def check_target(path):
     path = os.path.abspath(path)
     if len(path.rstrip("\\/")) <= 2 or os.path.dirname(path) == path:
         return "Pick a folder, not a whole drive."
-    if os.path.isdir(path) and os.listdir(path) and not any(os.path.isfile(os.path.join(path, e)) for e in ("Quasar.exe", "Moku.exe")):
+    if os.path.isdir(path) and os.listdir(path) and not any(os.path.isfile(os.path.join(path, e)) for e in ("Orlune.exe", "Quasar.exe", "Moku.exe")):
         return "That folder already has other files in it. Pick an empty folder."
     return ""
 
@@ -183,7 +183,7 @@ def _download_model(part):
             with requests.get(MODEL_URL, headers=headers, stream=True, timeout=(15, 60)) as r:
                 if r.status_code == 404:
                     raise RuntimeError("The model file is no longer available online. Put BODDA-1.gguf next to "
-                                       "Quasar-Setup.exe and run it again to install offline.")
+                                       "Orlune-Setup.exe and run it again to install offline.")
                 if have and r.status_code != 206:  # server ignored the resume request: start over cleanly
                     have, h = 0, hashlib.sha256()
                 r.raise_for_status()
@@ -290,12 +290,12 @@ def lookup_online():
 
 def fetch_app_zip():
     """Download and checksum-verify the newest Moku-Update zip from the GitHub release."""
-    state.update(phase="download", done=0, total=0, file="finding the latest Quasar", note="", speed=0, eta=0)
+    state.update(phase="download", done=0, total=0, file="finding the latest Orlune", note="", speed=0, eta=0)
     info = updater.latest_release(UPDATE_REPO, "0")
     if not info.get("ok"):
-        raise RuntimeError(info.get("error", "Couldn't find Quasar online.") + " Or download Moku-Update-vX.zip from the "
-                           "releases page, put it next to Quasar-Setup.exe and run Setup again.")
-    state.update(file="downloading Quasar v" + info["version"], total=info["size"])
+        raise RuntimeError(info.get("error", "Couldn't find Orlune online.") + " Or download Moku-Update-vX.zip from the "
+                           "releases page, put it next to Orlune-Setup.exe and run Setup again.")
+    state.update(file="downloading Orlune v" + info["version"], total=info["size"])
     t0 = time.time()
 
     def prog(done, total):
@@ -351,14 +351,15 @@ def do_install(target, desktop):
                             break
                         out.write(buf)
                         state["done"] += len(buf)
-        if os.path.isfile(os.path.join(target, "Quasar.exe")):  # Moku.exe only exists for old installs' updaters
-            try:
-                os.remove(os.path.join(target, "Moku.exe"))
-            except OSError:
-                pass
+        if os.path.isfile(os.path.join(target, "Orlune.exe")):  # the old names only exist for old installs' updaters
+            for old in ("Quasar.exe", "Moku.exe"):
+                try:
+                    os.remove(os.path.join(target, old))
+                except OSError:
+                    pass
         ensure_all(target)
         state.update(phase="finish", file="shortcuts")
-        exe = os.path.join(target, "Quasar.exe")
+        exe = os.path.join(target, "Orlune.exe")
         unins = os.path.join(target, "Uninstall.exe")
         if FROZEN:
             shutil.copy2(SELF, unins)
@@ -385,10 +386,10 @@ def do_install(target, desktop):
 
 def do_uninstall(remove_data):
     try:
-        target = installed_dir() or (HERE if any(os.path.isfile(os.path.join(HERE, e)) for e in ("Quasar.exe", "Moku.exe")) else "")
+        target = installed_dir() or (HERE if any(os.path.isfile(os.path.join(HERE, e)) for e in ("Orlune.exe", "Quasar.exe", "Moku.exe")) else "")
         state.update(phase="copy", total=4, done=0, dir=target)
         kill_app()
-        if target and any(os.path.isfile(os.path.join(target, e)) for e in ("Quasar.exe", "Moku.exe")):
+        if target and any(os.path.isfile(os.path.join(target, e)) for e in ("Orlune.exe", "Quasar.exe", "Moku.exe")):
             for name in OWNED:
                 p = os.path.join(target, name)
                 state["file"] = name
@@ -397,7 +398,7 @@ def do_uninstall(remove_data):
                 if not remove_path(p):
                     raise RuntimeError(f"Could not remove {name}. Close anything using it and try again.")
                 state["done"] += 1
-        old = [os.path.join(os.path.dirname(p), "Moku.lnk") for p in shortcut_paths().values()]  # from before the rename
+        old = [os.path.join(os.path.dirname(p), n) for p in shortcut_paths().values() for n in ("Moku.lnk", "Quasar.lnk")]  # from before the renames
         for lnk in list(shortcut_paths().values()) + old:
             if os.path.isfile(lnk):
                 os.remove(lnk)
@@ -435,7 +436,7 @@ class Api:
         if not picked:
             return ""
         folder = picked[0] if isinstance(picked, (list, tuple)) else picked
-        return folder if os.path.basename(os.path.normpath(folder)).lower() in ("moku", "quasar") else os.path.join(folder, NAME)
+        return folder if os.path.basename(os.path.normpath(folder)).lower() in ("moku", "quasar", "orlune") else os.path.join(folder, NAME)
 
     def check(self, path):
         return check_target(path)
@@ -462,7 +463,7 @@ class Api:
         return True
 
     def launch(self):
-        exe = os.path.join(state["dir"], "Quasar.exe")
+        exe = os.path.join(state["dir"], "Orlune.exe")
         if not os.path.isfile(exe):
             exe = os.path.join(state["dir"], "Moku.exe")
         if os.path.isfile(exe):
@@ -515,7 +516,7 @@ def main():
         return silent()
     if not UNINSTALL and not os.path.isfile(APP_ZIP):
         threading.Thread(target=lookup_online, daemon=True).start()
-    window = webview.create_window("Quasar Setup", os.path.join(UI, "index.html"), js_api=Api(), width=640, height=460,
+    window = webview.create_window("Orlune Setup", os.path.join(UI, "index.html"), js_api=Api(), width=640, height=460,
                                    resizable=False, frameless=True, easy_drag=True, background_color="#050506")
     webview.start()
     cleanup_self()

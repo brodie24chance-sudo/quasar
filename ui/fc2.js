@@ -55,7 +55,7 @@ paintAgents = function () {
   };
   const head = s.querySelector(".p-head");
   const groups = [
-    group("Answers", [lab("set-system"), lab("set-temp"), lab("set-max")], "The system prompt is the standing instruction Quasar follows in every chat. Higher temperature means more varied answers."),
+    group("Answers", [lab("set-system"), lab("set-temp"), lab("set-max")], "The system prompt is the standing instruction Orlune follows in every chat. Higher temperature means more varied answers."),
     group("Models and agents", [lab("set-lock"), lab("set-web")]),
     group("Appearance", [lab("set-fs"), lab("set-anim"), lab("set-hl"), lab("set-thinkhl")]),
   ];
@@ -76,7 +76,7 @@ paintAgents = function () {
 (function () {
   const p = $("p-train"); if (!p) return;
   const intro = p.querySelector(":scope > p.sub");
-  if (intro) intro.textContent = "Give Quasar your files, examples and rules. It reads them when it answers, so changes apply right away and you can undo them anytime.";
+  if (intro) intro.textContent = "Give Orlune your files, examples and rules. It reads them when it answers, so changes apply right away and you can undo them anytime.";
 })();
 
 // ---------- thinking spinner (3x3 dots in the logo's colours) + a spinner on the working chat ----------

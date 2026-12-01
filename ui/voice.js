@@ -1,5 +1,5 @@
 "use strict";
-// Voice: talk to Quasar with the mic button (whisper.cpp, offline) and hear replies in a natural voice (Piper, offline).
+// Voice: talk to Orlune with the mic button (whisper.cpp, offline) and hear replies in a natural voice (Piper, offline).
 // Both are optional downloads from Settings > Voice. Without Piper, "read aloud" keeps using the Windows voice.
 
 if (!api().voice_status) { // preview mock
@@ -24,7 +24,7 @@ async function voiceRefresh() {
 
 // ---------- mic button ----------
 const micBtn = (() => {
-  const b = document.createElement("button"); b.id = "mic-btn"; b.className = "pill icon"; b.title = "Talk to Quasar (Ctrl+Shift+M)";
+  const b = document.createElement("button"); b.id = "mic-btn"; b.className = "pill icon"; b.title = "Talk to Orlune (Ctrl+Shift+M)";
   b.innerHTML = svgI('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', 15) + '<span class="mic-lvl"></span>';
   b.onclick = () => toggleMic();
   ($("screen-btn") || $("files-btn") || $("attach-btn")).after(b);
@@ -89,7 +89,7 @@ function showLive(on, label) {
 async function finishMic(transcribe) {
   clearInterval(VOICE.timer); VOICE.recording = false;
   if (transcribe) showLive(true, "Turning it into text"); else showLive(false);
-  micBtn.classList.remove("rec"); micBtn.style.removeProperty("--lvl"); micBtn.title = "Talk to Quasar (Ctrl+Shift+M)";
+  micBtn.classList.remove("rec"); micBtn.style.removeProperty("--lvl"); micBtn.title = "Talk to Orlune (Ctrl+Shift+M)";
   if (!transcribe) { await api().voice_record_stop(false); return toast("Cancelled"); }
   VOICE.busy = true; micBtn.classList.add("busy");
   try {
@@ -169,7 +169,7 @@ function paintVoice(s) {
 const basePaletteActionsVoice = paletteActions;
 paletteActions = function () {
   const A = basePaletteActionsVoice(), act = (label, hint, fn) => A.push({ label, hint, run: fn, kind: "action" });
-  act("Talk to Quasar", "Ctrl+Shift+M", () => toggleMic());
+  act("Talk to Orlune", "Ctrl+Shift+M", () => toggleMic());
   act(state.settings.voiceAuto ? "Stop reading replies aloud" : "Read every reply aloud", "", () => { state.settings.voiceAuto = !state.settings.voiceAuto; save(); const c = $("set-voice-auto"); if (c) c.checked = state.settings.voiceAuto; toast(state.settings.voiceAuto ? "Replies will be read aloud" : "Replies won't be read aloud"); });
   act("Stop reading aloud", "", () => stopSpeaking());
   return A;

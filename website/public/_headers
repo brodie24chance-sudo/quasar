@@ -13,9 +13,9 @@
 /js/*
   Cache-Control: public, max-age=604800
 
-/download/Quasar-Setup.exe
+/download/Orlune-Setup.exe
   Content-Type: application/vnd.microsoft.portable-executable
-  Content-Disposition: attachment; filename="Quasar-Setup.exe"
+  Content-Disposition: attachment; filename="Orlune-Setup.exe"
   Cache-Control: public, max-age=300
 
 /download/latest.json

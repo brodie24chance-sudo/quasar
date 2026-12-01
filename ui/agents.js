@@ -60,7 +60,7 @@ const agentById = (id) => allAgents().find((a) => a.id === id);
 function toolSpec(agent, ws) {
   const tools = agent.tools.filter((t) => TOOL_INFO[t] && (!FILE_TOOLS.includes(t) || ws) && (!WEB_TOOLS.includes(t) || state.settings.web !== false));
   const lines = tools.map((t) => `- ${TOOL_INFO[t].sig}: ${TOOL_INFO[t].desc}`).join("\n");
-  return `You are ${agent.name}, an agent inside Quasar, running on the user's own PC.\n\n${agent.instructions}\n\n` +
+  return `You are ${agent.name}, an agent inside Orlune, running on the user's own PC.\n\n${agent.instructions}\n\n` +
     (tools.length ? `You can use tools. To use one, reply with exactly one tool call and nothing after it, in this format:\n<tool>{"name": "TOOL_NAME", "args": {"ARG": "VALUE"}}</tool>\n` +
       `Then stop and wait. The result comes back in a message that starts with <tool_result>. Use one tool per message and as many steps as you need. ` +
       `When you are finished, reply normally with your final answer and no tool call.\n\nTools:\n${lines}\n\n` +
@@ -316,7 +316,7 @@ function paintAgentBar() {
   if (!bar) { bar = document.createElement("div"); bar.id = "agentbar"; $("composer").prepend(bar); }
   const a = c && c.agent && agentById(c.agent.id);
   bar.hidden = !a;
-  if (!a) { $("input").placeholder = IMG.mode ? "Describe a picture" : "Message Quasar"; return; }
+  if (!a) { $("input").placeholder = IMG.mode ? "Describe a picture" : "Message Orlune"; return; }
   bar.innerHTML = `<span class="ag-dot" style="background:${a.color}"></span><b>${esc(a.name)}</b><span class="sub">${a.tools.map((t) => TOOL_INFO[t].label).join(" · ")}</span><span class="spacer"></span>` +
     (a.tools.some((t) => FILE_TOOLS.includes(t)) ? `<button class="pill ws" title="The only folder this agent's file tools can use">${c.agent.ws ? "Folder: " + esc(c.agent.ws.split(/[\\/]/).pop()) : "Pick a folder…"}</button>` : "");
   bar.querySelector(".ws")?.addEventListener("click", async () => { const p = await api().ws_pick(); if (p) { c.agent.ws = p; save(); paintAgentBar(); toast("Folder set"); } });
@@ -334,7 +334,7 @@ renderHistory = function () {
 (function buildPanel() {
   const p = document.createElement("aside"); p.className = "panel right wide"; p.id = "p-agents";
   p.innerHTML = `<div class="p-head"><h3>Agents</h3><button class="x" data-close>✕</button></div>
-    <p class="sub small" style="margin:0">An agent works in steps and uses tools: it can run Python to check its work, search your Train knowledge, and read files in a folder you pick. It asks you before it writes any file. Its Python runs locked down. Windows itself stops it changing files outside its own folder, starting programs, using more than 1 GB of memory or running too long; Quasar's own checks also stop it reading your other files or using the internet.</p>
+    <p class="sub small" style="margin:0">An agent works in steps and uses tools: it can run Python to check its work, search your Train knowledge, and read files in a folder you pick. It asks you before it writes any file. Its Python runs locked down. Windows itself stops it changing files outside its own folder, starting programs, using more than 1 GB of memory or running too long; Orlune's own checks also stop it reading your other files or using the internet.</p>
     <div class="acts"><button class="btn go" id="ag-new">New agent</button></div><div id="ag-list"></div><div id="ag-edit" hidden></div>`;
   document.getElementById("app").appendChild(p);
   p.querySelector("[data-close]").onclick = closePanels;

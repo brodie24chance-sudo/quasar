@@ -1,4 +1,4 @@
-r"""Builds the release files in installer\ from dist\Quasar:
+r"""Builds the release files in installer\ from dist\Orlune:
   Moku-Update-vX.zip            the whole app (what Setup and first-time updates use)
   Moku-Update-vX.zip.sha256
   Moku-Delta-vOLD-to-vX.zip     only the files that changed since the previous release (small), plus a delete list
@@ -15,7 +15,7 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from version import NOTES, VERSION  # noqa: E402
 
-ROOT, OUT, HIST = "dist\\Quasar", "installer", "release-history"
+ROOT, OUT, HIST = "dist\\Orlune", "installer", "release-history"
 SKIP = (".gguf", ".part")
 
 
@@ -43,10 +43,11 @@ for d, _, fs in os.walk(ROOT):
             continue
         p = os.path.join(d, f)
         files[os.path.relpath(p, ROOT).replace(os.sep, "/")] = (p, os.path.getsize(p), sha_file(p))
-# The program is Quasar.exe. Installs from before the rename have an updater that restarts Moku.exe after an update,
+# The program is Orlune.exe. Installs from before the rename have an updater that restarts Moku.exe after an update,
 # so the zips also carry the same program under that old name; the app hides or deletes that copy itself.
-if "Quasar.exe" in files:
-    files["Moku.exe"] = files["Quasar.exe"]
+if "Orlune.exe" in files:
+    files["Quasar.exe"] = files["Orlune.exe"]   # 2.x updaters restart Quasar.exe
+    files["Moku.exe"] = files["Orlune.exe"]     # 1.x updaters restart Moku.exe
 size = sum(v[1] for v in files.values())
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(HIST, exist_ok=True)

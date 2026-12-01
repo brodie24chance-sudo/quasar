@@ -1,4 +1,4 @@
-# Quasar: track the source, not the big or generated stuff.
+# Orlune: track the source, not the big or generated stuff.
 
 # Python
 venv/
@@ -44,4 +44,4 @@ brag-output/
 website/.cloudflare/
 
 # the installer is copied in at deploy time (npm run deploy)
-website/public/download/Quasar-Setup.exe
+website/public/download/Orlune-Setup.exe

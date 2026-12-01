@@ -110,7 +110,7 @@ refreshModels = async function () {
       : p.helper ? "Helper file, not a chat model. It speeds up a bigger model and can't run on its own."
       : p.quant && p.quant.tier.q === 1 ? "Squeezed too hard to think straight. Expect garbage and loops; pick another file of this model." : "";
     d.innerHTML = `<div class="mv-top">${famAvatar(p)}<div class="mv-title"><div class="mv-name">${esc(p.pretty)}${tags.join("")}</div>
-        <div class="mv-sub">${esc(p.fam)}${p.params ? " · " + p.params + "B" : ""}${m.arch ? " · " + esc(m.arch) : ""} · ${gb(m.size)}${m.source === "bundled" ? " · came with Quasar" : ""}</div></div>
+        <div class="mv-sub">${esc(p.fam)}${p.params ? " · " + p.params + "B" : ""}${m.arch ? " · " + esc(m.arch) : ""} · ${gb(m.size)}${m.source === "bundled" ? " · came with Orlune" : ""}</div></div>
         <div class="mv-act">${r.on ? '<span class="mv-inuse">In use</span>' : r.broken ? "" : '<button class="btn go mv-load">Load</button>'}</div></div>
       ${r.broken ? `<div class="mv-warn">${esc(why)}</div>` : `
       <div class="mv-meters">${meter("Smarts", p.smarts, "#9a86ff", p.params ? p.params + " billion parameters" : "")}${p.quant ? meter("Quality", p.quant.tier.q, p.quant.tier.color, p.quant.tier.say) : ""}${meter("Speed", speedScore(p, m.fit), f.color, f.label)}</div>

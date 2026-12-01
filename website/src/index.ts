@@ -1,4 +1,4 @@
-// Quasar website Worker. Everything is static files, except /video/*: Cloudflare's static file serving always sends
+// Orlune website Worker. Everything is static files, except /video/*: Cloudflare's static file serving always sends
 // the whole file, but Safari on iPhone and iPad only plays a video when the server can send it in pieces
 // (HTTP Range requests -> 206 Partial Content). So video requests come here and get proper ranges.
 // https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#range-requests
