@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quasar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icon-small.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="polish.css">
+<link rel="stylesheet" href="vendor/katex/katex.inline.css">
+<link rel="stylesheet" href="rich.css">
+<link rel="stylesheet" href="term.css">
+<link rel="stylesheet" href="fc.css">
+<link rel="stylesheet" href="models.css">
+<link rel="stylesheet" href="sidebar.css">
+<link rel="stylesheet" href="settings2.css">
+</head>
+<body>
+
+<section id="auth" hidden>
+  <div class="auth-card">
+    <img src="icon.png" alt="">
+    <h1>Quasar</h1>
+    <p id="auth-sub">Log in to pick up where you left off.</p>
+    <div class="seg"><button id="auth-tab-in" class="on">Log in</button><button id="auth-tab-up">Create account</button></div>
+    <div id="auth-users" class="chips"></div>
+    <input id="auth-name" placeholder="Name" autocomplete="off" spellcheck="false">
+    <input id="auth-pw" type="password" placeholder="Password" autocomplete="off">
+    <label class="row"><input type="checkbox" id="auth-remember" checked> Stay signed in on this PC</label>
+    <p id="auth-err" class="msg-err"></p>
+    <button id="auth-go" class="btn go">Log in</button>
+    <p class="note">Offline. Your account, chats and training are stored only on this PC and survive updates.</p>
+  </div>
+</section>
+
+<section id="boot">
+  <img src="icon.png" alt="">
+  <p><span id="spin">⠋</span> <span id="boot-title">Loading</span><span class="dots"></span></p>
+  <div class="pbar"><i></i></div>
+  <p id="boot-msg" class="sub">starting</p>
+  <button id="boot-open-models" class="btn" hidden>Open Models</button>
+</section>
+
+<div id="app" hidden>
+  <aside id="sidebar">
+    <div id="side-head"><div class="brand"><img src="icon.png" alt="">Quasar</div><button id="sb-toggle" class="x" title="Hide sidebar (Ctrl+B)">«</button></div>
+    <button id="new-chat" class="nav new" title="Start a new chat">+ New chat <kbd>^N</kbd></button>
+    <nav>
+      <button class="nav" data-open="models" title="Installed models and downloads">Models <kbd>^M</kbd></button>
+      <button class="nav" data-open="train" title="Teach Quasar your code, files, examples and rules">Train <kbd>^K</kbd></button>
+      <button class="nav" data-open="usage" title="How full the context window is">Context <kbd>^U</kbd></button>
+      <button class="nav" data-open="settings" title="Prompt, temperature, display">Settings <kbd>^,</kbd></button>
+    </nav>
+    <div class="side-label">Chats</div>
+    <div id="chat-list"></div>
+    <div id="account"><span id="acct-av"></span><span id="acct-name"></span><button id="logout" class="x" title="Log out">Log out</button></div>
+  </aside>
+
+  <div id="main">
+    <header id="top">
+      <button id="sb-open" class="x" title="Show sidebar (Ctrl+B)">»</button>
+      <span id="title"></span><span class="spacer"></span>
+      <button id="upd-btn" class="chip upd" title="Check for updates"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>Updates</span></button>
+      <div id="dl-chip" class="chip dl" hidden></div><div id="chip" class="chip" title="Where the model is running"></div>
+    </header>
+    <main id="screen"><div id="messages"></div></main>
+    <footer id="composer">
+      <div id="img-opts" class="imgopts" hidden>
+        <div class="io-row"><span class="io-l">Model</span><div id="io-models" class="seg2"></div></div>
+        <div class="io-row"><span class="io-l">Shape</span><div id="io-size" class="seg2">
+          <button data-w="512" data-h="512">Square</button><button data-w="768" data-h="512">Wide</button><button data-w="512" data-h="768">Tall</button></div></div>
+        <div class="io-row"><span class="io-l">Steps <b id="io-steps-v"></b></span><input id="io-steps" type="range" min="1" max="40" step="1"></div>
+        <div class="io-row"><span class="io-l">Guidance <b id="io-cfg-v"></b></span><input id="io-cfg" type="range" min="0" max="12" step="0.5"></div>
+        <div class="io-row"><span class="io-l">Change from start image <b id="io-str-v"></b></span><input id="io-str" type="range" min="0.1" max="0.95" step="0.05"></div>
+        <div class="io-row"><span class="io-l">Seed</span><div class="io-seed"><input id="io-seed" placeholder="random" spellcheck="false"><button id="io-dice" class="x" title="Random seed">⟳</button></div></div>
+        <div class="io-row col"><span class="io-l">Avoid (negative prompt)</span><input id="io-neg" placeholder="e.g. blurry, extra fingers, text" spellcheck="false"></div>
+        <div class="io-foot"><button id="io-reset" class="x">Reset to model defaults</button></div>
+      </div>
+      <div class="box" id="box">
+        <div id="attach" class="attach" hidden></div>
+        <div class="inrow"><span class="ps" id="ps">PS&gt;</span><textarea id="input" rows="1" placeholder="Message Quasar" spellcheck="false"></textarea></div>
+        <div class="bar">
+          <button id="attach-btn" class="pill icon" title="Attach an image, or paste one (Ctrl+V)">＋</button>
+          <input id="file-in" type="file" accept="image/*" multiple hidden>
+          <button id="img-toggle" class="sw" title="Make pictures instead of text (Ctrl+I)"><i></i><span>Image</span></button>
+          <button id="io-btn" class="pill" title="Image options" hidden>Options ▾</button>
+          <button id="think-toggle" class="sw" title="Let the model reason before answering. Slower, usually better. (Ctrl+T)"><i></i><span>Think</span></button>
+          <div class="sel"><button id="model-btn" class="pill" title="Switch model"></button><div id="model-menu" class="menu" hidden></div></div>
+          <button id="ctx" class="pill meter" title="How full the context window is. Click for details."><i></i><span id="ctx-txt">0%</span></button>
+          <span class="spacer"></span>
+          <span class="keys">Enter to send</span>
+          <button id="send" class="send" title="Send (Enter)">↑</button>
+          <button id="stop" class="send stop" title="Stop" hidden>■</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="backdrop"></div>
+
+  <aside class="panel right wide" id="p-models">
+    <div class="p-head"><h3>Models</h3><button class="x" data-close>✕</button></div>
+    <div class="tabs"><button class="tab on" data-tab="mine">My models</button><button class="tab" data-tab="web">Browse online</button><button class="tab" data-tab="imgm">Image models</button><i class="tab-ink"></i></div>
+    <div id="dl-box" class="dl-box" hidden></div>
+    <div id="tab-mine" class="tabpane on"><div id="model-list" class="stagger"></div></div>
+    <div id="tab-web" class="tabpane">
+      <div class="search"><input id="q" placeholder="Search Hugging Face" spellcheck="false"><button id="q-go" class="btn go">Search</button></div>
+      <div class="chips"><button class="chipbtn" data-q="qwen">qwen</button><button class="chipbtn" data-q="llama">llama</button><button class="chipbtn" data-q="gemma">gemma</button><button class="chipbtn" data-q="phi">phi</button><button class="chipbtn" data-q="mistral">mistral</button></div>
+      <p class="sub small" style="margin:0">Browsing and downloading is the only part of Quasar that uses the internet. Files ending in Q4_K_M are a good balance of size and quality.</p>
+      <div id="web-list" class="stagger"></div>
+    </div>
+    <div id="tab-imgm" class="tabpane">
+      <p class="sub small" style="margin:0">Image models make pictures from a description. Each is downloaded once, checked, and then works offline. While a picture is being made, the chat model pauses to free graphics memory and wakes up again on your next message.</p>
+      <div id="imgm-list" class="stagger"></div>
+    </div>
+  </aside>
+
+  <aside class="panel right wide" id="p-train">
+    <div class="p-head"><h3>Train</h3><button class="x" data-close>✕</button></div>
+    <p class="sub small" style="margin:0">Teach Quasar your own material. It does not rewrite the model. It gives the model your files, examples and rules every time you ask something, which changes its answers right away and can be undone at any time.</p>
+    <div class="tabs"><button class="tab on" data-tab="kb">Knowledge</button><button class="tab" data-tab="ex">Examples <span id="tc-ex" class="cnt"></span></button><button class="tab" data-tab="rule">Rules <span id="tc-rule" class="cnt"></span></button><button class="tab" data-tab="test">Test</button><i class="tab-ink"></i></div>
+    <div id="tab-kb" class="tabpane on">
+      <div class="acts"><button id="kb-add-folder" class="btn go">Add folder</button><button id="kb-add-files" class="btn">Add files</button><button id="kb-paste-toggle" class="btn">Paste text</button></div>
+      <div id="kb-paste" class="pastebox" hidden>
+        <input id="kb-paste-name" placeholder="Name (e.g. API notes)" spellcheck="false">
+        <textarea id="kb-paste-text" rows="6" placeholder="Paste code, docs or notes" spellcheck="false"></textarea>
+        <div class="acts"><button id="kb-paste-save" class="btn go">Add to knowledge</button></div>
+      </div>
+      <div class="sub small" id="kb-total"></div>
+      <div id="kb-list"></div>
+      <div class="sec">
+        <div class="sec-h">Recall</div>
+        <label class="row"><input id="kb-on" type="checkbox"> Look things up in my knowledge for every message</label>
+        <label style="margin-top:10px">Chunks read per message: <b id="kb-k-val">4</b><input id="kb-k" type="range" min="1" max="8" step="1"></label>
+        <p class="sub small" style="margin:8px 0 0">A chunk is about 40 lines. More chunks means better recall but fills the context window faster. Code and text files up to 512 KB are read; folders like node_modules and .git are skipped.</p>
+      </div>
+    </div>
+    <div id="tab-ex" class="tabpane"><div class="acts"><button id="ex-add" class="btn go">Add example</button></div><div id="ex-list"></div></div>
+    <div id="tab-rule" class="tabpane"><div class="acts"><button id="rule-add" class="btn go">Add rule</button></div><div id="rule-list"></div></div>
+    <div id="tab-test" class="tabpane">
+      <p class="sub small" style="margin:0">Type a question to see exactly which parts of your files Quasar would read before answering it.</p>
+      <div class="search"><input id="test-q" placeholder="e.g. how does the player jump" spellcheck="false"><button id="test-go" class="btn go">Test</button></div>
+      <div id="test-list"></div>
+    </div>
+  </aside>
+
+  <aside class="panel right" id="p-usage">
+    <div class="p-head"><h3>Context</h3><button class="x" data-close>✕</button></div>
+    <div class="sec">
+      <div class="sec-h">Environment</div>
+      <div class="kv"><span>Runs on</span><b>This computer, offline</b></div>
+      <div class="kv"><span>Model</span><b id="u-model"></b></div>
+      <div class="kv"><span>Backend</span><b id="u-backend"></b></div>
+    </div>
+    <div class="sec">
+      <div class="sec-h">Context window</div>
+      <div class="kv big"><b id="u-pct">0% used</b><span id="u-total"></span></div>
+      <div class="ubar" id="u-bar"></div>
+      <div id="u-rows"></div>
+      <p class="sub small" id="u-note" style="margin:10px 0 0"></p>
+    </div>
+    <div class="sec">
+      <div class="sec-h">Last reply</div>
+      <div class="kv"><span>Tokens</span><b id="u-last">-</b></div>
+      <div class="kv"><span>Speed</span><b id="u-speed">-</b></div>
+      <div class="kv"><span>This session</span><b id="u-session">0 tokens</b></div>
+    </div>
+  </aside>
+
+  <aside class="panel right" id="p-settings">
+    <div class="p-head"><h3>Settings</h3><button class="x" data-close>✕</button></div>
+    <label>System prompt<textarea id="set-system" rows="5"></textarea></label>
+    <label>Temperature: <b id="temp-val">0.70</b><input id="set-temp" type="range" min="0" max="2" step="0.05"></label>
+    <label>Max reply length (tokens)<input id="set-max" type="number" min="64" max="8192" step="64"></label>
+    <label>Text size: <b id="fs-val">15</b><input id="set-fs" type="range" min="12" max="22" step="1"></label>
+    <label class="row"><input id="set-hl" type="checkbox"> Red and green highlights in replies</label>
+    <label class="row"><input id="set-anim" type="checkbox"> Animations</label>
+    <label class="row" hidden><input id="set-mascot" type="checkbox"> Mascot</label>
+    <button id="delete-all" class="btn stop">Delete all chats</button>
+  </aside>
+</div>
+<div id="toast"></div>
+<div id="lightbox" hidden>
+  <button class="lb-x x" id="lb-close" title="Close (Esc)">✕</button>
+  <button class="lb-nav x" id="lb-prev" title="Previous">‹</button>
+  <figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure>
+  <button class="lb-nav x" id="lb-next" title="Next">›</button>
+  <div class="lb-bar" id="lb-bar"></div>
+</div>
+<div id="drop" hidden><div><b>Drop to attach</b><span>images are shown to the model</span></div></div>
+<script src="marked.min.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="mascot.js"></script>
+<script src="app.js"></script>
+<script src="train.js"></script>
+<script src="activity.js"></script>
+<script src="shell.js"></script>
+<script src="images.js"></script>
+<script src="update.js"></script>
+<script src="polish.js"></script>
+<script src="run.js"></script>
+<script src="agents.js"></script>
+<script src="rich.js"></script>
+<script src="term.js"></script>
+<script src="extras.js"></script>
+<script src="extras2.js"></script>
+<script src="vendor/thinking-orbs/orbs-engine.js"></script>
+<script src="fc.js"></script>
+<script src="fc2.js"></script>
+<script src="fc3.js"></script>
+<script src="ai.js"></script>
+<script src="ai2.js"></script>
+<script src="voice.js"></script>
+<script src="models.js"></script>
+<script src="sidebar.js"></script>
+<script src="sbgroups.js"></script>
+<script src="web.js"></script>
+<script src="settings2.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# Quasar: track the source, not the big or generated stuff.
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# PyInstaller and release output (rebuilt by build.ps1)
+build/
+build_tmp/
+dist/
+dist_tmp/
+installer/
+
+# Models and anything model-sized
+*.gguf
+*.gguf.part
+*.part
+*.safetensors
+*.onnx
+*.bin
+Qwen3.5-9B-abliterated-GGUF/
+
+# Bundled third-party engines (llama.cpp, stable-diffusion, embedded Python).
+# Only our own files inside resources are tracked.
+resources/*
+!resources/python/
+resources/python/*
+!resources/python/moku_boot.py
+!resources/python/python313._pth
+
+# Local editor and Claude settings that are per-machine
+.claude/settings.local.json
+
+# Windows
+Thumbs.db
+desktop.ini
