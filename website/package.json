@@ -8,9 +8,10 @@
     "wrangler": "^4.169.1"
   },
   "scripts": {
-    "deploy": "node scripts/copy-setup.mjs && cf deploy",
+    "deploy": "node scripts/copy-setup.mjs && cf deploy && node scripts/deploy-pages.mjs",
     "dev": "cf dev",
-    "build": "cf build"
+    "build": "cf build",
+    "deploy:pages": "node scripts/deploy-pages.mjs"
   },
   "type": "module"
 }
