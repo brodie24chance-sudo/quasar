@@ -1,6 +1,29 @@
 {
   "version": "0.0.1",
   "configurations": [
-    {"name": "ui-preview", "runtimeExecutable": "C:/Users/peepe/MyAIApp/venv/Scripts/python.exe", "runtimeArgs": ["-m", "http.server", "5173", "--directory", "C:/Users/peepe/MyAIApp/ui"], "port": 5173}
+    {
+      "name": "ui-preview",
+      "runtimeExecutable": "C:/Users/peepe/MyAIApp/venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5173",
+        "--directory",
+        "C:/Users/peepe/MyAIApp/ui"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "website",
+      "runtimeExecutable": "C:/Users/peepe/MyAIApp/venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5180",
+        "--directory",
+        "C:/Users/peepe/MyAIApp/website/public"
+      ],
+      "port": 5180
+    }
   ]
 }

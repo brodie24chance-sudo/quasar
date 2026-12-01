@@ -1,0 +1,5 @@
+{
+  "name": "quasar",
+  "private": true,
+  "description": "The Quasar website (static). Deploy: npx cf deploy ./public"
+}

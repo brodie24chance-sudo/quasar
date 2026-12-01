@@ -35,3 +35,10 @@ resources/python/*
 # Windows
 Thumbs.db
 desktop.ini
+
+# Launch video output (large renders)
+brag-output/
+
+# Cloudflare build output
+.cloudflare/
+website/.cloudflare/
