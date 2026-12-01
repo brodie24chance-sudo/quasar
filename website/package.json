@@ -1,5 +1,16 @@
 {
   "name": "quasar",
   "private": true,
-  "description": "The Quasar website (static). Deploy: npx cf deploy ./public"
+  "description": "The Quasar website. Static files in public/, plus a small Worker (src/index.ts) that serves /video/* in pieces for Safari. Deploy: npm run deploy",
+  "devDependencies": {
+    "cf": "^1.0.0-rc.7",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.169.1"
+  },
+  "scripts": {
+    "deploy": "node scripts/copy-setup.mjs && cf deploy",
+    "dev": "cf dev",
+    "build": "cf build"
+  },
+  "type": "module"
 }

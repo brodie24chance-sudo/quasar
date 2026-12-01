@@ -12,3 +12,11 @@
 
 /js/*
   Cache-Control: public, max-age=604800
+
+/download/Quasar-Setup.exe
+  Content-Type: application/vnd.microsoft.portable-executable
+  Content-Disposition: attachment; filename="Quasar-Setup.exe"
+  Cache-Control: public, max-age=300
+
+/download/latest.json
+  Cache-Control: public, max-age=300

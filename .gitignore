@@ -42,3 +42,6 @@ brag-output/
 # Cloudflare build output
 .cloudflare/
 website/.cloudflare/
+
+# the installer is copied in at deploy time (npm run deploy)
+website/public/download/Quasar-Setup.exe
