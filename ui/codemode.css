@@ -68,3 +68,9 @@ body.code-mode .sb-name{font-family:var(--mono)}
 #cm-load.chat .cm-stage,#cm-load.chat .cm-skip{display:none}
 @media (max-width:700px){.cm-logo{width:120px;height:120px}}
 @media (prefers-reduced-motion:reduce){.cm-logo{animation:none;background-position:100% 0}.cm-row .cur{animation:none}#cm-load.on{animation:none}#cm-seg .cm-ink{transition:none}}
+
+/* the agent bar: the tool list shrinks with an ellipsis, the folder button never does */
+#agentbar .sub{flex:1 1 0;min-width:0}
+#agentbar .spacer{display:none}
+#agentbar .pill.ws{flex:none;white-space:nowrap}
+#agentbar b,#agentbar .ag-dot{flex:none}

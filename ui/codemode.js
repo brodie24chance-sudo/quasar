@@ -65,6 +65,9 @@ async function setCodeMode(on, quiet) {
       const last = state.chats.find((x) => isCodeChat(x) === on && x.messages.length);
       if (last && !quiet) { state.current = last.id; renderAll(); }
       else newChat();
+      // newChat may reuse an empty chat of the other kind: make it the right kind
+      const n = cur();
+      if (n && isCodeChat(n) !== on && !n.messages.length) { if (on) n.agent = { id: "code", ws: state.settings.codeWs || "", file: "" }; else delete n.agent; save(); renderAll(); }
     }
     paintSeg(); renderHistory(); paintAgentBar();
     if (show) await show;
