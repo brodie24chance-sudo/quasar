@@ -17,6 +17,7 @@ import webview
 
 import auth as authmod
 import fetcher
+import parallel
 import ggufinfo
 import specs
 import docread
@@ -435,6 +436,25 @@ class Downloader:
         part = dest + ".part"
         try:
             url = f"{HF}/{repo}/resolve/main/{filename}"
+            # first choice: several connections at once (much faster); it says False when the server can't do ranges
+            marks = []
+
+            def progress(done, total):
+                now = time.time()
+                marks.append((now, done))
+                while len(marks) > 1 and now - marks[0][0] > 4:
+                    marks.pop(0)
+                span = now - marks[0][0]
+                speed = (done - marks[0][1]) / span if span > 0.5 else self.s.get("speed", 0)
+                self.s.update(total=total, done=done, speed=speed, eta=int((total - done) / speed) if speed > 1 else 0)
+            fast = parallel.download(url, part, dict(UA), lambda: self.cancel, progress)
+            if fast:
+                os.replace(part, dest)
+                self.s.update(active=False, finished=True, speed=0, eta=0)
+                return
+            if fast is None:  # paused or cancelled; what arrived is kept
+                self.s.update(active=False, error="Cancelled.")
+                return
             have = os.path.getsize(part) if os.path.exists(part) else 0
             headers = dict(UA)
             if have:
