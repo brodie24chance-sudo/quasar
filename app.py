@@ -357,6 +357,34 @@ def in_workspace(ws, rel):
         return None
 WEB_ALLOWED = True
 HOTKEYS = None
+CLASSIC_FLAG = os.path.join(DATA_DIR, "classic-frame")   # this file present = use the regular Windows title bar
+WIN_SAVED = None                                           # the window's size and place from before our own maximize
+
+
+def _win_hwnd():
+    import ctypes
+    return ctypes.windll.user32.FindWindowW(None, DISPLAY_NAME)
+
+
+def _win_rect(hwnd):
+    import ctypes
+    from ctypes import wintypes
+    r = wintypes.RECT()
+    ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(r))
+    return r.left, r.top, r.right - r.left, r.bottom - r.top
+
+
+def _work_area(hwnd):
+    """The part of this window's screen that is not under the taskbar."""
+    import ctypes
+    from ctypes import wintypes
+
+    class MONITORINFO(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT), ("rcWork", wintypes.RECT), ("dwFlags", wintypes.DWORD)]
+    mi = MONITORINFO(); mi.cbSize = ctypes.sizeof(MONITORINFO)
+    ctypes.windll.user32.GetMonitorInfoW(ctypes.windll.user32.MonitorFromWindow(hwnd, 2), ctypes.byref(mi))
+    w = mi.rcWork
+    return w.left, w.top, w.right - w.left, w.bottom - w.top
 VOICE = voice.Voice(os.path.join(os.environ.get("LOCALAPPDATA", DATA_DIR), APP_NAME, "voice"))
 MIC = None
 MCP = mcp_client.McpManager(os.path.join(DATA_DIR, "mcp.json"), APP_VERSION)
@@ -1164,6 +1192,64 @@ class Api:
         VOICE.stop_speaking()
         return True
 
+    # --- the window frame: with no Windows title bar the header carries the window buttons
+    def window_style(self):
+        return {"classic": os.path.isfile(CLASSIC_FLAG)}
+
+    def window_set_classic(self, classic):
+        """Choose the regular Windows title bar instead of the integrated header. Takes effect the next time Orlune starts."""
+        try:
+            if classic:
+                os.makedirs(DATA_DIR, exist_ok=True)
+                open(CLASSIC_FLAG, "w").close()
+            elif os.path.isfile(CLASSIC_FLAG):
+                os.remove(CLASSIC_FLAG)
+            return True
+        except OSError:
+            return False
+
+    def win_minimize(self):
+        if WINDOW:
+            WINDOW.minimize()
+        return True
+
+    def win_close(self):
+        if WINDOW:
+            WINDOW.destroy()
+        return True
+
+    def win_rect(self):
+        h = _win_hwnd()
+        if not h:
+            return None
+        x, y, w, hh = _win_rect(h)
+        return {"x": x, "y": y, "w": w, "h": hh, "max": WIN_SAVED is not None}
+
+    def win_set_rect(self, x, y, w, h):
+        """Move and resize in one step (used when dragging an edge or corner)."""
+        import ctypes
+        hw = _win_hwnd()
+        if hw:
+            ctypes.windll.user32.SetWindowPos(hw, 0, int(x), int(y), int(w), int(h), 0x0004 | 0x0010)  # no z-order change, no activation
+        return True
+
+    def win_toggle_max(self):
+        """Fill the screen's usable area (not covering the taskbar) and back. Returns True when maximized."""
+        import ctypes
+        global WIN_SAVED
+        hw = _win_hwnd()
+        if not hw:
+            return False
+        flags = 0x0004 | 0x0010
+        if WIN_SAVED is None:
+            WIN_SAVED = _win_rect(hw)
+            x, y, w, h = _work_area(hw)
+        else:
+            x, y, w, h = WIN_SAVED
+            WIN_SAVED = None
+        ctypes.windll.user32.SetWindowPos(hw, 0, x, y, w, h, flags)
+        return WIN_SAVED is not None
+
     def switch_model(self, path):
         ms = {m["path"]: m for m in list_local_models()}
         if path not in ms:
@@ -1533,8 +1619,10 @@ def main():
         except Exception:
             pass
     HOTKEYS = screen.Hotkeys(on_hotkey)
+    classic = os.path.isfile(CLASSIC_FLAG)
     window = WINDOW = webview.create_window(DISPLAY_NAME, os.path.join(UI_DIR, "index.html"), js_api=Api(),
-                                   width=1180, height=780, min_size=(820, 560), background_color="#1a1a1a")
+                                   width=1180, height=780, min_size=(820, 560), background_color="#1a1a1a",
+                                   frameless=not classic, easy_drag=False)
     window.events.closed += shutdown
     webtools.RENDER = render_page
 

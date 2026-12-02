@@ -1,0 +1,28 @@
+/* ===== integrated title bar: one flush header row, the window buttons at its right end ===== */
+body.wc-on #side-head,body.wc-on #top{height:48px;min-height:48px;padding-top:0!important;padding-bottom:0!important;margin:0!important;box-sizing:border-box;align-items:center}
+body.wc-on #side-head{padding-left:14px!important;padding-right:10px!important;margin-bottom:6px!important}
+body.wc-on #sidebar{padding-top:0!important}
+body.wc-on #top{padding-left:16px!important;padding-right:148px!important}
+body.wc-on #auth,body.wc-on #boot{cursor:default}
+
+#wc{display:none}
+body.wc-on #wc{display:flex;position:fixed;top:0;right:0;height:40px;z-index:300}
+#wc button{width:46px;height:40px;display:grid;place-items:center;border:0;background:transparent;color:var(--sub);cursor:default;transition:background-color .12s ease,color .12s ease}
+#wc button:hover{background:rgba(255,255,255,.07);color:var(--text)}
+#wc button:active{background:rgba(255,255,255,.04)}
+#wc #wc-close:hover{background:#c42b1c;color:#fff}
+#wc #wc-close:active{background:#a82417}
+
+/* edges and corners that resize the window; thin, invisible, above everything else */
+.wc-edge{display:none;position:fixed;z-index:290}
+body.wc-on:not(.wc-max) .wc-edge{display:block}
+.wc-n{top:0;left:12px;right:12px;height:4px}
+.wc-s{bottom:0;left:12px;right:12px;height:5px}
+.wc-e{top:12px;bottom:12px;right:0;width:5px}
+.wc-w{top:12px;bottom:12px;left:0;width:5px}
+.wc-ne{top:0;right:0;width:12px;height:12px}
+.wc-nw{top:0;left:0;width:12px;height:12px}
+.wc-se{bottom:0;right:0;width:12px;height:12px}
+.wc-sw{bottom:0;left:0;width:12px;height:12px}
+/* the buttons sit above the top-right resize corner */
+body.wc-on .wc-ne{width:4px}
