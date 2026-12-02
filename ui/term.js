@@ -71,7 +71,7 @@ const basePaintMathT = paintMath; paintMath = function () { basePaintMathT(); pa
 const baseRenderAllT = renderAll; renderAll = function () { baseRenderAllT(); paintChatMode(); paintAvatar(); paintSumBtn(); };
 // same "name: value ▾" wording on every pill
 const baseSetChipT = setChip; setChip = function (s) { baseSetChipT(s); $("model-btn").textContent = `model: ${s.model || "none"} ▾`; };
-const basePaintModeT = paintMode; paintMode = function () { basePaintModeT(); const k = modeKey(); $("mode-btn").textContent = k === "ultramode" ? "ultramode" : `think: ${MODES[k].label.toLowerCase()} ▾`; };
+const basePaintModeT = paintMode; paintMode = function () { basePaintModeT(); const k = modeKey(); $("mode-btn").textContent = k === "ultramode" ? "overdrive" : `think: ${MODES[k].label.toLowerCase()} ▾`; };
 setInterval(() => { const t = $("ctx-txt"), b = $("rail-btn"); if (t && b) b.textContent = `context ${t.textContent}`; }, 1200);
 
 // ---------- profile ----------

@@ -82,23 +82,22 @@ body.railon #rail-btn{color:var(--text);background:var(--raise)}
 .pill.mode.m-low{color:var(--faint)}
 .pill.mode.m-medium{color:var(--sub)}
 .pill.mode.m-high{color:var(--text)}
-.pill.mode.m-ultra{color:#c4b5fd;border-color:#4b3d80}
 .pill.mode.m-ultramode{color:#fff;border-color:transparent;font-weight:700;letter-spacing:.06em;
-  background:linear-gradient(#1a1530,#1a1530) padding-box,linear-gradient(90deg,#f472b6,#a78bfa,#38bdf8,#f472b6) border-box;border:1px solid transparent;background-size:100% 100%,300% 100%;animation:ultraflow 3s linear infinite}
-.mi.mode-ultramode span:first-child{background:linear-gradient(90deg,#f472b6,#a78bfa,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:.06em}
+  background:linear-gradient(var(--od-bg),var(--od-bg)) padding-box,linear-gradient(90deg,var(--od1),var(--od2),var(--od3),var(--od1)) border-box;border:1px solid transparent;background-size:100% 100%,300% 100%;animation:ultraflow 3s linear infinite}
+.mi.mode-ultramode span:first-child{background:linear-gradient(90deg,var(--od1),var(--od2),var(--od3));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:.06em}
 @keyframes ultraflow{to{background-position:0 0,300% 0}}
 
 /* ULTRAMODE: the box gets a moving gradient edge, the activity text shimmers, new text arrives with a glow */
-body.ultra .box{border:1px solid transparent;background:linear-gradient(var(--raise),var(--raise)) padding-box,linear-gradient(90deg,#f472b6,#a78bfa,#38bdf8,#a78bfa,#f472b6) border-box;background-size:100% 100%,300% 100%;animation:ultraflow 4s linear infinite}
-body.ultra .ps{background:linear-gradient(90deg,#f472b6,#a78bfa,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
-.act.ultra .act-h{border:1px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,#f472b6,#a78bfa,#38bdf8,#f472b6) border-box;background-size:100% 100%,300% 100%;animation:ultraflow 2s linear infinite}
-.act.ultra.live .act-w{background:linear-gradient(90deg,#f9a8d4 0%,#fff 20%,#c4b5fd 40%,#7dd3fc 60%,#fff 80%,#f9a8d4 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700;letter-spacing:.04em;animation:ultratext 1.2s linear infinite}
+body.ultra .box{border:1px solid transparent;background:linear-gradient(var(--raise),var(--raise)) padding-box,linear-gradient(90deg,var(--od1),var(--od2),var(--od3),var(--od2),var(--od1)) border-box;background-size:100% 100%,300% 100%;animation:ultraflow 4s linear infinite}
+body.ultra .ps{background:linear-gradient(90deg,var(--od1),var(--od2),var(--od3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.act.ultra .act-h{border:1px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,var(--od1),var(--od2),var(--od3),var(--od1)) border-box;background-size:100% 100%,300% 100%;animation:ultraflow 2s linear infinite}
+.act.ultra.live .act-w{background:linear-gradient(90deg,var(--od1l) 0%,#fff 20%,var(--od2l) 40%,var(--od3l) 60%,#fff 80%,var(--od1l) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700;letter-spacing:.04em;animation:ultratext 1.2s linear infinite}
 @keyframes ultratext{to{background-position:-250% 0}}
-.act.ultra.live .dots4 i{background:#f472b6;animation-duration:.5s}
-.act.ultra.live .dots4 i:nth-child(2){background:#a78bfa}.act.ultra.live .dots4 i:nth-child(3){background:#38bdf8}
-body.ultra .line.ai.streaming .answer>:last-child::after{background:linear-gradient(#f472b6,#38bdf8);box-shadow:0 0 12px #a78bfa,0 0 24px #f472b6}
+.act.ultra.live .dots4 i{background:var(--od1);animation-duration:.5s}
+.act.ultra.live .dots4 i:nth-child(2){background:var(--od2)}.act.ultra.live .dots4 i:nth-child(3){background:var(--od3)}
+body.ultra .line.ai.streaming .answer>:last-child::after{background:linear-gradient(var(--od1),var(--od3));box-shadow:0 0 12px var(--od2),0 0 24px var(--od1)}
 body.ultra .line.ai.streaming .answer{animation:ultraglow 1.6s ease-in-out infinite}
-@keyframes ultraglow{50%{text-shadow:0 0 18px rgba(167,139,250,.35)}}
+@keyframes ultraglow{50%{text-shadow:0 0 18px var(--od-glow)}}
 
 /* context rail */
 #app{position:relative}

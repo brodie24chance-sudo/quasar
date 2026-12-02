@@ -214,7 +214,6 @@ body.railon #rail-btn{background:rgba(255,255,255,.1);color:#fff;border-color:va
 .rail .kv b{color:#fff}.urow i{border-radius:4px;box-shadow:none}
 html.noanim .line,html.noanim .stagger>*,html.noanim .sumcard,html.noanim .rail,html.noanim .menu{animation:none!important}
 .pill.mode,.pill.mode.m-low,.pill.mode.m-medium,.pill.mode.m-high{color:var(--sub);font-weight:400}
-.pill.mode.m-ultra{color:#fff}
 
 /* ===== more colour in answers ===== */
 .answer strong{color:#fde68a}

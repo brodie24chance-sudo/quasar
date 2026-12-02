@@ -1,5 +1,5 @@
 "use strict";
-// Thinking modes (Low to ULTRAMODE), the context side rail, PC specs and recommended models.
+// Thinking modes (Low to Overdrive), the context side rail, PC specs and recommended models.
 
 // ---------- preview mock ----------
 if (!api().pc_specs) {
@@ -17,8 +17,7 @@ const MODES = {
   low:       { label: "Low",       think: false, max: 2048,  note: "", desc: "No thinking. Fastest replies." },
   medium:    { label: "Medium",    think: true,  max: 4096,  note: "Keep your reasoning short and focused.", desc: "Thinks briefly first." },
   high:      { label: "High",      think: true,  max: 8192,  note: "Reason carefully before you answer.", desc: "Thinks properly. Good default." },
-  ultra:     { label: "Ultra",     think: true,  max: 12288, note: "Think step by step, thoroughly. Consider other approaches and check your answer for mistakes before you reply.", desc: "Thinks long and checks itself." },
-  ultramode: { label: "ULTRAMODE", think: true,  max: 12288, note: "Think step by step, thoroughly. Consider other approaches and check your answer for mistakes before you reply.", desc: "Ultra thinking + speed boost. About 2.5x faster when rewriting code or text you pasted; slower for everything else.", turbo: true },
+  ultramode: { label: "Overdrive", think: true,  max: 12288, note: "Think step by step, thoroughly. Consider other approaches and check your answer for mistakes before you reply.", desc: "Deep thinking + speed boost. About 2.5x faster when rewriting code or text you pasted; slower for everything else.", turbo: true },
 };
 const curMode = () => MODES[state.settings.mode] || (state.settings.think === false ? MODES.low : MODES.high);
 const modeKey = () => (MODES[state.settings.mode] ? state.settings.mode : state.settings.think === false ? "low" : "high");
@@ -44,13 +43,13 @@ async function setMode(id) {
   const was = modeKey(); state.settings.mode = id; state.settings.think = MODES[id].think; save(); paintMode();
   if (!!MODES[id].turbo !== !!MODES[was].turbo) {
     const r = await api().set_turbo(!!MODES[id].turbo);
-    if (r.reloading) await waitReady(MODES[id].turbo ? "Engaging ULTRAMODE" : "Leaving ULTRAMODE");
+    if (r.reloading) await waitReady(MODES[id].turbo ? "Engaging Overdrive" : "Leaving Overdrive");
   }
-  if (id === "ultramode") { Mascot.emote("happy", 12); toast("ULTRAMODE engaged"); } else toast(MODES[id].label + " thinking");
+  if (id === "ultramode") { Mascot.emote("happy", 12); toast("Overdrive engaged"); } else toast(MODES[id].label + " thinking");
 }
 function paintMode() {
   const k = modeKey(), b = $("mode-btn");
-  b.textContent = k === "ultramode" ? "ULTRAMODE" : "Think: " + MODES[k].label;
+  b.textContent = k === "ultramode" ? "Overdrive" : "Think: " + MODES[k].label;
   b.className = "pill mode m-" + k;
   document.body.classList.toggle("ultra", k === "ultramode");
 }
@@ -146,7 +145,7 @@ openPanel = function (name) { baseOpenPanel2(name); if (name === "models") loadS
 // ---------- startup ----------
 paintMode();
 // the speed boost is an engine option: make sure it matches the saved mode (no reload if it already does)
-(async () => { if (modeKey() === "ultramode") { const r = await api().set_turbo(true); if (r.reloading) await waitReady("Engaging ULTRAMODE"); } })();
+(async () => { if (modeKey() === "ultramode") { const r = await api().set_turbo(true); if (r.reloading) await waitReady("Engaging Overdrive"); } })();
 loadSpecs(false);
 setTimeout(() => loadSpecs(false), 8000); // the first scan runs in the background
 (async () => { const s = await api().get_status(); if (s.notice) { toast(s.notice); setTimeout(() => toast(s.notice), 2300); } })();

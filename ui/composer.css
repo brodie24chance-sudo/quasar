@@ -1,0 +1,44 @@
+/* ===== the control row: toggles on the left, three small chips and send on the right ===== */
+#box{container-type:inline-size}
+.bar{flex-wrap:nowrap!important;align-items:center;gap:4px!important}
+.bar>.spacer{flex:1 1 0;min-width:8px;order:3}
+.bar>.sel:has(#chatmode-btn){order:4;flex:none!important}
+.bar>.sel:has(#mode-btn){order:5;flex:none!important}
+.bar>.sel:has(#model-btn){order:6;flex:0 1 210px!important;min-width:84px}
+.bar>#send,.bar>#stop{order:7;margin-left:6px}
+.bar>#attach-btn,.bar>#files-btn,.bar>#screen-btn,.bar>#mic-btn,.bar>#check-toggle,.bar>#web-toggle{order:0}
+/* chips: plain text with a soft hover, not heavy pills */
+.bar .sel>.pill{background:transparent;border:1px solid transparent;color:var(--sub);padding:5px 9px;border-radius:9px;font-size:.84em;white-space:nowrap;transition:background-color .15s ease,color .15s ease}
+.bar .sel>.pill:hover,.bar .sel>.pill[aria-expanded="true"]{background:rgba(255,255,255,.07);color:var(--text)}
+.bar #model-btn{display:block;width:100%;max-width:none;overflow:hidden;text-overflow:ellipsis;text-align:left}
+/* the menus: small, anchored to the chip's right edge so they never run off the window */
+.bar .sel>.menu{left:auto;right:0;min-width:0;width:max-content;max-width:min(340px,92vw);padding:5px;border-radius:13px}
+.bar .sel>.menu .mi{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:7px 10px;border-radius:8px;font-size:.86em;min-height:0}
+.bar .sel>.menu .mi .meta{font-size:.9em;color:var(--faint);white-space:nowrap}
+.bar #mode-menu,.bar #chatmode-menu{min-width:230px}
+/* the model menu */
+#model-menu{width:340px!important;max-width:92vw}
+.mm-top{display:flex;align-items:center;justify-content:space-between;padding:3px 6px 8px;color:var(--faint);font-size:.8em}
+.mm-tabs{display:inline-flex;padding:2px;border-radius:9px;background:rgba(255,255,255,.05)}
+.mm-tab{border:0;background:none;color:var(--sub);font:inherit;font-size:1em;padding:3px 11px;border-radius:7px;cursor:pointer}
+.mm-tab.on{background:rgba(255,255,255,.12);color:var(--text)}
+.mm-list{max-height:min(46vh,340px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.mm-h{padding:10px 10px 4px;color:var(--faint);font-size:.76em}
+.mm-row{gap:10px!important}
+.mm-dot{flex:none;width:7px;height:7px;border-radius:50%}
+.mm-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.mm-row.on .mm-name::before{content:none!important}
+.mm-row.on{background:rgba(255,255,255,.07)}
+.mm-row.on .mm-name{color:var(--text);font-weight:500}
+.mm-meta{flex:none;color:var(--faint);font-size:.9em;font-variant-numeric:tabular-nums}
+.mm-meta em{font-style:normal;margin-left:8px;color:var(--sub);font-family:var(--mono);font-size:.9em}
+.mm-more{margin-top:4px;border-top:1px solid var(--line)!important;border-radius:0 0 8px 8px!important;color:var(--sub)}
+body.code-mode .bar .sel>.pill:hover{background:rgba(255,255,255,.06)}
+
+/* a narrow box: the switches lose their words first, then the row may wrap */
+@container (max-width:640px){.bar #check-toggle>span,.bar #web-toggle>span{display:none}.bar #check-toggle,.bar #web-toggle{padding-right:2px}}
+@container (max-width:470px){.bar{flex-wrap:wrap!important}.bar>.sel:has(#model-btn){flex:1 1 140px!important}}
+
+/* Overdrive: rainbow in Chat, blue and white in Code */
+:root{--od1:#f472b6;--od2:#a78bfa;--od3:#38bdf8;--od1l:#f9a8d4;--od2l:#c4b5fd;--od3l:#7dd3fc;--od-bg:#1a1530;--od-glow:rgba(167,139,250,.35)}
+body.code-mode{--od1:#dbeafe;--od2:#60a5fa;--od3:#2563eb;--od1l:#eff6ff;--od2l:#93c5fd;--od3l:#60a5fa;--od-bg:#0a1226;--od-glow:rgba(96,165,250,.35)}
