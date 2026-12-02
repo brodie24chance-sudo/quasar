@@ -116,12 +116,10 @@ refreshModels = async function () {
       <div class="mv-meters">${meter("Smarts", p.smarts, "#9a86ff", p.params ? p.params + " billion parameters" : "")}${p.quant ? meter("Quality", p.quant.tier.q, p.quant.tier.color, p.quant.tier.say) : ""}${meter("Speed", speedScore(p, m.fit), f.color, f.label)}</div>
       <div class="mv-row">${quantChip(p.quant)}<span class="mv-fit" style="--c:${f.color}">${esc(f.label)}</span>${flagChips(p)}</div>
       ${why ? `<div class="mv-warn soft">${esc(why)}</div>` : ""}`}
-      <div class="mv-foot"><span class="mv-file" title="${esc(m.path)}">${esc(m.name)}.gguf</span>${m.source === "downloaded" && !r.on ? '<button class="mv-del" title="Delete this file">Delete</button>' : ""}</div>`;
+      <div class="mv-foot"><span class="mv-file" title="${esc(m.path)}">${esc(m.name)}.gguf</span>${m.source === "downloaded" ? '<button class="mv-hd"></button>' : ""}</div>`;
     d.querySelector(".mv-load")?.addEventListener("click", () => switchModel(m));
-    d.querySelector(".mv-del")?.addEventListener("click", async (e) => {
-      const b = e.currentTarget; if (!confirmInline(b, "Sure?")) return;
-      const res = await api().delete_model(m.path); res.ok ? (toast("Deleted " + p.pretty), refreshModels()) : toast(res.error);
-    });
+    const hb = d.querySelector(".mv-hd");
+    if (hb) holdDelete(hb, { disabled: r.on, why: "In use. Switch to another model first.", onConfirm: async () => { const ok = await uninstallModel(m, d); if (ok) refreshModels(); return ok; } });
     el.appendChild(d);
   });
   el.querySelector(".mv-load-best")?.addEventListener("click", () => switchModel(best.m));

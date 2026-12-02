@@ -199,14 +199,16 @@ async function paintStorage(again) {
   $("st-sub").textContent = r.free ? ` used by Orlune · ${gb(r.free)} free on this drive` : " used by Orlune";
   $("st-legend").innerHTML = parts.map((p) => `<span class="lg"><i style="background:${ST_COLORS[p.k]}"></i><span>${esc(p.label)}</span><b>${gb(p.bytes)}</b></span>`).join("");
   const models = [...r.models].filter((m) => m.size > 0).sort((a, b) => b.size - a.size), top = Math.max(1, ...models.map((m) => m.size));
-  $("st-models").innerHTML = models.length ? models.map((m, i) => `<div class="st-m" style="--d:${i * 40}ms"><div class="st-mn"><span class="nm" title="${esc(m.name)}">${esc(typeof parseModel === "function" ? parseModel(m.name, m.size).pretty : m.name)}</span><span class="sz">${gb(m.size)}</span>${m.source === "bundled" ? "" : `<button class="st-del" data-p="${esc(m.path)}" data-n="${esc(m.name)}" title="Remove this model from your PC" aria-label="Remove ${esc(m.name)}">Remove</button>`}</div><i class="st-mb"><b style="--w:${((m.size / top) * 100).toFixed(1)}%"></b></i></div>`).join("") : `<div class="st-empty">No models yet.</div>`;
+  $("st-models").innerHTML = models.length ? models.map((m, i) => `<div class="st-m" style="--d:${i * 40}ms"><div class="st-mn"><span class="nm" title="${esc(m.name)}">${esc(typeof parseModel === "function" ? parseModel(m.name, m.size).pretty : m.name)}</span><span class="sz">${gb(m.size)}</span><span class="st-slot" data-p="${esc(m.path)}"></span></div><i class="st-mb"><b style="--w:${((m.size / top) * 100).toFixed(1)}%"></b></i></div>`).join("") : `<div class="st-empty">No models yet.</div>`;
   $("st-models").classList.remove("in"); void $("st-models").offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => $("st-models").classList.add("in")));
-  $("st-models").onclick = async (e) => {
-    const b = e.target.closest(".st-del"); if (!b) return;
-    if (!confirm(`Remove ${b.dataset.n} from this PC? You can download it again later.`)) return;
-    try { await api().delete_model(b.dataset.p); toast("Model removed"); } catch (x) { toast("Could not remove it"); }
-    paintStorage(true);
-  };
+  let active = ""; try { active = (await api().list_models()).active || ""; } catch (e) {}
+  $("st-models").querySelectorAll(".st-slot").forEach((slot) => {
+    const m = models.find((x) => x.path === slot.dataset.p), row = slot.closest(".st-m"), btn = document.createElement("button");
+    slot.replaceWith(btn);
+    const bundled = m.source === "bundled", inUse = m.path === active;
+    holdDelete(btn, { disabled: bundled || inUse, why: bundled ? "This model came with Orlune" : "In use. Switch to another model first.",
+      onConfirm: async () => { const ok = await uninstallModel(m, row); if (ok) paintStorage(true); return ok; } });
+  });
   $("st-folders").innerHTML = r.folders.map((f) => `<div class="st-f"><div class="fi"><b>${esc(f.label)}</b><span title="${esc(f.path)}">${esc(f.path)}</span></div><span class="fs">${gb(f.bytes)}</span><button class="btn st-open" data-k="${f.key}" type="button">Browse</button></div>`).join("");
   $("st-folders").onclick = (e) => { const b = e.target.closest(".st-open"); if (b) api().open_storage_folder(b.dataset.k); };
 }

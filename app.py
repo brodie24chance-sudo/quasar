@@ -1695,11 +1695,16 @@ def main():
             from webview.dom import DOMEventHandler
 
             def on_drop(e):
+                items = []
                 for f in (e.get("dataTransfer") or {}).get("files") or []:
                     path = f.get("pywebviewFullPath") or ""
                     if path.lower().endswith(".zip"):
                         window.evaluate_js(f"window.onUpdateFile && onUpdateFile({json.dumps(path)})")
                         return
+                    if path:
+                        items.append({"path": path, "dir": os.path.isdir(path)})
+                if items:  # files and folders dropped on the message box: the page decides what to do with them
+                    window.evaluate_js(f"window.onPathsDropped && onPathsDropped({json.dumps(items)})")
             window.dom.document.events.drop += DOMEventHandler(on_drop, True, False)
         except Exception:
             pass  # the Settings button still works
