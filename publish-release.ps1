@@ -4,7 +4,7 @@
 #   3. powershell -ExecutionPolicy Bypass -File publish-release.ps1 -Repo yourname/moku
 #      (add -WithInstaller to attach Orlune-Setup.exe for new installs too)
 # The release carries Moku-Update-vX.Y.Z.zip and its .sha256; Moku refuses to install a download whose checksum differs.
-param([string]$Repo = "", [switch]$WithInstaller)
+param([string]$Repo = "", [switch]$WithInstaller, [switch]$Required)  # -Required: every older install must update before it can be used
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 $py = ".\venv\Scripts\python.exe"
@@ -17,6 +17,7 @@ if (-not (Test-Path $zip) -or -not (Test-Path "$zip.sha256")) { throw "Build v$v
 # the notes go through a file: quotes and other characters in them can never break the command
 $notesFile = Join-Path $env:TEMP "orlune-release-notes.md"
 & $py -c "from version import NOTES; open(r'$notesFile', 'w', encoding='utf-8').write(chr(10).join('- ' + n for n in NOTES))"
+if ($Required) { Set-Content -Path $notesFile -Value ("[required]`n`n" + (Get-Content $notesFile -Raw)) -Encoding utf8 }
 $files = @($zip, "$zip.sha256")
 $files += @(Get-ChildItem installer -Filter "Moku-Delta-v*-to-v$ver.zip*" | ForEach-Object { $_.FullName })
 if ($WithInstaller) { $files += "installer\Orlune-Setup.exe" }

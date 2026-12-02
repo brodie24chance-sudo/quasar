@@ -51,7 +51,8 @@ async function buildMessages(chat, text, reply) {
   reply.rules = rules.length; reply.examples = activeExamples().length;
   if (sys) msgs.push({ role: "system", content: sys });
   activeExamples().forEach((e) => { msgs.push({ role: "user", content: e.q }); msgs.push({ role: "assistant", content: e.a }); });
-  chat.messages.slice(0, -1).forEach((m) => msgs.push({ role: m.role, content: m.content }));
+  if (chat.summary) msgs.push({ role: "system", content: "Summary of the earlier part of this chat (the older messages were folded away to save space):" + NL + chat.summary });
+  chat.messages.slice(0, -1).filter((m) => !m.compacted).forEach((m) => msgs.push({ role: m.role, content: m.content }));
   return msgs;
 }
 function renderSources(node, m) {

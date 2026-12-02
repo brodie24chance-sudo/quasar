@@ -104,7 +104,7 @@ def latest_release(repo, current):
         sha = next((a for a in j.get("assets", []) if a.get("name") == asset["name"] + ".sha256"), None)
         ver = ASSET_RE.match(asset["name"]).group(1)
         info = {"ok": True, "version": ver, "current": current, "newer": vtuple(ver) > vtuple(current), "same": vtuple(ver) == vtuple(current),
-                "notes": _release_notes(j.get("body")), "size": int(asset.get("size") or 0), "name": asset["name"],
+                "notes": _release_notes(j.get("body")), "required": bool(re.search(r"\[required\]", j.get("body") or "", re.I)), "size": int(asset.get("size") or 0), "name": asset["name"],
                 "url": asset.get("browser_download_url", ""), "sha_url": (sha or {}).get("browser_download_url", ""), "remote": True}
     except (ValueError, KeyError, TypeError):
         return {"ok": False, "error": "GitHub sent something Moku could not read."}
@@ -124,6 +124,37 @@ def latest_release(repo, current):
     if not (_host_ok(info["url"]) and _host_ok(info["sha_url"])):
         return {"ok": False, "error": "The release points outside GitHub, so Moku will not download it."}
     return info
+
+
+def find_local_update(current, folders):
+    """An update zip that is already on this PC (Downloads, Desktop, a USB stick, the updates folder): the newest one that is
+    newer than this version AND has its .sha256 file beside it with a matching hash. Works with no internet at all."""
+    best = None
+    for folder in folders:
+        try:
+            names = os.listdir(folder)
+        except OSError:
+            continue
+        for n in names:
+            m = ASSET_RE.match(n)
+            if not m or vtuple(m.group(1)) <= vtuple(current):
+                continue
+            p, sha_file = os.path.join(folder, n), os.path.join(folder, n) + ".sha256"
+            if not os.path.isfile(p) or not os.path.isfile(sha_file):
+                continue
+            try:
+                want = open(sha_file, encoding="utf-8").read().split()[0].strip().lower()
+                h = hashlib.sha256()
+                with open(p, "rb") as f:
+                    for chunk in iter(lambda: f.read(1 << 20), b""):
+                        h.update(chunk)
+            except (OSError, IndexError):
+                continue
+            if h.hexdigest() != want:
+                continue
+            if not best or vtuple(m.group(1)) > vtuple(best["version"]):
+                best = {"ok": True, "version": m.group(1), "path": p, "name": n, "size": os.path.getsize(p), "folder": folder}
+    return best or {"ok": False}
 
 
 def download_verified(info, dest_dir, progress):

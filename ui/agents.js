@@ -167,7 +167,8 @@ async function runAgent(text) {
   renderHistory(); scrollDown(true); setGenerating(true); agentStop = false; Mascot.set("think");
   const mode = MODES[agent.mode] || MODES.high;
   const convo = [{ role: "system", content: toolSpec(agent, ws) + (mode.think && mode.note ? "\n\n" + mode.note : "") }];
-  c.messages.slice(0, -2).filter((m) => !m.kind).forEach((m) => convo.push({ role: m.role, content: m.content }));
+  if (c.summary) convo[0].content += "\n\nSummary of the earlier part of this chat (the older messages were folded away to save space):\n" + c.summary;
+  c.messages.slice(0, -2).filter((m) => !m.kind && !m.compacted).forEach((m) => convo.push({ role: m.role, content: m.content }));
   convo.push({ role: "user", content: text });
   const seen = new Set(); let outcome = "happy", nudges = 0, graphNudges = 0;
   try {

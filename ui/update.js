@@ -20,7 +20,7 @@ function upModal(html) {
   if (!m) { m = document.createElement("div"); m.id = "upd"; document.body.appendChild(m); }
   m.innerHTML = `<div class="upd-card"><img src="icon.png" alt="">${html}</div>`; m.hidden = false; return m;
 }
-function upClose() { const m = $("upd"); if (m) m.hidden = true; }
+function upClose() { if (U.locked) return; const m = $("upd"); if (m) m.hidden = true; }
 
 async function onUpdateFile(path) {
   if (generating) return toast("Wait for the reply to finish, then drop the update again");
@@ -101,7 +101,7 @@ async function checkOnline(manual) {
   let r; try { r = await api().update_remote_check(await updRepo()); } catch (e) { r = { ok: false, error: "The update check failed." }; }
   btn.classList.remove("busy");
   if (!r.ok) {
-    if (!manual) return;
+    if (!manual) return false;
     Mascot.emote(r.setup ? "curious" : "confused", 16);
     upModal(`<h2>${r.setup ? "Set up updates" : "Couldn't check"}</h2><p class="sub">${esc(r.error || "")}</p><div class="acts"><span class="spacer"></span>${r.setup ? '<button class="btn" id="up-set">Open Settings</button>' : ""}<button class="btn go" id="up-ok">OK</button></div>`);
     $("up-ok").onclick = upClose; if (r.setup) $("up-set").onclick = () => { upClose(); openPanel("settings"); };
@@ -109,32 +109,50 @@ async function checkOnline(manual) {
   }
   U.info = r; U.online = r.newer ? r : null; btn.classList.toggle("has", !!r.newer);
   btn.title = r.newer ? "Update available: v" + r.version : "Check for updates";
-  if (!r.newer) { if (manual) { toast("You're up to date (v" + r.current + ")"); Mascot.emote("happy", 8); } return; }
-  if (!manual) { toast("Orlune v" + r.version + " is available. Click Updates at the top."); return; }
-  showOnline(r);
+  if (!r.newer) { if (manual) { toast("You're up to date (v" + r.current + ")"); Mascot.emote("happy", 8); } return false; }
+  showOnline(r); return true;
+}
+// updating with no internet: a Moku-Update zip (with its .sha256 beside it) in Downloads, on the Desktop, on a USB stick or in
+// the updates folder is found and offered; it goes through the same checks as a dropped file
+async function localUpdateCheck(manual) {
+  if (!api().update_find_local) return false;
+  let r; try { r = await api().update_find_local(); } catch (e) { r = { ok: false }; }
+  if (!r || !r.ok) { if (manual) toast("No newer update file found in Downloads, Desktop, USB drives or the updates folder."); return false; }
+  onUpdateFile(r.path); return true;
 }
 function showOnline(r) {
+  U.locked = !!r.required; // a release marked [required] cannot be put off
   const notes = (r.notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
   upModal(`<h2>Orlune v${esc(r.version)} is available</h2><p class="sub">You have v${esc(r.current)}${r.size ? " · " + gb(r.size) + " to download" : ""}</p>${notes ? `<ul class="upd-notes">${notes}</ul>` : ""}
     <p class="sub small">Orlune checks the download against its checksum before installing. Your account, chats, training and models stay exactly as they are. Orlune restarts once to finish.</p>
-    <div class="acts"><span class="spacer"></span><button class="btn" id="up-no">Not now</button><button class="btn go" id="up-go">Download and update</button></div>`);
-  $("up-no").onclick = upClose; $("up-go").onclick = () => { if (generating) return toast("Wait for the reply to finish first"); installUpdate("", true); };
+    ${r.required ? '<p class="sub small"><b>This update is required.</b> Orlune needs it before you can keep using it.</p>' : ""}<div class="acts"><span class="spacer"></span>${r.required ? "" : '<button class="btn" id="up-no">Later</button>'}<button class="btn go" id="up-go">Update now</button></div>`);
+  if ($("up-no")) $("up-no").onclick = upClose;
+  $("up-go").onclick = () => { if (generating) return toast("Wait for the reply to finish first"); U.locked = false; installUpdate("", true); };
   Mascot.emote("happy", 8);
 }
 $("upd-btn").onclick = () => (U.online ? showOnline(U.online) : checkOnline(true));
 (function () {
   const sec = $("upd-sec");
   const box = document.createElement("div");
-  box.innerHTML = `<label class="row wide"><input id="set-updauto" type="checkbox"><span>Check for updates when Orlune starts<small>Off by default. Orlune contacts GitHub only for this check; nothing about you is sent.</small></span></label>
+  box.innerHTML = `<label class="row wide"><input id="set-updauto" type="checkbox"><span>Ask me to update every time Orlune opens<small>On by default: if a newer version is out, a window offers it right away. Orlune contacts GitHub only for this check; nothing about you is sent.</small></span></label>
     <label class="sub small" style="display:block;margin-top:8px">Update source (GitHub, owner/name)<input id="set-updrepo" class="upd-src" placeholder="owner/moku" spellcheck="false"></label>
-    <button class="btn" id="upd-now" style="margin-top:8px">Check for updates now</button>`;
+    <button class="btn" id="upd-now" style="margin-top:8px">Check for updates now</button>
+    <button class="btn" id="upd-local" style="margin-top:8px;margin-left:8px">Look for an update file on this PC</button>
+    <p class="sub small" style="margin:8px 0 0">Offline? Put <b>Moku-Update-vX.Y.Z.zip</b> and its <b>.sha256</b> file in Downloads, on the Desktop, or on a USB stick. Orlune finds it, checks it and offers to install it.</p>`;
   sec.appendChild(box);
   $("upd-now").onclick = () => { closePanels(); checkOnline(true); };
+  $("upd-local").onclick = () => { closePanels(); localUpdateCheck(true); };
   $("set-updauto").onchange = (e) => { state.settings.updauto = e.target.checked; save(); };
   $("set-updrepo").onchange = (e) => { state.settings.updrepo = e.target.value.trim(); save(); };
   const baseApplyUpd = applySettings;
-  applySettings = function () { baseApplyUpd(); $("set-updauto").checked = !!state.settings.updauto; $("set-updrepo").value = state.settings.updrepo || ""; };
-  setTimeout(() => { if (state.settings.updauto) checkOnline(false); }, 4000);
+  applySettings = function () { baseApplyUpd(); $("set-updauto").checked = state.settings.updauto !== false; $("set-updrepo").value = state.settings.updrepo || ""; };
+  // every time Orlune opens: look for a newer version and, if there is one, ask right away (once you are signed in)
+  setTimeout(async () => {
+    if (state.settings.updauto === false) return;
+    for (let i = 0; i < 240; i++) { const a = $("auth"); if (!a || a.hidden) break; await sleep(500); }
+    const shown = await checkOnline(false);
+    if (!shown) localUpdateCheck(false); // no internet, or nothing newer online: look for an update file on this PC
+  }, 3500);
 })();
 
 // drag overlay text: images attach, zips update

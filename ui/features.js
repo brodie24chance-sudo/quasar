@@ -46,6 +46,7 @@ if (fxPreview()) {
   window.fetch = function (url, opts) {
     if (!fxPreview() || !/127\.0\.0\.1:\d+\/v1\/chat\/completions/.test(String(url)) || !opts || !opts.body) return real(url, opts);
     const sig = opts.signal; let name = "";
+    try { const b = JSON.parse(opts.body); if (b && b.stream === false) return Promise.resolve(new Response(JSON.stringify({ choices: [{ message: { content: "- The user is fixing tests in the shop project.\n- The add function was subtracting; it was changed to add.\n- Open: run the full suite again." } }], timings: { predicted_n: 40, predicted_per_second: 30 } }), { status: 200, headers: { "Content-Type": "application/json" } })); } catch (e) {}
     return api().get_status().then((s) => {
       name = s.model || ""; const per = speedFor(name), enc = new TextEncoder();
       const words = `This is a preview answer from ${name || "the model"}. A real model would write something useful here. It streams a word at a time so you can see the speed, the first-token wait and the totals update live.`.split(" ");

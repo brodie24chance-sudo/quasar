@@ -238,7 +238,7 @@ class ServerManager:
         log = open(LOG_FILE, "ab")
         log.write(f"\n=== launch ngl={ngl} model={model_path} ===\n".encode())
         cmd = [SERVER_EXE, "-m", model_path, "--host", "127.0.0.1", "--port", str(self.port),
-               "-c", "16384"] + (["--spec-type", spec] if spec else [])
+               "-c", str(tuned_ctx(model_path))] + (["--spec-type", spec] if spec else [])
         # ngl < 0: let the engine split the model between the graphics card and RAM to fit what is free, and keep 1 GB of
         # VRAM spare so Windows does not spill into shared memory (which is what filled up RAM and slowed the whole PC)
         cmd += ["--fit", "on", "--fit-target", "1024"] if ngl < 0 else ["-ngl", str(ngl)]
@@ -413,6 +413,82 @@ MODEL_LOCK = True  # never swap to another model by itself (the user can allow t
 UPDATES = updater.Installer(APP_DIR, os.path.join(os.environ.get("LOCALAPPDATA", DATA_DIR), APP_NAME, "update-staging"),
                             APP_VERSION)
 JUST_UPDATED = sys.argv[sys.argv.index("--updated") + 1] if "--updated" in sys.argv[:-1] else ""
+
+
+# ---------------------------------------------------------------- tuning
+TUNED_FILE = os.path.join(DATA_DIR, "tuned.json")
+TUNE = {"active": False, "step": "", "results": [], "error": "", "done": False, "pick": 0, "model": ""}
+
+
+def _tuned():
+    try:
+        with open(TUNED_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def tuned_ctx(model_path):
+    n = _tuned().get(os.path.basename(model_path or ""))
+    return int(n) if isinstance(n, int) and 2048 <= n <= 131072 else 16384
+
+
+def _tune_run(mp):
+    TUNE.update(active=True, step="Freeing the graphics card", results=[], error="", done=False, pick=0, model=os.path.basename(mp))
+    prompt = "Summarize the following notes in one short paragraph.\n\n" + ("The quick brown fox jumps over the lazy dog while the model reads a long passage. " * 40)
+    try:
+        server.pause()
+        time.sleep(1.5)
+        port = pick_port(8300)
+        results = []
+        for ctx in (8192, 16384, 32768):
+            TUNE["step"] = f"Testing a {ctx // 1024}k context"
+            cmd = [SERVER_EXE, "-m", mp, "--host", "127.0.0.1", "--port", str(port), "-c", str(ctx), "--fit", "on", "--fit-target", "1024"]
+            p = subprocess.Popen(cmd, cwd=RES_DIR, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=CREATE_NO_WINDOW)
+            server.job.add(p)
+            ok, t0 = False, time.time()
+            while time.time() - t0 < 200:
+                if p.poll() is not None:
+                    break
+                try:
+                    if requests.get(f"http://127.0.0.1:{port}/health", timeout=2).status_code == 200:
+                        ok = True
+                        break
+                except requests.RequestException:
+                    pass
+                time.sleep(0.7)
+            res = {"ctx": ctx, "ok": ok}
+            if ok:
+                try:
+                    r = requests.post(f"http://127.0.0.1:{port}/v1/chat/completions", timeout=240, json={
+                        "messages": [{"role": "user", "content": prompt}], "max_tokens": 96, "stream": False,
+                        "chat_template_kwargs": {"enable_thinking": False}})
+                    t = r.json().get("timings", {})
+                    res.update(read=round(t.get("prompt_per_second", 0), 1), gen=round(t.get("predicted_per_second", 0), 1))
+                except Exception:
+                    res["ok"] = False
+            try:
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True, creationflags=CREATE_NO_WINDOW, timeout=10)
+            except Exception:
+                pass
+            results.append(res)
+            TUNE["results"] = list(results)
+            time.sleep(1.0)
+        good = [r for r in results if r["ok"] and r.get("gen")]
+        if not good:
+            raise RuntimeError("None of the test sizes could run with this model.")
+        best = max(r["gen"] for r in good)
+        pick = max((r for r in good if r["gen"] >= 0.85 * best), key=lambda r: r["ctx"])
+        d = _tuned()
+        d[os.path.basename(mp)] = pick["ctx"]
+        with open(TUNED_FILE, "w", encoding="utf-8") as f:
+            json.dump(d, f)
+        TUNE["pick"] = pick["ctx"]
+    except Exception as e:
+        TUNE["error"] = str(e)
+    finally:
+        TUNE.update(active=False, done=True, step="")
+        server.load(mp)
 
 
 # ---------------------------------------------------------------- downloader
@@ -618,6 +694,22 @@ class Api:
 
     def update_check(self, path):
         return UPDATES.check(path)
+
+    def update_find_local(self):
+        """Look for a newer, checksum-verified Moku-Update zip already on this PC, so updating works with no internet."""
+        home = os.path.expanduser("~")
+        folders = [os.path.join(home, "Downloads"), os.path.join(home, "Desktop"), os.path.join(os.environ.get("LOCALAPPDATA", DATA_DIR), APP_NAME, "updates")]
+        try:  # USB sticks and other removable drives: the top folder and an Orlune folder on it
+            mask = ctypes.windll.kernel32.GetLogicalDrives()
+            for i in range(26):
+                if mask & (1 << i):
+                    root = f"{chr(65 + i)}:\\"
+                    if ctypes.windll.kernel32.GetDriveTypeW(root) == 2:
+                        folders += [root, os.path.join(root, "Orlune"), os.path.join(root, "Orlune Updates")]
+        except Exception:
+            pass
+        os.makedirs(folders[2], exist_ok=True)
+        return updater.find_local_update(APP_VERSION, folders)
 
     def update_repo(self):
         """The GitHub repo (owner/name) updates come from; the user can override it in Settings."""
@@ -1143,6 +1235,79 @@ class Api:
             os.makedirs(p, exist_ok=True)
             os.startfile(p)
         return bool(p)
+
+    # --- agent undo, git and tests helpers (called only when the user clicks the matching button)
+    def ws_delete(self, ws, rel):
+        """Undo of a file the agent created: removes that one file inside the workspace."""
+        p = in_workspace(ws, rel)
+        if not p or not os.path.isfile(p):
+            return {"ok": False, "error": f"'{rel}' is not a file inside the workspace."}
+        try:
+            os.remove(p)
+            return {"ok": True}
+        except OSError as e:
+            return {"ok": False, "error": str(e)}
+
+    def _git(self, cwd, *args, timeout=30):
+        r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, timeout=timeout, creationflags=CREATE_NO_WINDOW)
+        return r.returncode, r.stdout.decode("utf-8", "replace"), r.stderr.decode("utf-8", "replace")
+
+    def git_info(self, ws):
+        cwd = in_workspace(ws, ".")
+        if not cwd or not os.path.isdir(cwd):
+            return {"ok": False, "repo": False, "error": "No project folder is set."}
+        try:
+            code, out, err = self._git(cwd, "status", "--porcelain=v1", "-b", "-uall")
+        except FileNotFoundError:
+            return {"ok": False, "repo": False, "error": "Git is not installed on this PC."}
+        except Exception as e:
+            return {"ok": False, "repo": False, "error": str(e)}
+        if code != 0:
+            return {"ok": False, "repo": False, "error": "This folder is not a git project."}
+        lines = out.splitlines()
+        branch = lines[0][3:].split("...")[0] if lines and lines[0].startswith("##") else ""
+        files = [{"s": (ln[:2].strip() or "?"), "path": ln[3:].strip().strip('"')} for ln in lines[1:201]]
+        try:
+            stat = self._git(cwd, "diff", "--shortstat", "HEAD")[1].strip()
+        except Exception:
+            stat = ""
+        return {"ok": True, "repo": True, "branch": branch, "files": files, "stat": stat, "more": max(0, len(lines) - 201)}
+
+    def git_diff(self, ws, rel=""):
+        cwd = in_workspace(ws, ".")
+        if not cwd:
+            return {"ok": False, "error": "No project folder is set."}
+        args = ["diff", "HEAD", "--"] + ([rel] if rel else [])
+        try:
+            code, out, err = self._git(cwd, *args, timeout=40)
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+        return {"ok": code == 0, "text": out[:30000], "error": err[-300:] if code else ""}
+
+    def git_commit(self, ws, message):
+        cwd = in_workspace(ws, ".")
+        message = str(message or "").strip()
+        if not cwd or not message:
+            return {"ok": False, "error": "A commit needs a folder and a message."}
+        try:
+            self._git(cwd, "add", "-A")
+            code, out, err = self._git(cwd, "commit", "-m", message, timeout=60)
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+        return {"ok": code == 0, "text": (out + err).strip()[-600:]}
+
+    # --- tune for this PC: try a few context sizes with the loaded model and keep the one that stays fast
+    def tune_start(self):
+        mp = server.model_path
+        if TUNE["active"]:
+            return {"ok": False, "error": "A speed test is already running."}
+        if not mp or not os.path.isfile(mp):
+            return {"ok": False, "error": "Load a model first."}
+        threading.Thread(target=_tune_run, args=(mp,), daemon=True).start()
+        return {"ok": True}
+
+    def tune_status(self):
+        return dict(TUNE, tuned=_tuned().get(os.path.basename(server.model_path or ""), None))
 
     # --- screen, OCR, MCP tool servers
     def screen_capture(self, hide=True):
