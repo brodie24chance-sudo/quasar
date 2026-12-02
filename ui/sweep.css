@@ -2,7 +2,7 @@
    One rule for the sidebar name, the login name, the "Thinking" status words, the loading title and the greeting line. */
 :root{
   --sweep-gray:#8d8d93;
-  --sweep:linear-gradient(100deg,var(--sweep-gray) 0%,var(--sweep-gray) 41%,#e5a39a 43.5%,#e8c28a 45.5%,#cfdc95 47.5%,#98d8b8 49.5%,#82cdd6 51.5%,#96bfee 53.5%,#b9b0ee 55.5%,var(--sweep-gray) 58%,var(--sweep-gray) 100%);
+  --sweep:linear-gradient(100deg,var(--sweep-gray) 0%,var(--sweep-gray) 41%,#a9c9f5 43.5%,#8ab8f2 46%,#6fa8ee 49%,#5b9aeb 51.5%,#6fa8ee 54%,#8ab8f2 56%,var(--sweep-gray) 58%,var(--sweep-gray) 100%);
 }
 @keyframes osweep{
   0%{background-position:100% 0}

@@ -39,8 +39,8 @@ body.code-mode .bar .sel>.pill:hover{background:rgba(255,255,255,.06)}
 @container (max-width:640px){.bar #check-toggle>span,.bar #web-toggle>span{display:none}.bar #check-toggle,.bar #web-toggle{padding-right:2px}}
 @container (max-width:470px){.bar{flex-wrap:wrap!important}.bar>.sel:has(#model-btn){flex:1 1 140px!important}}
 
-/* Overdrive: rainbow in Chat, blue and white in Code */
-:root{--od1:#f472b6;--od2:#a78bfa;--od3:#38bdf8;--od1l:#f9a8d4;--od2l:#c4b5fd;--od3l:#7dd3fc;--od-bg:#1a1530;--od-glow:rgba(167,139,250,.35)}
+/* Overdrive: blue and white */
+:root{--od1:#dbeafe;--od2:#60a5fa;--od3:#2563eb;--od1l:#eff6ff;--od2l:#93c5fd;--od3l:#60a5fa;--od-bg:#0a1226;--od-glow:rgba(96,165,250,.35)}
 body.code-mode{--od1:#dbeafe;--od2:#60a5fa;--od3:#2563eb;--od1l:#eff6ff;--od2l:#93c5fd;--od3l:#60a5fa;--od-bg:#0a1226;--od-glow:rgba(96,165,250,.35)}
 
 /* our own scroll bar: a slim rounded thumb, no arrows, no track (used everywhere, including the model menu) */

@@ -1,36 +1,36 @@
 "use strict";
 // Sidebar, laid out like a modern assistant: brand + search + collapse, one column of icon rows, a Folders section,
-// then the chat list under a "Chats" header with a filter. One new icon set (18px, 1.6 stroke), rainbow on the brand.
+// then the chat list under a "Chats" header with a filter. Lucide icons (18px, 1.75 stroke), blue gradient on the brand.
 
 const SBI = {
-  newchat: '<path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/><path d="M18.3 3.7a2 2 0 0 1 2.9 2.9L12.5 15.3 9 16l.7-3.5z"/>',
-  models: '<rect x="5" y="5" width="14" height="14" rx="3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9.5 2v3M14.5 2v3M9.5 19v3M14.5 19v3M2 9.5h3M2 14.5h3M19 9.5h3M19 14.5h3"/>',
-  agents: '<path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
-  images: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m20.5 15.5-4.5-4.5-8.5 8.5"/>',
-  sched: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  train: '<path d="m21.5 9-9.5-4.5L2.5 9l9.5 4.5z"/><path d="M6.5 11v4.5c3 2.5 8 2.5 11 0V11"/><path d="M21.5 9v5"/>',
-  more: '<circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  folder: '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h3.6l2 2h7.4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
-  filter: '<path d="M4 5.5h16l-6 7v5.5l-4 1.5v-7z"/>',
-  memory: '<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/>',
-  voice: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
-  tools: '<path d="M9 2.5V7M15 2.5V7M6.5 7h11v4a5.5 5.5 0 0 1-11 0z"/><path d="M12 16.5V21.5"/>',
-  context: '<path d="M4 17.5a8 8 0 1 1 16 0"/><path d="m12 17.5 3.5-5"/>',
-  settings: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
-  logout: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/>',
-  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  newchat: lu("square-pen"),
+  models: lu("cpu"),
+  agents: lu("sparkles"),
+  images: lu("image"),
+  sched: lu("clock"),
+  train: lu("graduation-cap"),
+  more: lu("ellipsis"),
+  plus: lu("plus"),
+  folder: lu("folder"),
+  filter: lu("funnel"),
+  memory: lu("bookmark"),
+  voice: lu("mic"),
+  tools: lu("plug"),
+  context: lu("gauge"),
+  settings: lu("sliders-horizontal"),
+  logout: lu("log-out"),
+  check: lu("check"),
 };
-const sbSvg = (k, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${SBI[k]}</svg>`;
+const sbSvg = (k, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${SBI[k]}</svg>`;
 
 (function buildSidebar() {
   const sb = $("sidebar"); if (!sb) return;
-  // rainbow gradient for icons that want it
+  // blue gradient for icons that want it
   const defs = document.createElementNS("http://www.w3.org/2000/svg", "svg"); defs.setAttribute("width", 0); defs.setAttribute("height", 0); defs.style.position = "absolute";
-  defs.innerHTML = '<defs><linearGradient id="q-rain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a6b"/><stop offset=".3" stop-color="#ffb547"/><stop offset=".55" stop-color="#5fd88f"/><stop offset=".8" stop-color="#4aa3ff"/><stop offset="1" stop-color="#9a86ff"/></linearGradient></defs>';
+  defs.innerHTML = '<defs><linearGradient id="q-rain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfdbfe"/><stop offset=".3" stop-color="#93c5fd"/><stop offset=".55" stop-color="#60a5fa"/><stop offset=".8" stop-color="#3b82f6"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>';
   document.body.appendChild(defs);
 
-  // brand name in the rainbow
+  // brand name in the blue gradient
   const brand = sb.querySelector(".brand");
   if (brand) [...brand.childNodes].forEach((n) => { if (n.nodeType === 3 && n.textContent.trim()) { const s = document.createElement("span"); s.className = "sb-name"; s.textContent = n.textContent.trim(); n.replaceWith(s); } });
 

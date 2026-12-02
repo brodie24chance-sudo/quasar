@@ -3,19 +3,19 @@
 // model server for the browser preview so the streaming screens can be tried without the engine.
 
 const FXI = {
-  home: '<path d="M4 11.5 12 5l8 6.5"/><path d="M6 10.5V19h12v-8.5"/><path d="M10 19v-5h4v5"/>',
-  compare: '<rect x="3.5" y="5" width="7" height="14" rx="2"/><rect x="13.5" y="5" width="7" height="14" rx="2"/><path d="M7 9.5v.01M17 9.5v.01M6 15h2M16 15h2"/>',
-  perf: '<path d="M3.5 17.5 8 12l3.5 3.5L16 8.5l4.5 5"/><path d="M3.5 20.5h17"/>',
-  branch: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="9" r="2"/><path d="M6.5 7.5v9M17.5 11c0 3-4 2.5-9.5 5"/>',
-  code: '<path d="m8.5 7.5-5 4.5 5 4.5M15.5 7.5l5 4.5-5 4.5"/>',
-  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m20.5 15.5-4.5-4.5-8.5 8.5"/>',
-  chat: '<path d="M20 12a7.5 7.5 0 0 1-10.9 6.7L4.5 20l1.3-4.1A7.5 7.5 0 1 1 20 12z"/>',
-  folder: '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h3.6l2 2h7.4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
-  bolt: '<path d="M13 3 5.5 13.5H11L10 21l8-11h-5.5z"/>',
-  flame: '<path d="M12 3.5c1 3.2 4.5 4.6 4.5 9a4.5 4.5 0 0 1-9 0c0-2 1-3 2-4 .3 1.4 1 2 1.8 2.3C11.2 8.5 11 6 12 3.5z"/>',
-  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  home: lu("house"),
+  compare: lu("columns-2"),
+  perf: lu("activity"),
+  branch: lu("git-branch"),
+  code: lu("code-xml"),
+  image: lu("image"),
+  chat: lu("message-circle"),
+  folder: lu("folder"),
+  bolt: lu("zap"),
+  flame: lu("flame"),
+  close: lu("x"),
 };
-const fxSvg = (k, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${FXI[k]}</svg>`;
+const fxSvg = (k, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${FXI[k]}</svg>`;
 Object.assign(SBI, { home: FXI.home, compare: FXI.compare, perf: FXI.perf });
 const fxPreview = () => !!window.__mockApi && window.pywebview.api === window.__mockApi; // true only in the browser preview, never in the real app
 const fxReduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

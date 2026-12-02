@@ -1,7 +1,7 @@
 /* ===== sidebar: one column of icon rows, sections, chat list with a filter ===== */
 #sidebar{padding:12px 8px 8px}
 #side-head{padding:2px 6px 12px}
-.sb-name{font-weight:600;letter-spacing:.01em;background:linear-gradient(90deg,#ff7a6b,#ffb547 25%,#5fd88f 50%,#4aa3ff 75%,#9a86ff);background-size:200% 100%;
+.sb-name{font-weight:600;letter-spacing:.01em;background:linear-gradient(90deg,#bfdbfe,#7cb8ff 25%,#4aa3ff 50%,#2f6bff 75%,#bfdbfe);background-size:200% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:sbrain 9s linear infinite}
 @keyframes sbrain{to{background-position:200% 0}}
 #sidebar nav{border-top:0!important;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
@@ -20,8 +20,8 @@
 #chat-list .item{height:34px;padding:0 10px;border-radius:9px;color:var(--text);opacity:.78;position:relative}
 #chat-list .item:hover{opacity:1}
 #chat-list .item.active{opacity:1;background:var(--raise)}
-#chat-list .item.active::before{content:"";display:block!important;position:absolute;-webkit-mask:none!important;mask:none!important;opacity:1;height:auto;left:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:linear-gradient(#ff7a6b,#ffb547,#5fd88f,#4aa3ff,#9a86ff)}
-#chat-list .item.is-agent>span:first-of-type::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;vertical-align:1px;background:#9a86ff}
+#chat-list .item.active::before{content:"";display:block!important;position:absolute;-webkit-mask:none!important;mask:none!important;opacity:1;height:auto;left:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:linear-gradient(#bfdbfe,#4aa3ff,#2f6bff)}
+#chat-list .item.is-agent>span:first-of-type::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;vertical-align:1px;background:#4aa3ff}
 #chat-list .chat-grp{padding:12px 10px 4px}
 #chat-list .chat-grp:first-child{padding-top:2px}
 #sb-empty{font-size:.85em;color:var(--faint);padding:8px 10px}

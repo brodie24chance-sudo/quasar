@@ -11,8 +11,6 @@ body.code-mode{
 /* the soft light behind the app: one faint blue glow instead of violet and teal */
 body.code-mode #main::before{background:radial-gradient(50% 60% at 70% 70%,rgba(59,130,246,.14),transparent 70%)!important;filter:blur(40px)}
 body.code-mode #main::after{opacity:.03}
-/* the logo goes monochrome */
-body.code-mode img[src$="icon.png"]{filter:grayscale(1) brightness(1.2) contrast(1.05)}
 /* the typing caret and the open chat's marker are blue */
 body.code-mode .line.ai.streaming .answer>:last-child::after,body.code-mode .line.ai.streaming .answer:empty::after{background:var(--blue)!important;animation:fcblink 1s step-end infinite!important}
 body.code-mode #chat-list .item.active::before{background:var(--blue)!important}
@@ -37,37 +35,37 @@ body.code-mode .sb-name{font-family:var(--mono)}
 #cm-seg.code .cm-ink{transform:translateX(100%);background:#1d4ed8;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 #cm-seg.code button[data-m="code"]{color:#fff}
 
-/* ===== the loading screen (Moonshot-inspired) ===== */
-#cm-load{position:fixed;inset:0;z-index:400;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:36px;color:#f4f4f5;cursor:default}
+/* ===== the loading screen: the Orlune logo, the name, and a small card of what is ready ===== */
+#cm-load{position:fixed;inset:0;z-index:400;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;color:#f4f4f5;cursor:default}
 #cm-load.on{display:flex;animation:cmin .24s ease both}
 #cm-load.out{opacity:0;transition:opacity .38s ease}
 @keyframes cmin{from{opacity:0}to{opacity:1}}
-.cm-stage{position:relative;width:min(1100px,94vw);display:flex;flex-direction:column;align-items:center;gap:14px}
-.cm-word{position:relative;font:600 clamp(40px,7vw,96px)/1.15 var(--mono);letter-spacing:-.03em;white-space:nowrap;user-select:none}
-.cm-word .w{display:block;filter:url(#cm-hblur)}
-.cm-word .w-b,.cm-word .w-w{position:absolute;inset:0;mix-blend-mode:screen}
-.cm-word .w-b{color:#2563eb;transform:translateX(calc(var(--split,0px) * -1))}
-.cm-word .w-w{color:#dbeafe;opacity:.55;transform:translateX(var(--split,0px))}
-.cm-word .w-main{position:relative;color:#f4f4f5}
-.cm-word .cm-lines{position:absolute;inset:-24px -48px;pointer-events:none;opacity:var(--lines,0);
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,.9) 0 2px,transparent 2px 6px)}
-/* the logo: a 24-frame sprite that cycles from the rainbow to blue, then holds */
-.cm-logo{width:168px;height:168px;flex:none;background:url(code-logo.png) 0 0/auto 100% no-repeat;mix-blend-mode:screen;animation:cmlogo 1.5s steps(23) .15s both}
-@keyframes cmlogo{from{background-position:0 0}to{background-position:100% 0}}
-/* the terminal under it */
-.cm-term{margin:0;min-width:min(520px,88vw);font:13.5px/1.75 var(--mono);color:#8e8e96;white-space:pre}
-.cm-row .p{color:#60a5fa}
-.cm-row.cmd .t{color:#f4f4f5}
-.cm-row .arr{color:#3b82f6}
-.cm-row .key{display:inline-block;width:9ch;color:#d4d4d8}
-.cm-row .ok{color:#60a5fa}
-.cm-row.ok .t{color:#f4f4f5}
-.cm-row .cur{display:inline-block;width:.55em;height:1.05em;margin-left:2px;vertical-align:-.18em;background:#60a5fa;animation:fcblink 1s step-end infinite}
+.cm-stage{display:flex;flex-direction:column;align-items:center;gap:22px}
+.cm-mark{position:relative;width:148px;height:148px}
+.cm-mark img{position:relative;width:100%;height:100%;display:block;opacity:0;transform:scale(.72)}
+.cm-halo{position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(closest-side,rgba(59,130,246,.34),transparent);opacity:0}
+#cm-load.go .cm-mark img{animation:cmpop .8s cubic-bezier(.2,1.25,.3,1) .05s both}
+#cm-load.go .cm-halo{animation:cmhalo 2.4s ease-out .25s both}
+@keyframes cmpop{from{opacity:0;transform:scale(.72) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cmhalo{0%{opacity:0;transform:scale(.7)}45%{opacity:1}100%{opacity:.55;transform:scale(1)}}
+.cm-word{display:flex;align-items:baseline;gap:10px;font:600 30px/1 var(--sans);letter-spacing:-.01em;opacity:0}
+.cm-word span{font-weight:400;color:#60a5fa;font-family:var(--mono);font-size:26px}
+#cm-load.go .cm-word{animation:cmup .6s cubic-bezier(.2,.9,.3,1) .35s both}
+@keyframes cmup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cm-card{min-width:min(420px,88vw);padding:6px 0;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.03);font:13px/1 var(--sans)}
+.cm-card:empty{visibility:hidden}
+.cm-r{display:flex;align-items:center;gap:14px;padding:11px 16px;opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s cubic-bezier(.2,.9,.3,1)}
+.cm-r.in{opacity:1;transform:none}
+.cm-r + .cm-r{border-top:1px solid rgba(255,255,255,.06)}
+.cm-r .k{width:64px;color:#8e8e96}
+.cm-r .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e4e4e7;font-family:var(--mono);font-size:12.5px}
+.cm-r svg{color:#60a5fa;flex:none}
+.cm-bar{width:min(420px,88vw);height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
+.cm-bar i{display:block;height:100%;width:0;background:#60a5fa;border-radius:2px;transition:width .35s cubic-bezier(.2,.9,.3,1)}
 .cm-skip{position:absolute;bottom:28px;font:12px/1 var(--sans);color:#4b4b52}
 /* leaving Code mode: just the one line */
-#cm-load.chat .cm-stage,#cm-load.chat .cm-skip{display:none}
-@media (max-width:700px){.cm-logo{width:120px;height:120px}}
-@media (prefers-reduced-motion:reduce){.cm-logo{animation:none;background-position:100% 0}.cm-row .cur{animation:none}#cm-load.on{animation:none}#cm-seg .cm-ink{transition:none}}
+#cm-load.chat .cm-skip,#cm-load.chat .cm-card,#cm-load.chat .cm-bar{display:none}
+@media (prefers-reduced-motion:reduce){#cm-load.on{animation:none}#cm-load.go .cm-mark img,#cm-load.go .cm-word{animation:none;opacity:1;transform:none}#cm-load.go .cm-halo{animation:none;opacity:.5}.cm-r{transition:none}.cm-bar i{transition:none}#cm-seg .cm-ink{transition:none}}
 
 /* the agent bar: the tool list shrinks with an ellipsis, the folder button never does */
 #agentbar .sub{flex:1 1 0;min-width:0}

@@ -61,7 +61,7 @@ async function toggleMic() {
   await finishMic(true);
 }
 // a waveform made of the orbs' rainbow dots: one column per 90 ms, newest on the right
-const WAVE_RAIN = [[255, 122, 107], [255, 181, 71], [199, 224, 74], [95, 216, 143], [47, 201, 214], [74, 163, 255], [154, 134, 255]];
+const WAVE_RAIN = [[191, 219, 254], [147, 197, 253], [96, 165, 250], [74, 163, 255], [59, 130, 246], [47, 107, 255], [37, 99, 235]];
 function drawWave() {
   const cv = $("voice-wave"); if (!cv) return;
   const W = 96, H = 20, dpr = Math.min(2, window.devicePixelRatio || 1), ctx = cv.getContext("2d");

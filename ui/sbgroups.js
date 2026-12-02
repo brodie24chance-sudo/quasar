@@ -119,12 +119,7 @@ function groupMenu(id, btn) {
   const r = btn.getBoundingClientRect();
   sbPopup(r.left, r.bottom + 4, [["edit", "Rename", () => renameGroup(id)], ["trash", "Delete group (keeps the chats)", () => deleteGroup(id), "danger"]]);
 }
-Object.assign(SBI, {
-  chev: '<path d="m7 9.5 5 5 5-5"/>',
-  pin: '<path d="M9 3.5h6l-1 5 3.5 3.5h-11L10 8.5z"/><path d="M12 12v8.5"/>',
-  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
-  trash: '<path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13h9l1-13"/>',
-});
+Object.assign(SBI, { chev: lu("chevron-down"), pin: lu("pin"), edit: lu("pencil"), trash: lu("trash-2") });
 // the palette can move chats too
 const basePaletteActionsSbg = paletteActions;
 paletteActions = function () {

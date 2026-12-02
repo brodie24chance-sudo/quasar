@@ -16,8 +16,8 @@
 <style>
 /* Orlune website
    Direction: calm, capable, a little playful. The world is your own desk at night, the PC humming under it.
-   Quiet graphite chrome (the app's own palette); the colour lives in the launch video, the real screenshots and
-   the app's rainbow typing caret, used once after the headline. Built with the unslop passes (unslop by
+   Quiet graphite chrome (the app's own palette); the colour lives in the real screenshots and the app's blue gradient,
+   used on the typing caret after the headline and in the glow behind the hero. Built with the unslop passes (unslop by
    @heydamir, CC BY 4.0) and Apple's fluid-interface guidance. */
 :root{
   color-scheme:dark;
@@ -37,7 +37,7 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:400 1rem/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;font-variant-numeric:tabular-nums}
 a{color:inherit;text-decoration:none}
 img,video{display:block;max-width:100%}
-:focus-visible{outline:2px solid var(--text);outline-offset:3px;border-radius:8px}
+:focus-visible{outline:2px solid #6aa9ff;outline-offset:3px;border-radius:8px}
 .wrap{max-width:1200px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
 
 /* ---------- navigation: a translucent layer the page scrolls under ---------- */
@@ -76,16 +76,17 @@ nav.top .wrap{display:flex;align-items:center;gap:32px;height:64px}
 .btn:active{transform:scale(.97);transition-duration:80ms}
 .btn svg{width:18px;height:18px;flex:none}
 .btn.go{background:var(--primary);border-color:var(--primary);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
-.btn.go:hover{background:#fff;border-color:#fff}
+.btn.go:hover{background:#fff;border-color:#fff;box-shadow:0 0 0 4px rgba(74,163,255,.22),inset 0 1px 0 rgba(255,255,255,.6)}
 .btn.sm{height:36px;padding:0 16px;font-size:.875rem;border-radius:8px}
 
 /* ---------- hero: headline left, the case for it right, the real thing below ---------- */
-.hero{padding-top:112px}
+.hero{position:relative;padding-top:112px}
+.hero::before{content:"";position:absolute;z-index:-1;left:50%;top:-80px;width:min(1100px,120vw);height:640px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(50% 50% at 50% 42%,rgba(59,130,246,.22),rgba(37,99,235,.08) 55%,transparent 75%);filter:blur(24px)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:center}
 h1{margin:0;font:500 clamp(2.5rem,6.2vw,4.5rem)/1.02 var(--display);letter-spacing:-.03em;color:var(--text);text-wrap:balance}
-/* the signature: the app's rainbow typing caret, once */
+/* the signature: the app's blue typing caret, once */
 .caret{display:inline-block;width:.075em;height:.82em;margin-left:.08em;vertical-align:-.04em;border-radius:2px;
-  background:linear-gradient(180deg,#ff7a6b,#ffb547,#c7e04a,#5fd88f,#2fc9d6,#4aa3ff,#9a86ff)}
+  background:linear-gradient(180deg,#bfdbfe,#7cb8ff,#4aa3ff,#2f6bff)}
 .pitch p{margin:0;color:var(--sub);font-size:1.1875rem;line-height:1.55;max-width:34rem;text-wrap:pretty}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
 .meta{margin-top:16px;font:400 .75rem/1.5 var(--mono);color:var(--muted)}
@@ -98,8 +99,8 @@ h1{margin:0;font:500 clamp(2.5rem,6.2vw,4.5rem)/1.02 var(--display);letter-spaci
 .titlebar .ctl{margin-left:auto;display:flex}
 .titlebar .ctl i{width:44px;height:28px;display:grid;place-items:center;color:var(--muted)}
 .titlebar svg{width:10px;height:10px}
-.vid{position:relative;aspect-ratio:16/9}
-.vid video{width:100%;height:100%;object-fit:cover}
+.vid{position:relative;aspect-ratio:16/10}
+.vid img{width:100%;height:100%;object-fit:cover;object-position:top left}
 .sound{position:absolute;right:16px;bottom:16px;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 12px;border-radius:10px;
   border:1px solid rgba(255,255,255,.14);background:rgba(20,20,21,.66);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
   color:var(--text);font:500 .8125rem/1 var(--sans);cursor:pointer;transition:background-color .15s var(--ease),transform .12s var(--ease)}
@@ -268,29 +269,19 @@ footer .brand img{width:18px;height:18px;border-radius:4px}
     <div class="hero-grid">
       <h1>A private AI that runs on your PC<span class="caret" aria-hidden="true"></span></h1>
       <div class="pitch">
-        <p>Chat, write code, solve maths with real graphs, send agents through your folders and just talk to it. Orlune runs on your own graphics card, works offline, and your chats never leave your computer.</p>
+        <p>Chat, write code in a workspace of its own, solve maths with real graphs, send agents through your folders and just talk to it. Orlune runs on your own graphics card, works offline, and your chats never leave your computer.</p>
         <div class="ctas">
           <a class="btn go" href="/download/Orlune-Setup.exe" download>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>Download for Windows</a>
           <a class="btn" href="#see">See it work</a>
         </div>
-        <div class="meta" id="meta">Free · Windows 10 and 11 · <span data-dl="size">14.7 MB</span> · v<span data-dl="version">2.8.0</span></div>
+        <div class="meta" id="meta">Free · Windows 10 and 11 · <span data-dl="size">14.8 MB</span> · v<span data-dl="version">2.8.1</span></div>
       </div>
     </div>
 
     <div class="shot">
       <div class="win">
-        <div class="titlebar"><img src="/img/icon.png" alt="" width="14" height="14">Orlune
-          <span class="ctl" aria-hidden="true"><i><svg viewBox="0 0 10 10"><path d="M1 5h8" stroke="currentColor"/></svg></i><i><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="currentColor"/></svg></i><i><svg viewBox="0 0 10 10"><path d="m1.5 1.5 7 7M8.5 1.5l-7 7" stroke="currentColor"/></svg></i></span>
-        </div>
-        <div class="vid">
-          <video id="launch" src="/video/orlune-launch.mp4" poster="/img/poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Orlune launch video: the app answering a maths question with a graph, an agent reading a project folder, voice input and the model picker"></video>
-          <button class="sound" id="sound" type="button" aria-pressed="false">
-            <svg id="snd-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
-            <svg id="snd-on" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-            <span id="snd-t">Sound on</span>
-          </button>
-        </div>
+        <div class="vid"><img src="/img/home.webp" alt="The Orlune Home screen: shortcuts, token usage for the last 14 days and storage used by models" width="2160" height="1350" fetchpriority="high"></div>
       </div>
     </div>
   </header>
@@ -298,29 +289,29 @@ footer .brand img{width:18px;height:18px;border-radius:4px}
   <section id="see" class="wrap reveal">
     <div class="label">See it work</div>
     <h2>The real app, doing real things</h2>
-    <p class="lede">Screenshots of Orlune itself. The chats in them are examples.</p>
+    <p class="lede">Screenshots of Orlune itself. The numbers in them are examples.</p>
     <div class="seg" role="tablist" aria-label="Screenshots">
       <span class="ink" aria-hidden="true"></span>
-      <button role="tab" id="t-maths" aria-controls="v-maths" aria-selected="true">Maths</button>
-      <button role="tab" id="t-agent" aria-controls="v-agent" aria-selected="false" tabindex="-1">Agents</button>
-      <button role="tab" id="t-voice" aria-controls="v-voice" aria-selected="false" tabindex="-1">Voice</button>
+      <button role="tab" id="t-home" aria-controls="v-home" aria-selected="true">Home</button>
+      <button role="tab" id="t-code" aria-controls="v-code" aria-selected="false" tabindex="-1">Code</button>
+      <button role="tab" id="t-agents" aria-controls="v-agents" aria-selected="false" tabindex="-1">Agents</button>
       <button role="tab" id="t-models" aria-controls="v-models" aria-selected="false" tabindex="-1">Models</button>
     </div>
     <div class="views">
-      <div class="view" role="tabpanel" id="v-maths" aria-labelledby="t-maths">
-        <div class="frame"><img src="/img/maths.webp" alt="Orlune factoring y = x² − 4x + 3 and drawing its graph with the roots and vertex marked" width="2160" height="1350"></div>
-        <div class="copy"><h3>Maths, worked out and drawn</h3><p>The Math Solver works problems out with SymPy instead of guessing, then draws the graph.</p>
-          <ul><li>Graphs you can drag, zoom and save</li><li>Equations rendered properly</li><li>Double-check mode catches its own mistakes</li></ul></div>
+      <div class="view" role="tabpanel" id="v-home" aria-labelledby="t-home">
+        <div class="frame"><img src="/img/home.webp" alt="The Home screen with shortcuts, a 14-day token usage chart and a storage bar" width="2160" height="1350"></div>
+        <div class="copy"><h3>See what it's doing for you</h3><p>Home shows how much you use Orlune and what your models take up on the drive.</p>
+          <ul><li>Tokens per day, week and month</li><li>Which thinking levels and agents you use</li><li>Free space and your biggest models</li></ul></div>
       </div>
-      <div class="view" role="tabpanel" id="v-agent" aria-labelledby="t-agent" hidden>
-        <div class="frame"><img src="/img/agent.webp" alt="The File Helper agent surveying a game project folder, searching it and reading the save script" width="2160" height="1350" loading="lazy"></div>
+      <div class="view" role="tabpanel" id="v-code" aria-labelledby="t-code" hidden>
+        <div class="frame"><img src="/img/code.webp" alt="Code mode with the context window on the right: tokens used, a project card and a test runner" width="2160" height="1350" loading="lazy"></div>
+        <div class="copy"><h3>A Code mode with its own window</h3><p>Switch to Code for a black and blue workspace with your project, its git changes and its tests beside the chat.</p>
+          <ul><li>A live view of the context window</li><li>Compacts old messages before it runs out</li><li>Shows a diff before it writes a file</li></ul></div>
+      </div>
+      <div class="view" role="tabpanel" id="v-agents" aria-labelledby="t-agents" hidden>
+        <div class="frame"><img src="/img/agents.webp" alt="The Agents panel with Math Solver, Coder, Data Analyst, Researcher, File Helper, Writer, Terminal and Connected tools" width="2160" height="1350" loading="lazy"></div>
         <div class="copy"><h3>Point it at a folder</h3><p>Agents work in steps. They look around, search, read and then answer, and say where they looked.</p>
           <ul><li>Files of any size, even hundreds of GB</li><li>PDF, Word, Excel, PowerPoint, code and logs</li><li>Asks before it changes anything</li></ul></div>
-      </div>
-      <div class="view" role="tabpanel" id="v-voice" aria-labelledby="t-voice" hidden>
-        <div class="frame"><img src="/img/voice.webp" alt="Orlune listening, with a waveform in the message box" width="2160" height="1350" loading="lazy"></div>
-        <div class="copy"><h3>Talk to it</h3><p>Press the mic, speak, and your words appear as text. Replies can be read back in a natural voice.</p>
-          <ul><li>Speech recognition runs on your PC</li><li>A clear, human-sounding voice for replies</li><li>Or press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>M</kbd></li></ul></div>
       </div>
       <div class="view" role="tabpanel" id="v-models" aria-labelledby="t-models" hidden>
         <div class="frame"><img src="/img/models.webp" alt="The Models panel recommending the best model for this PC, with smarts, quality and speed meters" width="2160" height="1350" loading="lazy"></div>
@@ -337,21 +328,21 @@ footer .brand img{width:18px;height:18px;border-radius:4px}
     <div class="groups">
       <div class="group">
         <h3>Yours, and private</h3>
-        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><b>Works offline</b><span>Chats, accounts and training stay on your PC. Unplug the internet and it still answers.</span></div>
-        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/></svg><b>Remembers you</b><span>Tell it once that you code in Luau and every chat knows. See and delete any memory.</span></div>
-        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 9-9.5-4.5L2.5 9l9.5 4.5z"/><path d="M6.5 11v4.5c3 2.5 8 2.5 11 0V11"/></svg><b>Learns your stuff</b><span>Add notes, code and rules. It looks them up every time you ask, and you can undo any of it.</span></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg><b>Works offline</b><span>Chats, accounts and training stay on your PC. Unplug the internet and it still answers.</span></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></svg><b>Remembers you</b><span>Tell it once that you code in Luau and every chat knows. See and delete any memory.</span></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg><b>Learns your stuff</b><span>Add notes, code and rules. It looks them up every time you ask, and you can undo any of it.</span></div>
       </div>
       <div class="group">
         <h3>Does the work</h3>
-        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8.5 7.5-5 4.5 5 4.5M15.5 7.5l5 4.5-5 4.5"/></svg><b>Writes and runs code</b><span>The Coder tests its code in a locked-down sandbox and fixes its own errors first.</span></div>
-        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/></svg><b>Searches the web, if you want</b><span>Flip the Web switch and it reads the top pages and answers with sources you can click.</span></div>
-        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m20.5 15.5-4.5-4.5-8.5 8.5"/></svg><b>Makes pictures</b><span>Describe an image and it draws it on your graphics card, then changes it when you ask.</span></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /> <path d="m6 8-4 4 4 4" /> <path d="m14.5 4-5 16" /></svg><b>Writes and runs code</b><span>The Coder tests its code in a locked-down sandbox and fixes its own errors first.</span></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg><b>Searches the web, if you want</b><span>Flip the Web switch and it reads the top pages and answers with sources you can click.</span></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg><b>Makes pictures</b><span>Describe an image and it draws it on your graphics card, then changes it when you ask.</span></div>
       </div>
       <div class="group">
         <h3>Fits how you work</h3>
-        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg><b>Ask about your screen</b><span>Press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>S</kbd> anywhere for a screenshot to ask about. It reads text in pictures too.</span></div>
-        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5V7M15 2.5V7M6.5 7h11v4a5.5 5.5 0 0 1-11 0z"/><path d="M12 16.5V21.5"/></svg><b>Connects to your tools</b><span>Plug in MCP servers for GitHub, databases or other apps. You approve every call.</span></div>
-        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5A8 8 0 0 0 6.3 6.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 12.5a8 8 0 0 0 13.7 5.2L20 15.5"/><path d="M20 20v-4.5h-4.5"/></svg><b>Small, safe updates</b><span>Press Updates and it downloads only what changed, usually a few MB, checked before it installs.</span></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /></svg><b>Ask about your screen</b><span>Press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>S</kbd> anywhere for a screenshot to ask about. It reads text in pictures too.</span></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5" /> <path d="M15 8V2" /> <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z" /> <path d="M9 8V2" /></svg><b>Connects to your tools</b><span>Plug in MCP servers for GitHub, databases or other apps. You approve every call.</span></div>
+        <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></svg><b>Small, safe updates</b><span>Press Updates and it downloads only what changed, usually a few MB, checked before it installs.</span></div>
       </div>
     </div>
   </section>
@@ -408,7 +399,7 @@ footer .brand img{width:18px;height:18px;border-radius:4px}
       <details id="faq-warn"><summary>Why do Chrome and Windows warn me about Setup<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
         <p>Orlune isn't signed with a Microsoft-trusted certificate yet, and it's new, so browsers and Windows haven't seen it often. That's what the warnings are about, not anything found in the file.</p>
         <p><b>In Chrome</b>, if it says the file “isn't commonly downloaded” or “may be dangerous”, open the downloads list, click the file's <kbd>⋮</kbd> menu and choose <kbd>Keep</kbd>. <b>In Windows</b>, if “Windows protected your PC” appears, click <kbd>More info</kbd>, then <kbd>Run anyway</kbd>. Setup then installs Orlune and downloads the app files and a model.</p>
-        <p>To check your copy is the real one, its SHA-256 fingerprint is <code class="hash" data-dl="sha256">e68adfb2be9b9852d2c88adebe6f2a4685d8cd89a3246ee296c428d5a8c3be24</code>. In PowerShell, <code class="hash">Get-FileHash .\Orlune-Setup.exe</code> should show the same value.</p></details>
+        <p>To check your copy is the real one, its SHA-256 fingerprint is <code class="hash" data-dl="sha256">50b09f5c00a63ae1d0b6b924865c3ee7acec17cddd8922b118a317289e3b0c2d</code>. In PowerShell, <code class="hash">Get-FileHash .\Orlune-Setup.exe</code> should show the same value.</p></details>
       <details><summary>Does it really work without the internet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
         <p>Yes. Once a model is downloaded, Orlune answers with the network off. Only model downloads, update checks and web search (when you switch it on) go online.</p></details>
       <details><summary>Is it free<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
@@ -449,7 +440,7 @@ footer .brand img{width:18px;height:18px;border-radius:4px}
       <span class="btn soon" id="support" aria-disabled="true" title="Donations aren't open yet">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7.4 4.5 4.5 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>Support Orlune<span class="tagline">Coming soon</span></span>
     </div>
-    <div class="meta">Free · <span data-dl="size">14.7 MB</span> · v<span data-dl="version">2.8.0</span></div>
+    <div class="meta">Free · <span data-dl="size">14.8 MB</span> · v<span data-dl="version">2.8.1</span></div>
   </div>
 </main>
 
@@ -491,19 +482,6 @@ fetch("/download/latest.json", { cache: "no-store" }).then((r) => (r.ok ? r.json
   document.querySelectorAll("[data-dl]").forEach((el) => { if (v[el.dataset.dl]) el.textContent = v[el.dataset.dl]; });
 }).catch(() => {});
 
-// launch video: muted autoplay, sound on request, paused off-screen
-(function () {
-  const v = document.getElementById("launch"), b = document.getElementById("sound");
-  b.addEventListener("click", () => {
-    v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); }
-    b.setAttribute("aria-pressed", String(!v.muted));
-    document.getElementById("snd-on").hidden = v.muted; document.getElementById("snd-off").hidden = !v.muted;
-    document.getElementById("snd-t").textContent = v.muted ? "Sound on" : "Sound off";
-  });
-  if (reduce) { v.removeAttribute("autoplay"); v.pause(); }
-  new IntersectionObserver(([e]) => { if (e.isIntersecting && !reduce) v.play().catch(() => {}); else v.pause(); }, { threshold: .2 }).observe(v);
-})();
-
 // segmented control: the highlight slides from wherever it is right now, so a quick second tap redirects it
 (function () {
   const tabs = [...document.querySelectorAll('#see [role="tab"]')], ink = document.querySelector("#see .ink");
@@ -537,7 +515,7 @@ fetch("/download/latest.json", { cache: "no-store" }).then((r) => (r.ok ? r.json
 // the app's thinking orb at the end of the page, drawn only while it's on screen
 addEventListener("DOMContentLoaded", () => {
   const E = window.ThinkingOrbs, cv = document.getElementById("orb"); if (!E || !cv) return;
-  const RAIN = [[255,122,107],[255,181,71],[199,224,74],[95,216,143],[47,201,214],[74,163,255],[154,134,255],[255,122,107]];
+  const RAIN = [[226,238,255],[147,197,253],[74,163,255],[47,107,255],[96,165,250],[191,219,254],[226,238,255]];
   const rain = (f) => { f = ((f % 1) + 1) % 1; const p = f * (RAIN.length - 1), i = Math.floor(p), k = p - i, a = RAIN[i], b = RAIN[i + 1]; return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k]; };
   const g = cv.getContext("2d"), size = 64, { mode, speed, opts } = E.resolvePreset("working", size);
   let visible = false;

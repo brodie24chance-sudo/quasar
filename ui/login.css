@@ -1,11 +1,11 @@
-/* ===== login: a glass card on a slow rainbow aurora, orb behind the logo ===== */
+/* ===== login: a glass card on a slow blue aurora, orb behind the logo ===== */
 #auth{background:#121212!important;isolation:isolate}
 #auth::before,#auth::after{display:none!important}
 .lg-aurora{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .lg-aurora i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(90px);opacity:.22;mix-blend-mode:screen}
-.lg-aurora i:nth-child(1){left:-18vmax;top:-26vmax;background:radial-gradient(circle,#9a86ff,transparent 62%);animation:lgdrift1 22s ease-in-out infinite alternate}
-.lg-aurora i:nth-child(2){right:-22vmax;top:-8vmax;background:radial-gradient(circle,#2fc9d6,transparent 62%);animation:lgdrift2 26s ease-in-out infinite alternate}
-.lg-aurora i:nth-child(3){left:10vmax;bottom:-34vmax;background:radial-gradient(circle,#ff7a6b,transparent 60%);opacity:.14;animation:lgdrift3 30s ease-in-out infinite alternate}
+.lg-aurora i:nth-child(1){left:-18vmax;top:-26vmax;background:radial-gradient(circle,#3b82f6,transparent 62%);animation:lgdrift1 22s ease-in-out infinite alternate}
+.lg-aurora i:nth-child(2){right:-22vmax;top:-8vmax;background:radial-gradient(circle,#4aa3ff,transparent 62%);animation:lgdrift2 26s ease-in-out infinite alternate}
+.lg-aurora i:nth-child(3){left:10vmax;bottom:-34vmax;background:radial-gradient(circle,#2563eb,transparent 60%);opacity:.14;animation:lgdrift3 30s ease-in-out infinite alternate}
 @keyframes lgdrift1{to{transform:translate(8vmax,6vmax) scale(1.08)}}
 @keyframes lgdrift2{to{transform:translate(-7vmax,9vmax) scale(.94)}}
 @keyframes lgdrift3{to{transform:translate(9vmax,-6vmax) scale(1.1)}}
@@ -17,7 +17,7 @@
 .lg-orbcv{width:88px!important;height:88px!important}
 .lg-hero img{position:relative;width:44px!important;height:44px!important;border-radius:11px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #auth .auth-card h1{margin:2px 0 0!important;font-size:26px!important;font-weight:600!important;letter-spacing:.01em}
-.lg-word{background:linear-gradient(90deg,#ff7a6b,#ffb547 22%,#5fd88f 44%,#2fc9d6 62%,#4aa3ff 80%,#9a86ff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sbrain 10s linear infinite}
+.lg-word{background:linear-gradient(90deg,#bfdbfe,#7cb8ff 25%,#4aa3ff 50%,#2f6bff 75%,#bfdbfe);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sbrain 10s linear infinite}
 #auth-sub{font-size:13.5px;color:var(--sub)!important;margin:0 0 6px!important}
 .lg-seg{position:relative;display:grid!important;grid-template-columns:1fr 1fr;padding:3px!important;border-radius:11px!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.06)!important;margin-bottom:6px}
 .lg-seg button{position:relative;z-index:1;height:34px;border:0!important;background:none!important;color:var(--faint);font:inherit;font-size:13px;border-radius:8px;cursor:pointer;transition:color .2s}
@@ -35,7 +35,7 @@
 #auth-err{min-height:0!important;font-size:12.5px;margin:0!important;text-align:left}
 #auth-err:empty{display:none}
 .lg-go{position:relative;height:44px;border-radius:11px!important;font-size:14px!important;font-weight:500!important;background:#ececec!important;color:#141414!important;border:0!important;overflow:hidden;transition:transform .15s,box-shadow .2s}
-.lg-go::before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:13px;background:linear-gradient(90deg,#ff7a6b,#ffb547,#5fd88f,#2fc9d6,#4aa3ff,#9a86ff,#ff7a6b);background-size:200% 100%;opacity:0;transition:opacity .2s;animation:sbrain 4s linear infinite}
+.lg-go::before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:13px;background:linear-gradient(90deg,#bfdbfe,#7cb8ff,#4aa3ff,#2f6bff,#4aa3ff,#7cb8ff,#bfdbfe);background-size:200% 100%;opacity:0;transition:opacity .2s;animation:sbrain 4s linear infinite}
 .lg-go:hover{box-shadow:0 0 0 2px rgba(154,134,255,.35),0 10px 30px rgba(154,134,255,.18)}
 .lg-go:active{transform:translateY(1px)}
 .lg-go:disabled{opacity:.6}

@@ -82,7 +82,7 @@ async function setCodeMode(on, quiet) {
 function applyCodeTheme(on) {
   document.body.classList.toggle("code-mode", on);
   // the rainbow gradient used by some icons turns blue
-  const stops = on ? ["#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#2563eb"] : ["#ff7a6b", "#ffb547", "#5fd88f", "#4aa3ff", "#9a86ff"];
+  const stops = on ? ["#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#2563eb"] : ["#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#2563eb"];
   document.querySelectorAll("#q-rain stop").forEach((s, i) => s.setAttribute("stop-color", stops[i] || stops[stops.length - 1]));
   const h = document.querySelector("#messages .greet h1");
   if (h) { h.textContent = on ? "What are we building?" : "What are we working on?"; h.dataset.fc = "1"; }
@@ -141,12 +141,12 @@ function cmOverlay() {
   let o = $("cm-load");
   if (o) return o;
   o = document.createElement("div"); o.id = "cm-load"; o.setAttribute("role", "status"); o.setAttribute("aria-live", "polite");
-  o.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cm-hblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur id="cm-hblur-g" stdDeviation="28 0"/></filter></svg>
-    <div class="cm-stage">
-      <div class="cm-logo" aria-hidden="true"></div>
-      <div class="cm-word" aria-label="Orlune Code"><span class="w w-b" aria-hidden="true">Orlune Code</span><span class="w w-w" aria-hidden="true">Orlune Code</span><span class="w w-main">Orlune Code</span><i class="cm-lines" aria-hidden="true"></i></div>
+  o.innerHTML = `<div class="cm-stage">
+      <div class="cm-mark" aria-hidden="true"><i class="cm-halo"></i><img src="icon.png" alt="" draggable="false"></div>
+      <div class="cm-word" aria-label="Orlune Code"><b>Orlune</b><span>Code</span></div>
     </div>
-    <pre class="cm-term" id="cm-term"></pre>
+    <div class="cm-card" id="cm-term"></div>
+    <div class="cm-bar" aria-hidden="true"><i id="cm-fill"></i></div>
     <div class="cm-skip">Click or press Esc to skip</div>`;
   document.body.appendChild(o);
   return o;
@@ -154,63 +154,38 @@ function cmOverlay() {
 function wait(ms, sig) { return new Promise((r) => { const t = setTimeout(r, ms); sig && sig.then(() => { clearTimeout(t); r(); }); }); }
 async function playCodeIntro() {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const o = cmOverlay(), term = $("cm-term"), g = $("cm-hblur-g");
+  const o = cmOverlay(), term = $("cm-term"), fill = $("cm-fill");
   let skip; const skipped = new Promise((r) => (skip = r));
   const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); skip(); } };
   o.onclick = () => skip(); document.addEventListener("keydown", onKey, true);
-  o.classList.remove("out", "chat"); o.classList.add("on"); term.textContent = "";
-  const lg = o.querySelector(".cm-logo"); if (lg) { lg.style.animation = "none"; void lg.offsetWidth; lg.style.animation = ""; }
-  // what the terminal says comes from the real setup
+  o.classList.remove("out", "chat", "go"); term.textContent = ""; fill.style.width = "0%"; o.classList.add("on");
+  void o.offsetWidth; o.classList.add("go"); // restarts the logo and name animations
+  // what the card says comes from the real setup
   let model = "none loaded", eng = "gpu";
   try { const s = lastStatus || {}; model = s.model || model; eng = (s.mode || "GPU").toLowerCase(); } catch (e) {}
   const ws = state.settings.codeWs ? state.settings.codeWs.split(/[\\/]/).filter(Boolean).pop() : "none, pick one in the chat";
-  const lines = [
-    ["cmd", "orlune ~ code --start"],
-    ["k", "engine", `llama.cpp · ${eng}`],
-    ["k", "model", model.replace(/\.gguf$/i, "")],
-    ["k", "tools", "read · search · edit · run · terminal · web"],
-    ["k", "project", ws],
-    ["ok", "ready"],
-  ];
-  const t0 = performance.now();
-  // the wordmark: streaked sideways, split blue / white, then it snaps sharp
-  let raf;
-  const sharpen = (now) => {
-    const k = Math.min(1, (now - t0) / (reduce ? 1 : 1500)), e = 1 - Math.pow(1 - k, 3);
-    g.setAttribute("stdDeviation", `${(28 * (1 - e)).toFixed(2)} 0`);
-    o.style.setProperty("--split", (14 * (1 - e)).toFixed(2) + "px");
-    o.style.setProperty("--lines", (0.9 * (1 - e)).toFixed(3));
-    if (k < 1) raf = requestAnimationFrame(sharpen);
-  };
-  raf = requestAnimationFrame(sharpen);
-  // the terminal types underneath
-  for (const [kind, a, b] of lines) {
-    const row = document.createElement("div"); row.className = "cm-row " + kind;
-    if (kind === "cmd") row.innerHTML = `<span class="p">$</span> <span class="t"></span><span class="cur"></span>`;
-    else if (kind === "ok") row.innerHTML = `<span class="ok">✓</span> <span class="t"></span>`;
-    else row.innerHTML = `<span class="arr">▸</span> <span class="key">${esc(a)}</span><span class="t"></span>`;
-    term.appendChild(row);
-    const t = row.querySelector(".t"), text = kind === "k" ? b : a;
-    if (reduce) { t.textContent = text; continue; }
-    for (let i = 1; i <= text.length; i++) { t.textContent = text.slice(0, i); await wait(kind === "cmd" ? 26 : 9, skipped); }
-    await wait(kind === "cmd" ? 180 : 110, skipped);
+  const rows = [["Engine", `llama.cpp · ${eng}`], ["Model", model.replace(/\.gguf$/i, "")], ["Tools", "read · search · edit · run · terminal · web"], ["Project", ws]];
+  await wait(reduce ? 0 : 650, skipped);
+  for (let i = 0; i < rows.length; i++) {
+    const r = document.createElement("div"); r.className = "cm-r"; r.innerHTML = `<span class="k">${esc(rows[i][0])}</span><span class="v">${esc(rows[i][1])}</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
+    term.appendChild(r); void r.offsetWidth; r.classList.add("in"); fill.style.width = ((i + 1) / rows.length) * 100 + "%";
+    await wait(reduce ? 0 : 230, skipped);
   }
-  await wait(reduce ? 250 : Math.max(0, 2300 - (performance.now() - t0)), skipped);
-  cancelAnimationFrame(raf); g.setAttribute("stdDeviation", "0 0"); o.style.setProperty("--split", "0px"); o.style.setProperty("--lines", "0");
+  await wait(reduce ? 250 : 650, skipped);
   o.classList.add("out");
   await wait(reduce ? 120 : 420);
-  o.classList.remove("on", "out");
+  o.classList.remove("on", "out", "go");
   document.removeEventListener("keydown", onKey, true);
 }
 async function playChatOutro() {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const o = cmOverlay(), term = $("cm-term");
-  term.innerHTML = `<div class="cm-row cmd"><span class="p">$</span> <span class="t">orlune ~ chat</span></div>`;
-  o.classList.add("on", "chat"); o.classList.remove("out");
+  term.textContent = "";
+  o.classList.remove("out", "go"); o.classList.add("on", "chat"); void o.offsetWidth; o.classList.add("go");
   await wait(reduce ? 120 : 520);
   o.classList.add("out");
   await wait(reduce ? 100 : 360);
-  o.classList.remove("on", "out", "chat");
+  o.classList.remove("on", "out", "chat", "go");
 }
 
 // ---------- palette, menu and start-up ----------
