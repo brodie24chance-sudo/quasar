@@ -1,0 +1,70 @@
+/* ===== Code mode: deep black, white, one blue. The rainbow becomes blue. ===== */
+body.code-mode{
+  --bg:#000;--side:#050506;--raise:#111113;--raise2:#18181b;--glass:#0b0b0c;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
+  --text:#f4f4f5;--sub:#a1a1aa;--faint:#64646c;
+  --accent:#3b82f6;--blue:#3b82f6;--blue-2:#60a5fa;
+  --sweep-gray:#8a93a6;
+  --sweep:linear-gradient(100deg,var(--sweep-gray) 0%,var(--sweep-gray) 42%,#bfdbfe 46%,#60a5fa 49%,#3b82f6 51%,#93c5fd 54%,var(--sweep-gray) 58%,var(--sweep-gray) 100%);
+  background:#000;
+}
+/* the soft light behind the app: one faint blue glow instead of violet and teal */
+body.code-mode #main::before{background:radial-gradient(50% 60% at 70% 70%,rgba(59,130,246,.14),transparent 70%)!important;filter:blur(40px)}
+body.code-mode #main::after{opacity:.03}
+/* the logo goes monochrome */
+body.code-mode img[src$="icon.png"]{filter:grayscale(1) brightness(1.2) contrast(1.05)}
+/* the typing caret and the open chat's marker are blue */
+body.code-mode .line.ai.streaming .answer>:last-child::after,body.code-mode .line.ai.streaming .answer:empty::after{background:var(--blue)!important;animation:fcblink 1s step-end infinite!important}
+body.code-mode #chat-list .item.active::before{background:var(--blue)!important}
+/* terminal feel: mono for the headline, the composer and the prompt sign */
+body.code-mode #messages .greet h1{font-family:var(--mono);font-weight:500;letter-spacing:-.02em}
+body.code-mode #input{font-family:var(--mono);font-size:.93em}
+body.code-mode #ps,body.code-mode .line.user .prompt{color:var(--blue-2)}
+body.code-mode #box{background:#0a0a0b;border-color:rgba(255,255,255,.1)}
+body.code-mode #box:focus-within{border-color:rgba(96,165,250,.45);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+body.code-mode #send{background:#f4f4f5;color:#000}
+body.code-mode .codeblock{background:#070708;border-color:rgba(255,255,255,.08)}
+body.code-mode #agentbar .ag-dot{background:var(--blue)!important}
+body.code-mode .sb-name{font-family:var(--mono)}
+
+/* ===== the Chat | Code switch under the logo ===== */
+#cm-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;margin:0 6px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+#cm-seg button{position:relative;z-index:1;height:28px;border:0;background:none;color:var(--faint);font:500 12.5px/1 var(--sans);border-radius:7px;cursor:pointer;transition:color .2s ease,transform .12s ease}
+#cm-seg button:hover{color:var(--sub)}
+#cm-seg button[aria-checked="true"]{color:var(--text)}
+#cm-seg button.pressed{transform:scale(.96);transition-duration:80ms}
+#cm-seg .cm-ink{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:7px;background:var(--raise2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:transform .34s cubic-bezier(.22,1,.36,1),background-color .3s ease}
+#cm-seg.code .cm-ink{transform:translateX(100%);background:#1d4ed8;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+#cm-seg.code button[data-m="code"]{color:#fff}
+
+/* ===== the loading screen (Moonshot-inspired) ===== */
+#cm-load{position:fixed;inset:0;z-index:400;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:36px;color:#f4f4f5;cursor:default}
+#cm-load.on{display:flex;animation:cmin .24s ease both}
+#cm-load.out{opacity:0;transition:opacity .38s ease}
+@keyframes cmin{from{opacity:0}to{opacity:1}}
+.cm-stage{position:relative;width:min(1100px,94vw);display:flex;flex-direction:column;align-items:center;gap:14px}
+.cm-word{position:relative;font:600 clamp(40px,7vw,96px)/1.15 var(--mono);letter-spacing:-.03em;white-space:nowrap;user-select:none}
+.cm-word .w{display:block;filter:url(#cm-hblur)}
+.cm-word .w-b,.cm-word .w-w{position:absolute;inset:0;mix-blend-mode:screen}
+.cm-word .w-b{color:#2563eb;transform:translateX(calc(var(--split,0px) * -1))}
+.cm-word .w-w{color:#dbeafe;opacity:.55;transform:translateX(var(--split,0px))}
+.cm-word .w-main{position:relative;color:#f4f4f5}
+.cm-word .cm-lines{position:absolute;inset:-24px -48px;pointer-events:none;opacity:var(--lines,0);
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.9) 0 2px,transparent 2px 6px)}
+/* the logo: a 24-frame sprite that cycles from the rainbow to blue, then holds */
+.cm-logo{width:168px;height:168px;flex:none;background:url(code-logo.png) 0 0/auto 100% no-repeat;mix-blend-mode:screen;animation:cmlogo 1.5s steps(23) .15s both}
+@keyframes cmlogo{from{background-position:0 0}to{background-position:100% 0}}
+/* the terminal under it */
+.cm-term{margin:0;min-width:min(520px,88vw);font:13.5px/1.75 var(--mono);color:#8e8e96;white-space:pre}
+.cm-row .p{color:#60a5fa}
+.cm-row.cmd .t{color:#f4f4f5}
+.cm-row .arr{color:#3b82f6}
+.cm-row .key{display:inline-block;width:9ch;color:#d4d4d8}
+.cm-row .ok{color:#60a5fa}
+.cm-row.ok .t{color:#f4f4f5}
+.cm-row .cur{display:inline-block;width:.55em;height:1.05em;margin-left:2px;vertical-align:-.18em;background:#60a5fa;animation:fcblink 1s step-end infinite}
+.cm-skip{position:absolute;bottom:28px;font:12px/1 var(--sans);color:#4b4b52}
+/* leaving Code mode: just the one line */
+#cm-load.chat .cm-stage,#cm-load.chat .cm-skip{display:none}
+@media (max-width:700px){.cm-logo{width:120px;height:120px}}
+@media (prefers-reduced-motion:reduce){.cm-logo{animation:none;background-position:100% 0}.cm-row .cur{animation:none}#cm-load.on{animation:none}#cm-seg .cm-ink{transition:none}}

@@ -95,8 +95,9 @@ setInterval(() => {
 // ---------- thinking orbs (thinking-orbs engine, painted in the logo's rainbow) ----------
 const Orbs = (() => {
   const E = window.ThinkingOrbs; if (!E) return null;
-  const RAIN = [[255, 122, 107], [255, 181, 71], [199, 224, 74], [95, 216, 143], [47, 201, 214], [74, 163, 255], [154, 134, 255], [255, 122, 107]];
-  const rain = (f) => { f = ((f % 1) + 1) % 1; const p = f * (RAIN.length - 1), i = Math.floor(p), k = p - i, a = RAIN[i], b = RAIN[i + 1]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
+  const RAINBOW = [[255, 122, 107], [255, 181, 71], [199, 224, 74], [95, 216, 143], [47, 201, 214], [74, 163, 255], [154, 134, 255], [255, 122, 107]];
+  const BLUES = [[226, 238, 255], [147, 197, 253], [59, 130, 246], [37, 99, 235], [96, 165, 250], [191, 219, 254], [226, 238, 255]];
+  const rain = (f) => { const RAIN = document.body.classList.contains("code-mode") ? BLUES : RAINBOW; f = ((f % 1) + 1) % 1; const p = f * (RAIN.length - 1), i = Math.floor(p), k = p - i, a = RAIN[i], b = RAIN[i + 1]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
   const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const live = new Set();
   function paint(o, tSec) {
