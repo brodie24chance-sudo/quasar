@@ -1,0 +1,32 @@
+/* ===== the thinking chip: bars that climb, and one that breaks the meter ===== */
+#mode-btn{display:inline-flex;align-items:center;gap:7px;overflow:visible!important;position:relative}
+#mode-btn .tl{display:inline-block;min-width:3.6ch}
+.tbars{position:relative;display:inline-flex;align-items:flex-end;gap:2px;width:13px;height:13px}
+.tbars i,.tbars u{display:block;width:3px;border-radius:1.5px;background:currentColor;text-decoration:none;transform-origin:bottom;transition:height .4s cubic-bezier(.175,.885,.32,1.275),opacity .3s ease,background-color .3s ease,box-shadow .3s ease}
+.tbars i:nth-child(1){height:5px}.tbars i:nth-child(2){height:9px}.tbars i:nth-child(3){height:13px}
+.tbars u{display:none}
+#mode-btn[data-lv="0"] .tbars i:nth-child(2),#mode-btn[data-lv="0"] .tbars i:nth-child(3){opacity:.28}
+#mode-btn[data-lv="1"] .tbars i:nth-child(3){opacity:.28}
+#mode-btn[data-lv="3"]{color:#86efac}
+#mode-btn[data-lv="3"] .tbars i{background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.55)}
+/* Overdrive: every bar grows and the tallest one shoots out through the top of the meter */
+#mode-btn[data-lv="3"] .tbars i:nth-child(1){height:9px}
+#mode-btn[data-lv="3"] .tbars i:nth-child(2){height:15px}
+#mode-btn[data-lv="3"] .tbars i:nth-child(3){height:25px;background:linear-gradient(180deg,#bbf7d0,#4ade80);animation:tcpulse 1.1s ease-in-out infinite alternate}
+@keyframes tcpulse{to{box-shadow:0 0 14px rgba(74,222,128,.9);filter:brightness(1.15)}}
+.tbars.tc-up i{animation:tcup .5s cubic-bezier(.175,.885,.32,1.275) both}
+.tbars.tc-up i:nth-child(2){animation-delay:.05s}.tbars.tc-up i:nth-child(3){animation-delay:.1s}
+@keyframes tcup{0%{transform:scaleY(.4)}60%{transform:scaleY(1.18)}100%{transform:scaleY(1)}}
+.tbars.tc-down i{animation:tcdown .4s ease both}@keyframes tcdown{0%{transform:scaleY(1.3)}100%{transform:scaleY(1)}}
+#mode-btn.tc-break{animation:tcshake .5s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes tcshake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-3px)}40%,60%{transform:translateX(3px)}}
+#mode-btn.tc-break::after{content:"";position:absolute;left:5px;top:-4px;width:26px;height:26px;border-radius:50%;border:2px solid rgba(74,222,128,.8);opacity:0;animation:tcring .8s ease-out both;pointer-events:none}
+@keyframes tcring{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2.2)}}
+#mode-btn.tc-break .tbars::before,#mode-btn.tc-break .tbars::after{content:"";position:absolute;left:8px;top:-16px;width:2px;height:7px;border-radius:1px;background:#bbf7d0;opacity:0;animation:tcspark .8s ease-out both}
+#mode-btn.tc-break .tbars::after{left:3px;top:-12px;height:5px;animation-delay:.08s}
+@keyframes tcspark{0%{opacity:1;transform:translateY(8px) rotate(-18deg)}100%{opacity:0;transform:translateY(-16px) rotate(18deg)}}
+@media (prefers-reduced-motion:reduce){.tbars i,.tbars u{transition:none}.tbars.tc-up i,.tbars.tc-down i,#mode-btn.tc-break,#mode-btn.tc-break::after,.tbars::before,.tbars::after,#mode-btn[data-lv="3"] .tbars i:nth-child(3){animation:none}}
+/* the engine is restarting in the background: the chip breathes instead of a loading screen */
+#mode-btn.tc-wait .tl{animation:tcwait 1.1s ease-in-out infinite}
+@keyframes tcwait{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){#mode-btn.tc-wait .tl{animation:none;opacity:.6}}

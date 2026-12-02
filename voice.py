@@ -140,20 +140,82 @@ WAVEHDR._fields_ = [("lpData", ctypes.c_void_p), ("dwBufferLength", wintypes.DWO
                     ("lpNext", ctypes.c_void_p), ("reserved", ctypes.c_void_p)]
 
 
+class WAVEINCAPSW(ctypes.Structure):
+    _fields_ = [("wMid", wintypes.WORD), ("wPid", wintypes.WORD), ("vDriverVersion", wintypes.UINT), ("szPname", ctypes.c_wchar * 32),
+                ("dwFormats", wintypes.DWORD), ("wChannels", wintypes.WORD), ("wReserved1", wintypes.WORD)]
+
+
+def list_inputs():
+    """Every microphone Windows knows about: [{id, name}]. Names are cut at 31 characters by the old audio API."""
+    winmm, out = ctypes.windll.winmm, []
+    for i in range(winmm.waveInGetNumDevs()):
+        caps = WAVEINCAPSW()
+        if winmm.waveInGetDevCapsW(i, ctypes.byref(caps), ctypes.sizeof(caps)) == 0:
+            out.append({"id": i, "name": caps.szPname})
+    return out
+
+
+def device_id(name):
+    """The id for a saved microphone name, or None for the Windows default."""
+    for d in list_inputs():
+        if d["name"] == name:
+            return d["id"]
+    return None
+
+
+VIRTUAL = ("voicemod", "virtual", "mix", "stereo mix", "vb-audio", "cable", "voicemeeter", "obs", "loopback", "nvidia broadcast")
+
+
+def pick_default():
+    """When no microphone was chosen: Windows' first one, unless that is a virtual device (Voicemod, Elgato mixes, cables) that
+    usually hears nothing and a real microphone exists. Returns an id, or None to let Windows decide."""
+    devs = list_inputs()
+    if not devs:
+        return None
+    if not any(v in devs[0]["name"].lower() for v in VIRTUAL):
+        return None
+    for d in devs:
+        n = d["name"].lower()
+        if not any(v in n for v in VIRTUAL) and ("microphone" in n or "mic" in n or "headset" in n or "usb" in n):
+            return d["id"]
+    for d in devs:
+        if not any(v in d["name"].lower() for v in VIRTUAL):
+            return d["id"]
+    return None
+
+
+def mic_test(seconds=2.6):
+    """Open every microphone at once while the user speaks and report how loud each one heard them."""
+    runs = []
+    for d in list_inputs():
+        r = Recorder()
+        if r.start(d["id"]):
+            runs.append((d, r))
+    time.sleep(seconds)
+    out = []
+    for d, r in runs:
+        peak = r.peak
+        r.stop(save=False)
+        out.append({"id": d["id"], "name": d["name"], "peak": round(peak, 3)})
+    return sorted(out, key=lambda x: -x["peak"])
+
+
 class Recorder:
     RATE, CHUNK = 16000, 4000  # 0.25 s buffers
 
     def __init__(self):
         self.winmm = ctypes.windll.winmm
-        self.handle, self.active, self.frames, self.level, self.error = None, False, [], 0.0, ""
+        self.handle, self.active, self.frames, self.level, self.error, self.peak = None, False, [], 0.0, "", 0.0
         self.lock = threading.Lock()
 
-    def start(self):
+    def start(self, device=None):
+        """device: a microphone id from list_inputs(), or None for the Windows default (WAVE_MAPPER)."""
         if self.active:
             return True
+        self.peak = 0.0
         fmt = WAVEFORMATEX(1, 1, self.RATE, self.RATE * 2, 2, 16, 0)
         h = wintypes.HANDLE()
-        r = self.winmm.waveInOpen(ctypes.byref(h), 0xFFFFFFFF, ctypes.byref(fmt), None, None, 0)  # WAVE_MAPPER, CALLBACK_NULL
+        r = self.winmm.waveInOpen(ctypes.byref(h), 0xFFFFFFFF if device is None else device, ctypes.byref(fmt), None, None, 0)  # CALLBACK_NULL
         if r != 0:
             self.error = ("No microphone found, or Windows blocked it. Check Settings > Privacy & security > Microphone "
                           "and allow desktop apps.")
@@ -180,12 +242,13 @@ class Recorder:
                         self.frames.append(data)
                     a = array.array("h", data)
                     self.level = min(1.0, (sum(abs(x) for x in a[::8]) / max(1, len(a[::8]))) / 6000.0) if a else 0.0
+                    self.peak = max(self.peak, self.level)
                     hdr.dwFlags = 0
                     self.winmm.waveInPrepareHeader(self.handle, ctypes.byref(hdr), ctypes.sizeof(hdr))
                     self.winmm.waveInAddBuffer(self.handle, ctypes.byref(hdr), ctypes.sizeof(hdr))
             time.sleep(0.03)
 
-    def stop(self):
+    def stop(self, save=True):
         """Stop and write the recording as a 16 kHz WAV. Returns (path, seconds)."""
         if not self.active:
             return None, 0
@@ -199,6 +262,8 @@ class Recorder:
         self.winmm.waveInClose(self.handle)
         self.handle = None
         data = b"".join(self.frames)
+        if not save:
+            return None, len(data) / (self.RATE * 2.0)
         path = os.path.join(tempfile.gettempdir(), "orlune_listen.wav")
         with wave.open(path, "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(self.RATE); w.writeframes(data)

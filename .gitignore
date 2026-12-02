@@ -45,3 +45,6 @@ website/.cloudflare/
 
 # the installer is copied in at deploy time (npm run deploy)
 website/public/download/Orlune-Setup.exe
+
+# engine backup made when the model engine was updated
+engine-backup-*/

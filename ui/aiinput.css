@@ -1,0 +1,48 @@
+/* ===== the message box rests as a pill on the empty screen and springs open ===== */
+#box{max-width:100%;transition:min-height .5s cubic-bezier(.2,.9,.25,1),max-width .4s cubic-bezier(.175,.885,.32,1.275),border-color .2s ease,background-color .2s ease,box-shadow .2s ease}
+#box .bar{max-height:64px;opacity:1;filter:blur(0);transform:translateY(0);transition:max-height .4s cubic-bezier(.175,.885,.32,1.275),opacity .3s ease,filter .3s ease,transform .4s cubic-bezier(.175,.885,.32,1.275),margin .4s ease}
+#box.ai-collapsed{max-width:540px}
+#box.ai-collapsed .bar{max-height:0;opacity:0;filter:blur(5px);transform:translateY(10px);margin-top:0;overflow:hidden;pointer-events:none}
+#box.ai-collapsed #ctxbar,#box.ai-collapsed #attach{opacity:0;pointer-events:none}
+#box.ai-collapsed #input{cursor:text}
+body.fc-empty #box:not(.ai-collapsed){max-width:100%}
+.ai-in{animation:aiin .3s cubic-bezier(.175,.885,.32,1.275) both}
+@keyframes aiin{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+
+/* ===== a highlight that glides between menu rows ===== */
+.mi-hl{position:absolute;left:0;top:0;width:0;height:0;border-radius:10px;background:rgba(255,255,255,.09);pointer-events:none;opacity:0;z-index:0}
+#mode-menu .mi,#chatmode-menu .mi,#model-menu .mm-row{position:relative;z-index:1}
+#mode-menu .mi:hover,#chatmode-menu .mi:hover,#model-menu .mm-row:hover,#mode-menu .mi.on,#model-menu .mm-row.on:hover{background:transparent!important}
+#model-menu .mm-list{position:relative}
+
+/* ===== attachments: a tab that slides up out of the box ===== */
+#attach{position:absolute;left:22px;right:22px;bottom:calc(100% - 1px);z-index:0;display:flex!important;gap:8px;align-items:flex-start;max-height:70px;padding:8px 10px 9px;overflow-x:auto;overflow-y:hidden;
+  background:var(--raise,#161618);border:1px solid var(--line2);border-bottom:0;border-radius:16px 16px 0 0;opacity:1;transform:translateY(0);
+  transition:max-height .4s cubic-bezier(.175,.885,.32,1.275),transform .4s cubic-bezier(.175,.885,.32,1.275),opacity .3s ease,padding .4s ease,border-width .2s ease}
+#attach[hidden]{max-height:0;padding-top:0;padding-bottom:0;opacity:0;transform:translateY(18px);border-width:0;pointer-events:none}
+#attach .att{flex:none;width:48px;height:48px;border-radius:12px;cursor:zoom-in;transition:transform .2s cubic-bezier(.175,.885,.32,1.275)}
+#attach .att.ai-att{animation:aitab .4s cubic-bezier(.175,.885,.32,1.275) backwards}
+@keyframes aitab{from{opacity:0;transform:translateY(-12px) scale(.9)}}
+#attach .att:hover{transform:scale(1.05)}#attach .att:active{transform:scale(.96)}
+#attach .att-x{top:3px;right:3px;width:16px;height:16px;font-size:.6em;background:rgba(0,0,0,.7);opacity:0;transform:scale(.5);transition:opacity .2s ease,transform .25s cubic-bezier(.175,.885,.32,1.275)}
+#attach .att:hover .att-x{opacity:1;transform:none}
+#attach .att-tag{font-size:.54em}
+.ai-gal{position:fixed;inset:0;z-index:200}
+.ai-gal-bg{position:absolute;inset:0;background:color-mix(in srgb,var(--bg,#000) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .4s ease}
+.ai-gal.open .ai-gal-bg{opacity:1}
+.ai-gal-img{position:fixed;overflow:hidden;background:var(--raise,#161618);box-shadow:0 0 0 0 rgba(0,0,0,0)}
+.ai-gal-img.up{box-shadow:0 24px 60px -12px rgba(0,0,0,.6)}
+.ai-gal-img img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
+.ai-gal-x{position:fixed;top:16px;right:16px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:color-mix(in srgb,var(--raise,#161618) 90%,transparent);color:var(--sub);cursor:pointer;opacity:0;transform:scale(.7);transition:opacity .3s ease,transform .3s cubic-bezier(.175,.885,.32,1.275),color .15s ease}
+.ai-gal.open .ai-gal-x{opacity:1;transform:none}.ai-gal-x:hover{color:var(--text)}
+
+/* ===== voice: the mic becomes a stop button; bars follow your voice ===== */
+#mic-btn svg:first-of-type{transition:opacity .3s ease,transform .3s cubic-bezier(.175,.885,.32,1.275)}
+#mic-btn .mic-stop{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.5) rotate(45deg);transition:opacity .3s ease,transform .3s cubic-bezier(.175,.885,.32,1.275);pointer-events:none}
+#mic-btn.rec svg:first-of-type{opacity:0;transform:scale(.5) rotate(-45deg)}
+#mic-btn.rec .mic-stop{opacity:1;transform:none}
+#voice-live .vbars{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;height:24px;width:32px}
+#voice-live .vbars i{display:block;width:4px;height:4px;border-radius:2px;background:var(--fx,#4f8cff);transition:height .09s ease-out}
+body.code-mode #voice-live .vbars i{background:#60a5fa}
+
+@media (prefers-reduced-motion:reduce){#box,#box .bar,#attach,#attach .att,.mi-hl,.ai-gal-bg,.ai-gal-x{transition:none!important}.ai-in,#attach .att.ai-att{animation:none}}

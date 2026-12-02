@@ -9,6 +9,8 @@ if (!api().voice_status) { // preview mock
     voice_install: async () => ({ ok: true }), voice_record_start: async () => ((rec = true), { ok: true }),
     voice_record_stop: async () => ((rec = false), { ok: true, text: "this is what you said" }),
     voice_speak: async () => ({ ok: false, error: "No voice in the preview" }), voice_stop: async () => true,
+    voice_inputs: async () => ({ ok: true, devices: [{ id: 0, name: "Microphone (Voicemod)" }, { id: 1, name: "Microphone (fifine SC3)" }, { id: 2, name: "Headset (2- MOMENTUM 4)" }] }),
+    voice_mic_test: async () => { await new Promise((r) => setTimeout(r, 2600)); return { ok: true, results: [{ id: 1, name: "Microphone (fifine SC3)", peak: 0.64 }, { id: 2, name: "Headset (2- MOMENTUM 4)", peak: 0.02 }, { id: 0, name: "Microphone (Voicemod)", peak: 0 }] }; },
   });
 }
 
@@ -39,8 +41,8 @@ async function toggleMic() {
       if (!VOICE.listen) { openPanel("settings"); setTimeout(() => $("voice-card")?.scrollIntoView({ block: "center" }), 200); return toast("Install voice input first (one download, about " + mb(VOICE.sizes?.listen || 157e6) + ")"); }
     }
     if (generating) return toast("Wait for the reply to finish first");
-    stopSpeaking();
-    const r = await api().voice_record_start();
+    stopSpeaking(); VOICE.peak = 0;
+    const r = await api().voice_record_start(state.settings.voiceDevice || "");
     if (!r.ok) return toast(r.error || "Could not open the microphone");
     VOICE.recording = true; micBtn.classList.add("rec"); micBtn.title = "Stop and turn it into text (Ctrl+Shift+M, Esc cancels)";
     showLive(true);
@@ -51,6 +53,7 @@ async function toggleMic() {
       micBtn.style.setProperty("--lvl", (0.15 + 0.85 * VOICE.lvl).toFixed(2));
       if (VOICE.orb) VOICE.orb._orb.gain = 0.72 + 0.4 * VOICE.lvl;
       VOICE.hist.push(VOICE.lvl); if (VOICE.hist.length > 40) VOICE.hist.shift(); drawWave();
+      VOICE.peak = Math.max(VOICE.peak || 0, VOICE.lvl || 0);
       const t = Math.floor((Date.now() - VOICE.t0) / 1000), tm = $("voice-time"); if (tm) tm.textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
     }, 90);
     return;
@@ -96,7 +99,10 @@ async function finishMic(transcribe) {
     const r = await api().voice_record_stop(true);
     if (!r.ok) return toast(r.error || "Could not understand that");
     const text = (r.text || "").trim();
-    if (!text || /^\(?(silence|blank_audio|music)\)?$/i.test(text.replace(/[\[\]]/g, ""))) return toast("I didn't hear anything. Check your microphone.");
+    if (!text || /^\(?(silence|blank_audio|music)\)?$/i.test(text.replace(/[\[\]]/g, ""))) {
+      if ((VOICE.peak || 0) < 0.03) { toast("No sound reached Orlune from " + (state.settings.voiceDevice || "your default microphone") + ". Pick the right microphone in Settings > Voice."); setTimeout(() => { openPanel("settings"); setTimeout(() => $("voice-card")?.scrollIntoView({ block: "center" }), 250); }, 900); return; }
+      return toast("I didn't catch that. Try again a little closer to the microphone.");
+    }
     const i = $("input");
     i.value = (i.value.trim() ? i.value.replace(/\s*$/, " ") : "") + text; autosize(); i.focus(); i.setSelectionRange(i.value.length, i.value.length);
     if (state.settings.voiceSend && !generating) send();
@@ -159,12 +165,34 @@ function paintVoice(s) {
   const card = settingsGroup("Voice", "Both parts are optional downloads from GitHub and Hugging Face, checked before use. After that, everything you say and hear stays on this PC.");
   card.id = "voice-card";
   card.innerHTML = `<div id="voice-parts" class="mem-list"></div>
+    <div class="mem-i" id="voice-mic"><span><b>Microphone</b><span class="dim small" style="display:block">Windows' default microphone can be a virtual one (Voicemod, Elgato) that hears nothing. Pick the one you really talk into.</span><span id="voice-mic-msg" class="dim small" style="display:block;margin-top:4px"></span></span><span class="sch-acts"><select id="set-voice-dev" class="upd-src" style="max-width:230px"></select><button class="btn" id="voice-find" type="button">Find my microphone</button></span></div>
     <label class="row"><input id="set-voice-send" type="checkbox"><span>Send right after I speak<small>Skip checking the text. Press Esc while listening to cancel.</small></span></label>
     <label class="row"><input id="set-voice-auto" type="checkbox"><span>Read every reply aloud<small>Uses the natural voice when it's installed, otherwise the Windows voice.</small></span></label>`;
   $("set-voice-send").checked = !!state.settings.voiceSend; $("set-voice-auto").checked = !!state.settings.voiceAuto;
   $("set-voice-send").onchange = (e) => { state.settings.voiceSend = e.target.checked; save(); };
   $("set-voice-auto").onchange = (e) => { state.settings.voiceAuto = e.target.checked; save(); };
   setTimeout(voiceRefresh, 1200);
+  const sel = $("set-voice-dev"), msg = $("voice-mic-msg");
+  async function fillMics() {
+    let r; try { r = await api().voice_inputs(); } catch (e) { return; }
+    const list = (r && r.devices) || [];
+    sel.innerHTML = `<option value="">Windows default</option>` + list.map((d) => `<option value="${esc(d.name)}">${esc(d.name)}</option>`).join("");
+    sel.value = state.settings.voiceDevice && list.some((d) => d.name === state.settings.voiceDevice) ? state.settings.voiceDevice : "";
+  }
+  sel.onchange = () => { state.settings.voiceDevice = sel.value; save(); msg.textContent = sel.value ? "Using " + sel.value + "." : "Using the Windows default."; };
+  $("voice-find").onclick = async (e) => {
+    const b = e.currentTarget; if (VOICE.recording) return toast("Stop recording first");
+    b.disabled = true; msg.textContent = "Speak now for a few seconds…"; b.textContent = "Listening…";
+    try {
+      const r = await api().voice_mic_test();
+      if (!r || !r.ok) { msg.textContent = (r && r.error) || "Could not test the microphones."; return; }
+      const best = r.results[0];
+      if (!best || best.peak < 0.03) { msg.textContent = "None of your microphones heard anything. Check that the microphone is plugged in and that Windows allows desktop apps to use it (Settings > Privacy & security > Microphone)."; return; }
+      state.settings.voiceDevice = best.name; save(); await fillMics(); sel.value = best.name;
+      msg.textContent = `Found it: ${best.name}. Orlune will use it.`; toast("Microphone set to " + best.name);
+    } finally { b.disabled = false; b.textContent = "Find my microphone"; }
+  };
+  fillMics();
 })();
 const basePaletteActionsVoice = paletteActions;
 paletteActions = function () {

@@ -1243,14 +1243,30 @@ class Api:
         threading.Thread(target=finish, daemon=True).start()
         return {"ok": True}
 
-    def voice_record_start(self):
+    def voice_record_start(self, device=""):
         global MIC
         if not VOICE.ready("listen"):
             return {"ok": False, "error": "Voice input is not installed yet."}
         VOICE.stop_speaking()
         MIC = MIC or voice.Recorder()
-        ok = MIC.start()
+        ok = MIC.start(voice.device_id(device) if device else voice.pick_default())
         return {"ok": ok, "error": MIC.error}
+
+    def voice_inputs(self):
+        try:
+            return {"ok": True, "devices": voice.list_inputs()}
+        except Exception as e:
+            return {"ok": False, "devices": [], "error": str(e)}
+
+    def voice_mic_test(self):
+        """Speak for a few seconds: every microphone listens at once, and the loudest one is the one you are using."""
+        global MIC
+        if MIC and MIC.active:
+            return {"ok": False, "error": "Stop recording first."}
+        try:
+            return {"ok": True, "results": voice.mic_test()}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
 
     def voice_record_stop(self, transcribe=True):
         if not MIC or not MIC.active:
