@@ -11,3 +11,12 @@ const version = /VERSION = "([^"]+)"/.exec(readFileSync(new URL("../../version.p
 const info = { version, size: statSync(dst).size, sha256: createHash("sha256").update(bytes).digest("hex") };
 writeFileSync(new URL("../public/download/latest.json", import.meta.url), JSON.stringify(info, null, 2) + "\n");
 console.log("Setup", info.version, (info.size / 1048576).toFixed(1) + " MB", info.sha256);
+
+// keep the fallback text in index.html (shown if scripts are blocked) in step with the installer
+const htmlUrl = new URL("../public/index.html", import.meta.url);
+let html = readFileSync(htmlUrl, "utf8");
+html = html
+  .replace(/(<(?:span|code)[^>]*data-dl="version"[^>]*>)[^<]*/g, `$1${info.version}`)
+  .replace(/(<(?:span|code)[^>]*data-dl="size"[^>]*>)[^<]*/g, `$1${(info.size / 1048576).toFixed(1)} MB`)
+  .replace(/(<(?:span|code)[^>]*data-dl="sha256"[^>]*>)[^<]*/g, `$1${info.sha256}`);
+writeFileSync(htmlUrl, html);
