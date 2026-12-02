@@ -1402,6 +1402,38 @@ class Api:
         total = (SPECS.info or {}).get("vram") or 0
         return {"ok": used is not None, "used": used or 0, "total": total}
 
+    def perf_status(self):
+        """For the live performance panel: system memory, and how much of it the model engine holds."""
+        out = {"ok": True, "ram_total": 0, "ram_used": 0, "engine_ram": 0}
+        try:
+            total, avail = specs._ram()
+            out.update(ram_total=total, ram_used=total - avail)
+        except Exception:
+            out["ok"] = False
+        try:
+            p = server.proc
+            if p and p.poll() is None:
+                import ctypes
+                from ctypes import wintypes
+
+                class PMC(ctypes.Structure):
+                    _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD), ("PeakWorkingSetSize", ctypes.c_size_t),
+                                ("WorkingSetSize", ctypes.c_size_t), ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                                ("QuotaPagedPoolUsage", ctypes.c_size_t), ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                                ("QuotaNonPagedPoolUsage", ctypes.c_size_t), ("PagefileUsage", ctypes.c_size_t),
+                                ("PeakPagefileUsage", ctypes.c_size_t)]
+                k32 = ctypes.windll.kernel32
+                k32.OpenProcess.restype = wintypes.HANDLE
+                h = k32.OpenProcess(0x1010, False, p.pid)
+                if h:
+                    m = PMC(); m.cb = ctypes.sizeof(PMC)
+                    if ctypes.windll.psapi.GetProcessMemoryInfo(h, ctypes.byref(m), m.cb):
+                        out["engine_ram"] = int(m.WorkingSetSize)
+                    k32.CloseHandle(h)
+        except Exception:
+            pass
+        return out
+
     def downloads_list(self):
         out = []
         s = downloader.s

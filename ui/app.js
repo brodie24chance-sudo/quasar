@@ -21,6 +21,7 @@ if (!window.pywebview) {
     download_progress: async () => dl, cancel_download: async () => true,
   } };
   window.addEventListener("DOMContentLoaded", () => setTimeout(() => window.dispatchEvent(new Event("pywebviewready")), 50));
+  window.__mockApi = window.pywebview.api; // lets later scripts tell the preview from the real app at the moment they act
 }
 const api = () => window.pywebview.api;
 

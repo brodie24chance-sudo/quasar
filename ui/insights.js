@@ -8,8 +8,8 @@ const tokFmt = (n) => (n >= 1e9 ? (n / 1e9).toFixed(1) + "B" : n >= 1e6 ? (n / 1
 const durFmt = (s) => (s >= 3600 ? Math.floor(s / 3600) + "h " + Math.floor((s % 3600) / 60) + "m" : s >= 60 ? Math.floor(s / 60) + "m " + Math.round(s % 60) + "s" : Math.round(s) + "s");
 
 // ---------- preview mock ----------
-const IN_PREVIEW = /mockModels|models: list/.test(String(api().list_models));
-if (IN_PREVIEW && !api().storage_info) {
+const inPreview = () => !!window.__mockApi && window.pywebview.api === window.__mockApi; // never true in the real app
+if (inPreview() && !api().storage_info) {
   const G = 1e9;
   api().storage_info = async () => ({ ok: true, free: 412 * G, other: 0.2 * G, total: 80.5 * G, folders: [
     { key: "models", label: "Chat models", path: "C:\\Users\\you\\AppData\\Local\\Moku\\models", bytes: 71.3 * G }, { key: "images", label: "Image models", path: "C:\\Users\\you\\AppData\\Local\\Moku\\image-models", bytes: 8.7 * G },
@@ -22,10 +22,12 @@ if (IN_PREVIEW && !api().storage_info) {
 // ---------- the usage log (kept in your settings, on this PC) ----------
 function usage() {
   const s = state.settings;
+  // 2.6.x and 2.7.0 could save pretend numbers made for the preview into a real profile: throw those away
+  if (s.usage && !inPreview() && (s.usage.demo || (s.usage.longest === 1323 && s.usage.speed && s.usage.speed.n >= 80))) { delete s.usage; save(); }
   if (!s.usage) {
     const est = state.chats.reduce((n, c) => n + c.messages.reduce((k, m) => k + Math.ceil(String(m.content || "").length / 4), 0), 0);
     s.usage = { days: {}, total: est, est: true, longest: 0, modes: {}, agents: {}, speed: { n: 0, sum: 0 } };
-    if (IN_PREVIEW) demoUsage(s.usage);
+    if (inPreview()) demoUsage(s.usage);
   }
   return s.usage;
 }
@@ -33,7 +35,7 @@ function demoUsage(u) {
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const now = new Date();
   for (let i = 0; i < 300; i++) { const d = new Date(now - i * 864e5); if (rnd() < (i < 12 ? 0.8 : 0.22)) { const t = Math.round(2000 + rnd() * rnd() * 900000); u.days[dayKey(d)] = { t, r: 1 + Math.floor(rnd() * 14) }; u.total += t; } }
-  u.longest = 1323; u.modes = { high: 58, medium: 22, low: 6, ultramode: 7 }; u.agents = { code: 31, math: 9, researcher: 4 }; u.speed = { n: 80, sum: 80 * 41.5 }; u.est = false;
+  u.longest = 1323; u.modes = { high: 58, medium: 22, low: 6, ultramode: 7 }; u.agents = { code: 31, math: 9, researcher: 4 }; u.speed = { n: 80, sum: 80 * 41.5 }; u.est = false; u.demo = true;
 }
 let usWas = false;
 setInterval(() => {
