@@ -62,7 +62,7 @@ os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(MODELS_DIR, exist_ok=True)
 
 CREATE_NO_WINDOW = 0x08000000
-NGL_ATTEMPTS = [99, 20, 0]  # full GPU -> partial GPU -> CPU only
+NGL_ATTEMPTS = [-1, 20, 0]  # auto-fit to free VRAM (GPU + RAM when the model is bigger) -> partial GPU -> CPU only
 LOAD_TIMEOUT = 600
 HF = "https://huggingface.co"
 UA = {"User-Agent": "Moku/1.0"}
@@ -237,7 +237,10 @@ class ServerManager:
         log = open(LOG_FILE, "ab")
         log.write(f"\n=== launch ngl={ngl} model={model_path} ===\n".encode())
         cmd = [SERVER_EXE, "-m", model_path, "--host", "127.0.0.1", "--port", str(self.port),
-               "-ngl", str(ngl), "-c", "16384"] + (["--spec-type", spec] if spec else [])
+               "-c", "16384"] + (["--spec-type", spec] if spec else [])
+        # ngl < 0: let the engine split the model between the graphics card and RAM to fit what is free, and keep 1 GB of
+        # VRAM spare so Windows does not spill into shared memory (which is what filled up RAM and slowed the whole PC)
+        cmd += ["--fit", "on", "--fit-target", "1024"] if ngl < 0 else ["-ngl", str(ngl)]
         if mmproj:
             cmd += ["--mmproj", mmproj]
         p = subprocess.Popen(cmd, cwd=RES_DIR, stdout=log, stderr=log, stdin=subprocess.DEVNULL,
@@ -257,12 +260,12 @@ class ServerManager:
             why = (f"{name} is an image-generation model, not a chat model." if k == "image"
                    else f"{name} is damaged or not a model file.")
             return self._recover(gen, model_path, why)
-        labels = {99: "GPU", 20: "partial GPU", 0: "CPU"}
+        labels = {-1: "GPU", 99: "GPU", 20: "partial GPU", 0: "CPU"}
         mm = model_path[:-5] + ".mmproj.gguf"
         mm = mm if os.path.isfile(mm) else None
         sp = self.spec
         # try the full setup first; if the speed boost is the problem, drop it before dropping GPU layers or vision
-        attempts = ([(99, mm, sp)] if sp else []) + [(n, mm, "") for n in NGL_ATTEMPTS] + ([(99, None, "")] if mm else [])
+        attempts = ([(-1, mm, sp)] if sp else []) + [(n, mm, "") for n in NGL_ATTEMPTS] + ([(-1, None, "")] if mm else [])
         self.vision = False
         self.spec_active = False
         for i, (ngl, mmproj, spec) in enumerate(attempts):
@@ -279,6 +282,7 @@ class ServerManager:
                 try:
                     if requests.get(f"http://127.0.0.1:{self.port}/health", timeout=2).status_code == 200:
                         if self._cur(gen):
+                            self.mode = self._split_label(self.mode)
                             self.state, self.message = "ready", f"ready ({self.mode})"
                             self.vision = bool(mmproj)
                             self.spec_active = bool(spec)
@@ -298,6 +302,22 @@ class ServerManager:
         if self._cur(gen):
             self._recover(gen, model_path, f"{os.path.basename(model_path)} could not be loaded. It may be too large "
                                            "for this PC or use a format the engine does not support.")
+
+    def _split_label(self, mode):
+        """When the engine had to split the model between the card and RAM, say so instead of plain GPU."""
+        try:
+            with open(LOG_FILE, "rb") as f:
+                f.seek(0, 2); f.seek(max(0, f.tell() - 200000))
+                tail = f.read().decode("utf-8", "ignore")
+            tail = tail[tail.rfind("=== launch"):]
+            m = re.findall(r"offloaded (\d+)/(\d+) layers", tail)
+            if m and mode == "GPU":
+                a, b = int(m[-1][0]), int(m[-1][1])
+                if 0 < a < b:
+                    return "GPU + RAM"
+        except Exception:
+            pass
+        return mode
 
     def _recover(self, gen, bad, why):
         """Go back to a model that works instead of leaving the app stuck."""

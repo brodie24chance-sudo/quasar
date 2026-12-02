@@ -7,7 +7,7 @@
 (function () {
   if (BUILTIN_AGENTS.some((a) => a.id === "code")) return;
   BUILTIN_AGENTS.push({
-    id: "code", name: "Code", color: "#3b82f6", builtin: true, hidden: true, mode: "high", steps: 24,
+    id: "code", name: "Code", color: "#3b82f6", builtin: true, hidden: true, mode: "medium", steps: 24,
     tools: ["read_file", "list_files", "find_in_files", "folder_overview", "file_info", "edit_file", "write_file", "run_command", "run_python", "web_research"],
     about: "Code mode: reads your project, makes precise edits you approve, runs it and fixes what fails.",
     instructions:
@@ -55,7 +55,11 @@ async function setCodeMode(on, quiet) {
   if (cmBusy) return;
   cmBusy = true;
   try {
-    state.settings.codeMode = on; save();
+    state.settings.codeMode = on;
+    // Code mode starts on medium thinking (faster); the usual setting comes back when you leave it
+    if (on && !quiet) { if (state.settings.modeBeforeCode === undefined) state.settings.modeBeforeCode = state.settings.mode || ""; state.settings.mode = "medium"; }
+    else if (!on && state.settings.modeBeforeCode !== undefined) { state.settings.mode = state.settings.modeBeforeCode || undefined; delete state.settings.modeBeforeCode; }
+    save(); try { paintMode(); } catch (e) {}
     if (on && typeof IMG !== "undefined" && IMG.mode) setImageMode(false);
     const show = quiet ? null : (on ? playCodeIntro() : playChatOutro());
     applyCodeTheme(on);
