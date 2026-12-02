@@ -66,13 +66,29 @@ async function installUpdate(path, remote) {
   $("p-settings").insertBefore(sec, $("delete-all"));
   $("upd-pick").onclick = () => onUpdateFile(null);
 })();
+let stNow = null, stReady = false;
+function whatsNew(ver, notes, title) {
+  const li = (notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
+  upModal(`<h2>${esc(title || "Updated to")} v${esc(ver)}</h2><p class="sub">Here's what's new:</p>${li ? `<ul class="upd-notes">${li}</ul>` : ""}<div class="acts"><span class="spacer"></span><button class="btn go" id="up-ok">Nice</button></div>`);
+  $("up-ok").onclick = upClose; setTimeout(() => { try { Mascot.happy(); } catch (e) {} }, 600);
+}
+// shows once per version: after an in-app update, or after the installer put a newer version on top
+function tryWhatsNew() {
+  if (!stNow || !stReady) return;
+  const s = stNow; stNow = null;
+  const seen = state.settings.seenVersion, ver = s.version;
+  if (s.updated) whatsNew(s.updated, s.notes);
+  else if (seen && seen !== ver) whatsNew(ver, s.notes);
+  if (seen !== ver) { state.settings.seenVersion = ver; save(); }
+}
+const baseApplySettingsUP = applySettings;
+applySettings = function () { baseApplySettingsUP(); if (!stReady) { stReady = true; tryWhatsNew(); } };
 api().get_status().then((s) => {
   $("upd-ver").textContent = "v" + (s.version || "?");
-  if (s.updated) {
-    const notes = (s.notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
-    upModal(`<h2>Updated to v${esc(s.updated)}</h2><p class="sub">Here's what's new:</p>${notes ? `<ul class="upd-notes">${notes}</ul>` : ""}<div class="acts"><span class="spacer"></span><button class="btn go" id="up-ok">Nice</button></div>`);
-    $("up-ok").onclick = upClose; setTimeout(() => Mascot.happy(), 600);
-  }
+  stNow = s; tryWhatsNew();
+  const b = document.createElement("button"); b.className = "btn"; b.id = "upd-notes-btn"; b.textContent = "What's new in this version"; b.style.marginLeft = "8px";
+  b.onclick = () => whatsNew(s.version, s.notes, "What's new in");
+  $("upd-pick").after(b);
 });
 
 

@@ -567,7 +567,7 @@ class Api:
         return {"state": server.state, "message": server.message, "port": server.port, "mode": server.mode,
                 "model": os.path.basename(server.model_path)[:-5] if server.model_path else "",
                 "vision": server.vision, "vision_file": bool(vp and os.path.isfile(vp)),
-                "turbo": server.spec_active, "version": APP_VERSION, "updated": JUST_UPDATED, "notice": self._take_notice(), "notes": VERSION_NOTES if JUST_UPDATED else []}
+                "turbo": server.spec_active, "version": APP_VERSION, "updated": JUST_UPDATED, "notice": self._take_notice(), "notes": VERSION_NOTES}
 
     # --- updates (Moku-Update-vX.Y.Z.zip)
     def update_pick(self):
