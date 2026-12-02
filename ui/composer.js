@@ -3,7 +3,7 @@
 // and a model menu you can sort by use, size or speed.
 
 // ---------- short chip labels ----------
-const CMP_THINK = { low: "Off", medium: "Medium", high: "High", ultramode: "Overdrive" };
+const CMP_THINK = { low: "Low", medium: "Medium", high: "High", ultramode: "Overdrive" };
 function cmpChatLabel() {
   const id = chatModeId(), c = cur(), a = id === "agent" && c && c.agent && agentById(c.agent.id);
   return a ? a.name : id[0].toUpperCase() + id.slice(1);

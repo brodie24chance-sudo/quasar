@@ -1081,6 +1081,49 @@ class Api:
     def list_models(self):
         return {"models": list_local_models(), "active": server.model_path}
 
+    # --- storage page: how much space Orlune uses, by kind
+    def storage_info(self):
+        def size(path):
+            total = 0
+            for root, _dirs, files in os.walk(path):
+                for fn in files:
+                    try:
+                        total += os.path.getsize(os.path.join(root, fn))
+                    except OSError:
+                        pass
+            return total
+        base = os.path.join(os.environ.get("LOCALAPPDATA", DATA_DIR), APP_NAME)
+        folders = [("models", "Chat models", MODELS_DIR), ("images", "Image models", IMAGE_MODELS_DIR),
+                   ("voice", "Voice", os.path.join(base, "voice")), ("data", "Chats and settings", DATA_DIR)]
+        out, seen = [], set()
+        for key, label, path in folders:
+            real = os.path.realpath(path)
+            n = size(path) if os.path.isdir(path) and real not in seen else 0
+            seen.add(real)
+            out.append({"key": key, "label": label, "path": path, "bytes": n})
+        rb = os.path.realpath(base)
+        under = sum(f["bytes"] for f in out if os.path.realpath(f["path"]).startswith(rb))
+        other = max(0, size(base) - under) if os.path.isdir(base) else 0
+        known = sum(f["bytes"] for f in out)
+        free = 0
+        try:
+            import shutil
+            free = shutil.disk_usage(MODELS_DIR if os.path.isdir(MODELS_DIR) else base).free
+        except Exception:
+            pass
+        return {"ok": True, "folders": out, "other": other, "total": known + other, "free": free,
+                "models": [{"name": m["name"], "size": m.get("size", 0), "path": m["path"], "source": m.get("source", "")}
+                           for m in list_local_models()]}
+
+    def open_storage_folder(self, key):
+        paths = {"models": MODELS_DIR, "images": IMAGE_MODELS_DIR,
+                 "voice": os.path.join(os.environ.get("LOCALAPPDATA", DATA_DIR), APP_NAME, "voice"), "data": DATA_DIR}
+        p = paths.get(key)
+        if p:
+            os.makedirs(p, exist_ok=True)
+            os.startfile(p)
+        return bool(p)
+
     # --- screen, OCR, MCP tool servers
     def screen_capture(self, hide=True):
         """A PNG of the monitor the mouse is on, as base64. Orlune hides itself for a moment so it is not in the picture."""
