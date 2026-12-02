@@ -355,7 +355,7 @@ body{--logo:linear-gradient(90deg,#ff7a6b,#ffb547,#c7e04a,#5fd88f,#2fc9d6,#4aa3f
 .tl.bad .tl-l{color:#f09a9a}
 .tl-l{color:var(--text);font-weight:500}
 .tl-d{color:var(--faint);font-family:var(--mono);font-size:.92em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.tl-think{font-size:.84em;line-height:1.6;color:var(--faint);white-space:pre-wrap;max-height:200px;overflow-y:auto;padding:2px 8px 8px 0;margin:2px 0 4px;scrollbar-width:thin}
+.tl-think{font-size:.84em;line-height:1.6;color:var(--faint);white-space:pre-wrap;max-height:200px;overflow-y:auto;padding:2px 8px 8px 0;margin:2px 0 4px}
 .act.live .tl-think{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 28px);mask-image:linear-gradient(to bottom,transparent,#000 28px)}
 .act-think,.act-r{display:none!important}
 

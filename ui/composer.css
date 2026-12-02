@@ -22,7 +22,7 @@
 .mm-tabs{display:inline-flex;padding:2px;border-radius:9px;background:rgba(255,255,255,.05)}
 .mm-tab{border:0;background:none;color:var(--sub);font:inherit;font-size:1em;padding:3px 11px;border-radius:7px;cursor:pointer}
 .mm-tab.on{background:rgba(255,255,255,.12);color:var(--text)}
-.mm-list{max-height:min(46vh,340px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.mm-list{max-height:min(46vh,340px);overflow:auto;overscroll-behavior:contain}
 .mm-h{padding:10px 10px 4px;color:var(--faint);font-size:.76em}
 .mm-row{gap:10px!important}
 .mm-dot{flex:none;width:7px;height:7px;border-radius:50%}
@@ -42,3 +42,14 @@ body.code-mode .bar .sel>.pill:hover{background:rgba(255,255,255,.06)}
 /* Overdrive: rainbow in Chat, blue and white in Code */
 :root{--od1:#f472b6;--od2:#a78bfa;--od3:#38bdf8;--od1l:#f9a8d4;--od2l:#c4b5fd;--od3l:#7dd3fc;--od-bg:#1a1530;--od-glow:rgba(167,139,250,.35)}
 body.code-mode{--od1:#dbeafe;--od2:#60a5fa;--od3:#2563eb;--od1l:#eff6ff;--od2l:#93c5fd;--od3l:#60a5fa;--od-bg:#0a1226;--od-glow:rgba(96,165,250,.35)}
+
+/* our own scroll bar: a slim rounded thumb, no arrows, no track (used everywhere, including the model menu) */
+::-webkit-scrollbar{width:10px;height:10px;background:transparent}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:10px;border:3px solid transparent;background-clip:padding-box;min-height:36px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.3);border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:active{background:var(--accent,#3b82f6);border:3px solid transparent;background-clip:padding-box}
+.mm-list::-webkit-scrollbar{width:8px}
+.mm-list::-webkit-scrollbar-thumb{border-width:2px}

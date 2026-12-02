@@ -21,7 +21,7 @@ html:not(.noanim) .panel.sx.on>*{animation:none!important}
 .sx-link:hover{opacity:1;background:rgba(255,255,255,.04)}
 .sx-link.on{opacity:1;background:var(--raise)}
 .sx-link.on svg{color:var(--text)}
-.sx-page{overflow-y:auto;padding:22px 28px 40px;scrollbar-width:thin}
+.sx-page{overflow-y:auto;padding:22px 28px 40px}
 .sx-page .grp{margin:0 0 28px}
 .sx-page .grp h4{font-size:16px!important;font-weight:500!important;color:var(--text)!important;margin:0 0 4px!important}
 .sx-page .grp .grp-note{margin:0 0 14px!important;font-size:13px;color:var(--faint);line-height:1.5}
