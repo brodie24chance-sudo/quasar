@@ -168,8 +168,14 @@ async function runAgent(text) {
   const mode = MODES[agent.mode] || MODES.high;
   const convo = [{ role: "system", content: toolSpec(agent, ws) + (mode.think && mode.note ? "\n\n" + mode.note : "") }];
   if (c.summary) convo[0].content += "\n\nSummary of the earlier part of this chat (the older messages were folded away to save space):\n" + c.summary;
-  c.messages.slice(0, -2).filter((m) => !m.kind && !m.compacted).forEach((m) => convo.push({ role: m.role, content: m.content }));
-  convo.push({ role: "user", content: text });
+  const vis = typeof imgSrc === "function" && (await api().get_status()).vision;
+  const withPics = async (m, t) => {
+    const ims = m.images || []; if (!ims.length) return t;
+    if (!vis) return (t || "") + "\n[A picture was attached to this message, but the current model cannot see pictures. It is not a file in the workspace, so do not look for it with the file tools. Tell the user to switch to a model that can see images.]";
+    return [{ type: "text", text: (t || "What is in this image?") + "\n(The picture is attached to this message. It is not a file in the workspace, so do not look for it with the file tools.)" }, ...(await Promise.all(ims.map(async (id) => ({ type: "image_url", image_url: { url: await imgSrc(id) } }))))];
+  };
+  for (const m of c.messages.slice(0, -2).filter((m) => !m.kind && !m.compacted)) convo.push({ role: m.role, content: m.role === "user" ? await withPics(m, m.content) : m.content });
+  convo.push({ role: "user", content: await withPics(c.messages.at(-2), text) });
   const seen = new Set(); let outcome = "happy", nudges = 0, graphNudges = 0;
   try {
     for (let step = 0; step < (agent.steps || 10); step++) {

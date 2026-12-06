@@ -18,7 +18,7 @@ function agentMascot(a) {
 const mascotStill = (v) => (v && MASCOTS[v] ? `agent-mascots/${v}/still.png` : "mascot/still.png");
 
 const Mascot = (() => {
-  const MS = { done: [1440, 0], idle: [3600, 1], blink: [640, 0], listen: [2400, 1], think: [2880, 1], talk: [1680, 1], working: [1920, 1], happy: [1280, 0], surprised: [960, 0], sleep: [4400, 1], confused: [1680, 0], sad: [2880, 1], wave: [1840, 0] };
+  const MS = { done: [1440, 0], fail: [2120, 0], idle: [3600, 1], blink: [640, 0], listen: [2400, 1], think: [2880, 1], talk: [1680, 1], working: [1920, 1], happy: [1280, 0], surprised: [960, 0], sleep: [4400, 1], confused: [1680, 0], sad: [2880, 1], wave: [1840, 0] };
   const VMS = {}; // per-variant timings from the manifest
   fetch("agent-mascots/manifest.json").then((r) => r.json()).then((m) => { for (const [k, v] of Object.entries(m.variants || {})) { VMS[k] = {}; for (const [s, a] of Object.entries(v.animations || {})) VMS[k][s] = [a.durationMs, a.loop ? 1 : 0]; } }).catch(() => {});
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -30,7 +30,7 @@ const Mascot = (() => {
   const lastAi = () => { const l = document.querySelectorAll("#messages .line.ai"); return l[l.length - 1] || null; };
   function img(line, v) {
     const body = line.querySelector(".body"); if (!body) return null;
-    let i = body.querySelector(":scope > .msc"); if (!i) { i = document.createElement("img"); i.className = "msc"; i.alt = ""; i.draggable = false; i.src = mascotStill(v); body.prepend(i); }
+    let i = body.querySelector(":scope > .msc"); if (!i) { i = document.createElement("img"); i.className = "msc"; i.alt = ""; i.draggable = false; i.onerror = () => { const st = mascotStill(variant()); if (i.getAttribute("src") !== st) { i.dataset.s = "still"; i.src = st; } }; i.src = mascotStill(v); body.prepend(i); }
     if (!body.querySelector(":scope > .ans-who")) {
       const c = typeof cur === "function" ? cur() : null, a = c && c.agent && typeof agentById === "function" ? agentById(c.agent.id) : null;
       const who = document.createElement("div"); who.className = "ans-who"; who.innerHTML = `<b>${esc(a ? a.name : "Orlune")}</b>`;
@@ -56,11 +56,11 @@ const Mascot = (() => {
   setInterval(() => {
     if (!enabled || document.hidden) return; const line = lastAi(); if (!line) return;
     const streaming = line.classList.contains("streaming");
-    if (wasStreaming && !streaming && !force) { const o = typeof lastOutcome !== "undefined" ? lastOutcome : "happy"; play(o === "happy" ? "done" : o === "confused" ? "confused" : "sad", true); }
+    if (wasStreaming && !streaming && !force) { const o = typeof lastOutcome !== "undefined" ? lastOutcome : "happy"; play(o === "happy" ? "done" : "fail", true); }
     else if (!streaming && !force && Date.now() - lastBlink > 7000 + Math.random() * 4000) { lastBlink = Date.now(); play("blink", true); }
     wasStreaming = streaming; apply(false);
   }, 250);
-  const map = { happy: "happy", confused: "confused", curious: "surprised", surprised: "surprised", sad: "sad", hurt: "sad", angry: "confused", wave: "wave" };
+  const map = { happy: "happy", confused: "confused", curious: "surprised", surprised: "surprised", sad: "sad", hurt: "fail", angry: "fail", wave: "wave" };
   return {
     set: (s) => { if (s === "dead") play("sleep", false); },
     emote: (e) => { if (map[e]) play(map[e], true); }, happy: () => play("happy", true), done: () => play("done", true),

@@ -79,6 +79,11 @@
           "file": "cobalt/working.webp",
           "durationMs": 2160,
           "loop": true
+        },
+        "fail": {
+          "file": "cobalt/fail.webp",
+          "durationMs": 2120,
+          "loop": false
         }
       }
     },
@@ -152,6 +157,11 @@
           "file": "mint/working.webp",
           "durationMs": 1880,
           "loop": true
+        },
+        "fail": {
+          "file": "mint/fail.webp",
+          "durationMs": 1840,
+          "loop": false
         }
       }
     },
@@ -225,6 +235,11 @@
           "file": "amber/working.webp",
           "durationMs": 2440,
           "loop": true
+        },
+        "fail": {
+          "file": "amber/fail.webp",
+          "durationMs": 2400,
+          "loop": false
         }
       }
     },
@@ -298,6 +313,11 @@
           "file": "violet/working.webp",
           "durationMs": 2600,
           "loop": true
+        },
+        "fail": {
+          "file": "violet/fail.webp",
+          "durationMs": 2560,
+          "loop": false
         }
       }
     },
@@ -371,6 +391,11 @@
           "file": "rose/working.webp",
           "durationMs": 1800,
           "loop": true
+        },
+        "fail": {
+          "file": "rose/fail.webp",
+          "durationMs": 1800,
+          "loop": false
         }
       }
     },
@@ -444,6 +469,11 @@
           "file": "silver/working.webp",
           "durationMs": 2400,
           "loop": true
+        },
+        "fail": {
+          "file": "silver/fail.webp",
+          "durationMs": 2360,
+          "loop": false
         }
       }
     }
