@@ -18,6 +18,10 @@ Remove-Item -Recurse -Force build, dist_tmp -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force dist\Orlune | Out-Null
 Remove-Item -Recurse -Force dist\Orlune\_internal, dist\Orlune\Moku.exe, dist\Orlune\Orlune.exe -ErrorAction SilentlyContinue
 Move-Item dist_tmp\Orlune\* dist\Orlune\ -Force
+# pywebview looks for the WebView2 loader of every architecture (win-x64, win-x86, win-arm64) and fails to start without them: make sure all three are in the build
+$rt = ".env\Lib\site-packages\webview\libuntimes"
+New-Item -ItemType Directory -Force dist\Orlune\_internal\webview\libuntimes | Out-Null
+Copy-Item "$rt\*" dist\Orlune\_internal\webview\libuntimes\ -Recurse -Force
 # (the old-name copy Moku.exe is added only inside the update zips by make_release.py, never in this folder)
 Remove-Item -Recurse -Force dist_tmp
 New-Item -ItemType Directory -Force dist\Orlune\resources | Out-Null

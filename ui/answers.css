@@ -64,3 +64,23 @@ body.code-mode .line.user::before{color:var(--blue-2,#60a5fa)}
 /* the logo on the loading screen and the login card is the real mark, shown big */
 #boot img{width:120px!important;height:120px!important;object-fit:contain}
 #auth .auth-card img#lg-logo,.auth-card .lg-hero img{width:132px!important;height:132px!important;object-fit:contain}
+
+/* the composer menus (model, thinking, mode): solid so the chat never shows through, and the same quiet mono look as the thread */
+#model-menu,#mode-menu,#chatmode-menu,.bar .sel>.menu,#composer-tools .menu{background:#09090c!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:14px!important;box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.4)!important;z-index:60!important;font-family:var(--mono,"Cascadia Mono",Consolas,monospace)!important}
+#model-menu *,#mode-menu *,#chatmode-menu *{font-family:var(--mono,"Cascadia Mono",Consolas,monospace)!important}
+#model-menu{width:360px!important}
+#model-menu .mm-reasoning,#model-menu .mm-top{font-size:.72em!important;color:var(--faint,#6b6b75)!important;text-transform:lowercase;letter-spacing:.02em}
+#model-menu .mm-reasoning>span:first-child::before,#model-menu .mm-top>span:first-child::before{content:".:+ ";color:#7cb8ff;letter-spacing:1px}
+#model-menu .mm-tabs{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.07);border-radius:8px!important}
+#model-menu .mm-tab{font-size:.95em!important;border-radius:6px!important;color:var(--sub)!important}
+#model-menu .mm-tab.on,#model-menu .mm-reasoning button[aria-pressed="true"]{background:rgba(124,184,255,.14)!important;color:#dbe9ff!important}
+#model-menu .mm-ink{background:rgba(124,184,255,.14)!important}
+#model-menu .mm-h{font-size:.68em!important;text-transform:lowercase;letter-spacing:.04em;padding:12px 10px 5px!important}
+#model-menu .mm-h::before{content:"· ";color:#7cb8ff}
+#model-menu .mm-row{font-size:.82em!important;border-radius:9px!important}
+#model-menu .mm-row.on{background:rgba(124,184,255,.08)!important;box-shadow:inset 2px 0 0 #7cb8ff!important}
+#model-menu .mm-row.on .mm-name{color:#fff!important;font-weight:600}
+#model-menu .mm-meta{font-size:.82em!important}
+#model-menu .mm-meta em{background:rgba(255,255,255,.05);padding:1px 6px;border-radius:5px;margin-left:8px}
+#model-menu .mm-more{font-size:.78em!important;color:var(--sub)!important}
+#model-menu .mm-more::before{content:"+ "}
