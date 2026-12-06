@@ -30,19 +30,9 @@
           "durationMs": 2400,
           "loop": true
         },
-        "think": {
-          "file": "cobalt/think.webp",
-          "durationMs": 2880,
-          "loop": true
-        },
         "talk": {
           "file": "cobalt/talk.webp",
           "durationMs": 1680,
-          "loop": true
-        },
-        "working": {
-          "file": "cobalt/working.webp",
-          "durationMs": 1920,
           "loop": true
         },
         "happy": {
@@ -74,6 +64,21 @@
           "file": "cobalt/wave.webp",
           "durationMs": 1840,
           "loop": false
+        },
+        "done": {
+          "file": "cobalt/done.webp",
+          "durationMs": 1440,
+          "loop": false
+        },
+        "think": {
+          "file": "cobalt/think.webp",
+          "durationMs": 3360,
+          "loop": true
+        },
+        "working": {
+          "file": "cobalt/working.webp",
+          "durationMs": 2160,
+          "loop": true
         }
       }
     },
@@ -98,19 +103,9 @@
           "durationMs": 2080,
           "loop": true
         },
-        "think": {
-          "file": "mint/think.webp",
-          "durationMs": 2520,
-          "loop": true
-        },
         "talk": {
           "file": "mint/talk.webp",
           "durationMs": 1480,
-          "loop": true
-        },
-        "working": {
-          "file": "mint/working.webp",
-          "durationMs": 1680,
           "loop": true
         },
         "happy": {
@@ -142,6 +137,21 @@
           "file": "mint/wave.webp",
           "durationMs": 1600,
           "loop": false
+        },
+        "done": {
+          "file": "mint/done.webp",
+          "durationMs": 1240,
+          "loop": false
+        },
+        "think": {
+          "file": "mint/think.webp",
+          "durationMs": 2920,
+          "loop": true
+        },
+        "working": {
+          "file": "mint/working.webp",
+          "durationMs": 1880,
+          "loop": true
         }
       }
     },
@@ -166,19 +176,9 @@
           "durationMs": 2720,
           "loop": true
         },
-        "think": {
-          "file": "amber/think.webp",
-          "durationMs": 3280,
-          "loop": true
-        },
         "talk": {
           "file": "amber/talk.webp",
           "durationMs": 1920,
-          "loop": true
-        },
-        "working": {
-          "file": "amber/working.webp",
-          "durationMs": 2200,
           "loop": true
         },
         "happy": {
@@ -210,6 +210,21 @@
           "file": "amber/wave.webp",
           "durationMs": 2080,
           "loop": false
+        },
+        "done": {
+          "file": "amber/done.webp",
+          "durationMs": 1640,
+          "loop": false
+        },
+        "think": {
+          "file": "amber/think.webp",
+          "durationMs": 3800,
+          "loop": true
+        },
+        "working": {
+          "file": "amber/working.webp",
+          "durationMs": 2440,
+          "loop": true
         }
       }
     },
@@ -234,19 +249,9 @@
           "durationMs": 2880,
           "loop": true
         },
-        "think": {
-          "file": "violet/think.webp",
-          "durationMs": 3480,
-          "loop": true
-        },
         "talk": {
           "file": "violet/talk.webp",
           "durationMs": 2040,
-          "loop": true
-        },
-        "working": {
-          "file": "violet/working.webp",
-          "durationMs": 2320,
           "loop": true
         },
         "happy": {
@@ -278,6 +283,21 @@
           "file": "violet/wave.webp",
           "durationMs": 2200,
           "loop": false
+        },
+        "done": {
+          "file": "violet/done.webp",
+          "durationMs": 1720,
+          "loop": false
+        },
+        "think": {
+          "file": "violet/think.webp",
+          "durationMs": 4040,
+          "loop": true
+        },
+        "working": {
+          "file": "violet/working.webp",
+          "durationMs": 2600,
+          "loop": true
         }
       }
     },
@@ -302,19 +322,9 @@
           "durationMs": 2000,
           "loop": true
         },
-        "think": {
-          "file": "rose/think.webp",
-          "durationMs": 2440,
-          "loop": true
-        },
         "talk": {
           "file": "rose/talk.webp",
           "durationMs": 1400,
-          "loop": true
-        },
-        "working": {
-          "file": "rose/working.webp",
-          "durationMs": 1600,
           "loop": true
         },
         "happy": {
@@ -346,6 +356,21 @@
           "file": "rose/wave.webp",
           "durationMs": 1560,
           "loop": false
+        },
+        "done": {
+          "file": "rose/done.webp",
+          "durationMs": 1200,
+          "loop": false
+        },
+        "think": {
+          "file": "rose/think.webp",
+          "durationMs": 2840,
+          "loop": true
+        },
+        "working": {
+          "file": "rose/working.webp",
+          "durationMs": 1800,
+          "loop": true
         }
       }
     },
@@ -370,19 +395,9 @@
           "durationMs": 2680,
           "loop": true
         },
-        "think": {
-          "file": "silver/think.webp",
-          "durationMs": 3200,
-          "loop": true
-        },
         "talk": {
           "file": "silver/talk.webp",
           "durationMs": 1880,
-          "loop": true
-        },
-        "working": {
-          "file": "silver/working.webp",
-          "durationMs": 2120,
           "loop": true
         },
         "happy": {
@@ -414,6 +429,21 @@
           "file": "silver/wave.webp",
           "durationMs": 2040,
           "loop": false
+        },
+        "done": {
+          "file": "silver/done.webp",
+          "durationMs": 1600,
+          "loop": false
+        },
+        "think": {
+          "file": "silver/think.webp",
+          "durationMs": 3720,
+          "loop": true
+        },
+        "working": {
+          "file": "silver/working.webp",
+          "durationMs": 2400,
+          "loop": true
         }
       }
     }

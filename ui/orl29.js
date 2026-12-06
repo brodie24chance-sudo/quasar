@@ -132,7 +132,7 @@ function o9review() {
 (function buildProgress() {
   const composer = $("composer"), box = $("box"); if (!composer || !box) return;
   const el = document.createElement("div"); el.id = "orl-prog"; el.hidden = true;
-  el.innerHTML = `<span class="pg-k">Progress</span><span class="pg-chip" hidden></span><span class="pg-bar"><i></i></span><span class="pg-pct">0%</span><span class="pg-eta"></span>`;
+  el.innerHTML = `<span class="pg-k">Progress</span><span class="pg-chip" hidden></span><span class="pg-bar" aria-hidden="true"></span><span class="pg-pct">0%</span><span class="pg-eta"></span>`;
   box.before(el);
 })();
 function o9chip(ok, text) {
@@ -141,19 +141,28 @@ function o9chip(ok, text) {
   clearTimeout(o9chip.t); o9chip.t = setTimeout(() => { if (!ORL.prog.on) document.getElementById("orl-prog").hidden = true; }, 9000);
   const p = $("orl-prog"); if (p) p.hidden = false;
 }
+// the bar is made of the same glyphs as the thinking line: it fills slowly and eases off as it nears the end
+const PG_G = ".:+%#@", PG_N = 44;
+setInterval(() => {
+  const bar = document.querySelector("#orl-prog .pg-bar"), el = $("orl-prog"); if (!bar || el.hidden) return; const P = ORL.prog, t = performance.now() / 160;
+  const gap = P.p - (P.shown || 0); P.shown = (P.shown || 0) + gap * (P.p >= 1 ? 0.25 : 0.035) + (gap > 0.0005 ? 0.0004 : 0);
+  const f = P.shown * PG_N; let s = "";
+  for (let i = 0; i < PG_N; i++) { const d = f - i; s += d >= 1 ? PG_G[(Math.floor(t + i * 1.7) % 3) + 3] : d > 0 ? PG_G[Math.floor(d * 3)] : "·"; }
+  bar.textContent = s; bar.style.setProperty("--e", Math.min(1, Math.max(0, P.shown)).toFixed(2));
+}, 120);
 function orlStep(ok, text) { o9chip(ok, text); ORL.prog.steps++; }
 setInterval(() => {
   const g = typeof generating !== "undefined" && generating, P = ORL.prog, el = $("orl-prog"); if (!el) return; el.classList.toggle("live", g);
-  if (g && !P.on) { P.on = true; P.t0 = Date.now(); P.p = 0; P.steps = 0; el.hidden = false; el.classList.remove("done"); el.querySelector(".pg-chip").hidden = true; }
-  if (!g && P.on) { P.on = false; el.classList.add("done"); el.querySelector(".pg-bar i").style.width = "100%"; el.querySelector(".pg-pct").textContent = "100%"; el.querySelector(".pg-eta").textContent = Math.max(1, Math.round((Date.now() - P.t0) / 1000)) + "s"; if (!el.querySelector(".pg-chip.bad") || el.querySelector(".pg-chip").hidden) o9chip(true, "Reply finished"); setTimeout(() => { if (!ORL.prog.on) el.hidden = true; }, 4500); return; }
+  if (g && !P.on) { P.on = true; P.t0 = Date.now(); P.p = 0; P.shown = 0; P.steps = 0; el.hidden = false; el.classList.remove("done"); el.querySelector(".pg-chip").hidden = true; }
+  if (!g && P.on) { P.on = false; el.classList.add("done"); P.p = 1; el.querySelector(".pg-pct").textContent = "100%"; el.querySelector(".pg-eta").textContent = Math.max(1, Math.round((Date.now() - P.t0) / 1000)) + "s"; if (!el.querySelector(".pg-chip.bad") || el.querySelector(".pg-chip").hidden) o9chip(true, "Reply finished"); setTimeout(() => { if (!ORL.prog.on) el.hidden = true; }, 4500); return; }
   if (!g) return;
   const c = cur(), m = c && c.messages[c.messages.length - 1], len = m && m.role !== "user" ? String(m.content || "").length + String(m.reasoning || "").length : 0;
   const prev = c ? c.messages.filter((x) => x.role !== "user" && x.content).map((x) => String(x.content).length + String(x.reasoning || "").length) : [];
   const exp = Math.max(900, prev.length ? prev.reduce((a, b) => a + b, 0) / prev.length : 1400), ag = c && c.agent && typeof agentById === "function" ? agentById(c.agent.id) : null;
   let p = len / exp; if (ag && m && m.steps) p = Math.max(p * 0.6, m.steps.length / ((ag.steps || 10) * 0.6));
-  p = Math.min(0.95, 1 - Math.exp(-p * 1.3)); P.p = Math.max(P.p, p);
+  p = Math.min(0.97, 1 - Math.exp(-p * 1.1)); P.p = Math.max(P.p, p);
   const el_ = (Date.now() - P.t0) / 1000, left = P.p > 0.08 ? Math.max(1, Math.round(el_ * (1 - P.p) / P.p)) : 0;
-  el.querySelector(".pg-bar i").style.width = (P.p * 100).toFixed(1) + "%"; el.querySelector(".pg-pct").textContent = Math.round(P.p * 100) + "%";
+  el.querySelector(".pg-pct").textContent = Math.round(P.shown * 100) + "%";
   el.querySelector(".pg-eta").textContent = left ? `about ${left < 60 ? left + "s" : Math.round(left / 60) + " min"} left` : "estimating…";
 }, 300);
 
@@ -238,11 +247,20 @@ function abMascots() {
   const box = $("ab-masc"); if (!box || typeof MASCOTS === "undefined") return;
   box.innerHTML = Object.entries(MASCOTS).map(([k, m]) => `<button class="ab-mc${AB.mascot === k ? " on" : ""}" data-k="${k}" style="--ac:${m.accent}" type="button" title="${m.name}"><img src="agent-mascots/${k}/still.png" alt=""><span>${m.name}</span></button>`).join("");
   box.querySelectorAll(".ab-mc").forEach((b) => (b.onclick = () => { AB.mascot = b.dataset.k; abMascots(); }));
+  abTick(true);
   const m = MASCOTS[AB.mascot], face = $("ab-face"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (face) face.src = `agent-mascots/${AB.mascot}/${still ? "still.png" : "wave.webp?r=" + Date.now()}`;
-  if (face && !still) { clearTimeout(abMascots.t); abMascots.t = setTimeout(() => { if ($("ab-face")) $("ab-face").src = `agent-mascots/${AB.mascot}/idle.webp`; }, 1900); }
+  if (face) face.src = `agent-mascots/${AB.mascot}/${still ? "still.png" : "wave.webp"}`;
+  if (face && !still) { abMascots.hold = true; delete face.dataset.w; clearTimeout(abMascots.t); abMascots.t = setTimeout(() => { abMascots.hold = false; abTick(true); }, 1900); }
   $("ab-name").placeholder = m.name; $("ab").style.setProperty("--ac", m.accent);
 }
+// each mascot in the builder follows its own agent: the one that is working shows its real state, the rest idle
+function abTick(force) {
+  const m = $("ab"); if (!m) return; const act = orlActive(), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const set = (img, k) => { const anim = act && act[0] === k ? act[1] : "idle", want = `agent-mascots/${k}/${still ? "still.png" : anim + ".webp"}`; if (img && (force || img.dataset.w !== want)) { img.dataset.w = want; img.removeAttribute("src"); void img.offsetWidth; img.src = want; } };
+  m.querySelectorAll(".ab-mc").forEach((b) => set(b.querySelector("img"), b.dataset.k));
+  const f = $("ab-face"); if (f && !abMascots.hold) set(f, AB.mascot);
+}
+setInterval(() => abTick(false), 500);
 function abKey(e) { if (e.key === "Escape" && document.getElementById("ab")) { e.stopPropagation(); abClose(); } }
 function abClose() { const m = $("ab"); if (!m) return; m.classList.remove("on"); document.removeEventListener("keydown", abKey, true); setTimeout(() => m.remove(), 180); }
 function abToolList() {
@@ -317,23 +335,24 @@ function abSel(adding) {
   const t = $("pf2-tip"); document.addEventListener("pointermove", (e) => { const s = e.target.closest && e.target.closest(".sk"); if (!s || !t) return; const c = pfDays()[+s.dataset.i]; t.textContent = `${c.d.toLocaleDateString("en", { month: "short", day: "numeric" })} · ${c.t ? tokFmt(c.t) + " tokens" : "no activity"}`; t.hidden = false; const host = act.getBoundingClientRect(), r = s.getBoundingClientRect(); t.style.left = Math.max(8, Math.min(host.width - t.offsetWidth - 8, r.left - host.left + r.width / 2 - t.offsetWidth / 2)) + "px"; t.style.top = r.top - host.top - 34 + "px"; });
 })();
 
+const ORL_LOOK = ["list_files", "read_file", "file_info", "find_in_files", "folder_overview", "search_knowledge", "web_research", "web_search", "web_fetch"];
+function orlActive() { // what the running chat's agent is doing: [mascot, animation, words]
+    if (typeof generating === "undefined" || !generating) return null;
+    const c = cur(), a = c && c.agent && typeof agentById === "function" ? agentById(c.agent.id) : null; if (!a) return null;
+    const m = [...c.messages].reverse().find((x) => x.role !== "user") || {}, step = (m.steps || []).find((s) => s.status === "running");
+    if (step) { const lbl = (STEP_LABEL[step.name] || [TOOL_INFO[step.name]?.label || step.name])[0]; return [agentMascot(a), ORL_LOOK.includes(step.name) ? "listen" : "working", lbl, a.name]; }
+    return [agentMascot(a), m.content ? "talk" : "think", m.content ? "Typing" : "Thinking", a.name];
+  }
+
 // =============== 7. the crew: every agent mascot in the Agents panel, with what it is doing right now ===============
 (function crew() {
   const p = $("p-agents"); if (!p || typeof MASCOTS === "undefined") return;
   const box = document.createElement("section"); box.id = "ag-crew"; box.setAttribute("aria-label", "Your agents");
   box.innerHTML = Object.entries(MASCOTS).map(([k, m]) => `<div class="cr" data-k="${k}" style="--ac:${m.accent}"><img alt=""><b>${m.name}</b><span class="cr-bar"><i></i><em>Idle</em></span><small></small></div>`).join("");
   (p.querySelector(".ag-safe") || p.querySelector(".ag-intro") || p.querySelector(".p-head")).after(box);
-  const LOOK = ["list_files", "read_file", "file_info", "find_in_files", "folder_overview", "search_knowledge", "web_research", "web_search", "web_fetch"];
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function now() { // what the running chat's agent is doing: [mascot, animation, words]
-    if (typeof generating === "undefined" || !generating) return null;
-    const c = cur(), a = c && c.agent && typeof agentById === "function" ? agentById(c.agent.id) : null; if (!a) return null;
-    const m = [...c.messages].reverse().find((x) => x.role !== "user") || {}, step = (m.steps || []).find((s) => s.status === "running");
-    if (step) { const lbl = (STEP_LABEL[step.name] || [TOOL_INFO[step.name]?.label || step.name])[0]; return [agentMascot(a), LOOK.includes(step.name) ? "listen" : "working", lbl, a.name]; }
-    return [agentMascot(a), m.content ? "talk" : "think", m.content ? "Typing" : "Thinking", a.name];
-  }
   function paint() {
-    if (!p.classList.contains("on")) return; const act = now();
+    if (!p.classList.contains("on")) return; const act = orlActive();
     const users = {}; (typeof allAgents === "function" ? allAgents() : []).forEach((a) => { const k = agentMascot(a); (users[k] = users[k] || []).push(a.name); });
     box.querySelectorAll(".cr").forEach((el) => {
       const k = el.dataset.k, busy = act && act[0] === k, anim = busy ? act[1] : "sleep", key = anim + (still() ? ":s" : "");

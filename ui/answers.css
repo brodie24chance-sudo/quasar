@@ -60,3 +60,7 @@
 body.code-mode .line.user::before{color:var(--blue-2,#60a5fa)}
 .line.user::before{box-shadow:none!important;text-shadow:none!important;opacity:.7}
 .line.user .t{font-weight:400!important;color:#d6dbe8!important}
+
+/* the logo on the loading screen and the login card is the real mark, shown big */
+#boot img{width:120px!important;height:120px!important;object-fit:contain}
+#auth .auth-card img#lg-logo,.auth-card .lg-hero img{width:132px!important;height:132px!important;object-fit:contain}
