@@ -1,8 +1,8 @@
 /* Answers that match the glyph look of the logo and mascots: the mascot sits in a left column, the reply reads like a
    quiet terminal log beside it, and the meta and actions are small mono text that only shows when you need it. Loaded last. */
-.line.ai .body{display:grid!important;grid-template-columns:56px minmax(0,1fr);column-gap:14px;align-items:start}
+.line.ai .body{display:grid!important;grid-template-columns:52px minmax(0,1fr);column-gap:14px;align-items:start}
 .line.ai .body>*{grid-column:2;min-width:0}
-.line.ai .body>.msc{grid-column:1;grid-row:1 / span 6;width:56px!important;height:56px!important;margin:-10px 0 0!important;position:sticky;top:12px;filter:brightness(1.35) contrast(1.1)}
+.line.ai .body>.msc{grid-column:1;grid-row:1 / span 6;width:52px!important;height:52px!important;margin:-8px 0 0 -2px!important;position:sticky;top:12px;filter:brightness(1.35) contrast(1.1)}
 .line.ai .body>.msc.small{width:40px!important;height:40px!important;margin:-2px 4px 0!important}
 
 /* who is answering and how long it took: one mono line above the reply */
@@ -44,3 +44,19 @@
 .line.ai .answer{overflow-wrap:anywhere}
 .line.ai .msg-acts .ai-tags~button:not([hidden])::before{content:none}
 .line.ai .msg-acts .ai-tags~button:not([hidden])~button:not([hidden])::before{content:"·"}
+
+/* one voice: replies and your messages use the same mono face as the meta line, so the whole thread reads as one terminal log */
+.line.ai .answer{font-family:var(--mono,"Cascadia Mono",Consolas,monospace)!important;font-size:.9em!important;line-height:1.75!important;color:#d6dbe8!important}
+.line.ai .answer strong{color:#fff;font-weight:600}.line.ai .answer p{margin:0 0 .8em}
+.line.user .prompt,.line.user .bubble{font-family:var(--mono,"Cascadia Mono",Consolas,monospace)!important;font-size:.88em!important;color:#cfd6e6!important}
+.line.ai .body>.msc{filter:brightness(1.5) drop-shadow(0 0 10px color-mix(in srgb,var(--who,#7cb8ff) 45%,transparent))!important}
+
+/* your messages look like the replies: same column, same mono face, a name line, no grey bubble */
+.line.user{display:grid!important;grid-template-columns:52px minmax(0,1fr)!important;column-gap:14px;justify-content:stretch!important;align-items:start}
+.line.user::before{content:"❯";grid-column:1;justify-self:center;align-self:start;margin-top:2px;font:600 1.5em var(--mono,"Cascadia Mono",Consolas,monospace);color:var(--text);opacity:.55;text-shadow:0 0 14px rgba(124,184,255,.35)}
+.line.user .t,.line.user .t[class]{box-shadow:none!important;filter:none!important;grid-column:2;max-width:none!important;background:none!important;border:0!important;padding:0!important;border-radius:0!important;font-family:var(--mono,"Cascadia Mono",Consolas,monospace)!important;font-size:.9em!important;line-height:1.75!important;color:#e9edf7!important;text-align:left!important}
+.line.user .t::before{content:"You";display:block;margin:0 0 6px;font:500 .82em/1.4 var(--mono,"Cascadia Mono",Consolas,monospace);color:var(--faint,#6b6b75);letter-spacing:.02em}
+.line.user .uimgs{grid-column:2;justify-content:flex-start!important}
+body.code-mode .line.user::before{color:var(--blue-2,#60a5fa)}
+.line.user::before{box-shadow:none!important;text-shadow:none!important;opacity:.7}
+.line.user .t{font-weight:400!important;color:#d6dbe8!important}
