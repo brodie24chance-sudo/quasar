@@ -1,0 +1,46 @@
+/* Answers that match the glyph look of the logo and mascots: the mascot sits in a left column, the reply reads like a
+   quiet terminal log beside it, and the meta and actions are small mono text that only shows when you need it. Loaded last. */
+.line.ai .body{display:grid!important;grid-template-columns:56px minmax(0,1fr);column-gap:14px;align-items:start}
+.line.ai .body>*{grid-column:2;min-width:0}
+.line.ai .body>.msc{grid-column:1;grid-row:1 / span 6;width:56px!important;height:56px!important;margin:-10px 0 0!important;position:sticky;top:12px;filter:brightness(1.35) contrast(1.1)}
+.line.ai .body>.msc.small{width:40px!important;height:40px!important;margin:-2px 4px 0!important}
+
+/* who is answering and how long it took: one mono line above the reply */
+.line.ai .ans-who{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font:500 .74em/1.4 var(--mono,"Cascadia Mono",Consolas,monospace);color:var(--faint,#6b6b75);letter-spacing:.02em}
+.line.ai .ans-who b{font-weight:600;color:var(--who,#cfd8ea)}
+.line.ai .ans-who .g{color:var(--who,#7cb8ff);opacity:.8}
+
+/* the thinking chip becomes a single mono line of glyphs, no orb, no pill */
+.line.ai .act{margin:0 0 6px!important}
+.line.ai .act-h{display:inline-flex!important;align-items:center;gap:8px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;font:500 .76em var(--mono,"Cascadia Mono",Consolas,monospace)!important;color:var(--faint,#6b6b75)!important}
+.line.ai .act-h:hover{color:var(--sub)!important}
+.line.ai .act-h canvas.orb{display:none!important}
+.line.ai .act-h::before{content:".:+";letter-spacing:1px;color:var(--who,#7cb8ff);opacity:.75}
+.line.ai.streaming .act-h::before{animation:ansglyph .9s steps(1) infinite}
+@keyframes ansglyph{0%{content:".:+"}25%{content:":+%"}50%{content:"+%#"}75%{content:"%#@"}}
+.line.ai .act-w{color:var(--sub)!important;font-weight:500}
+.line.ai .act-t{color:var(--faint,#6b6b75)!important}
+.line.ai .act .chev{opacity:.5;font-size:.9em}
+
+/* the reply itself */
+.line.ai .answer{font-size:.98em;line-height:1.7;color:var(--text)}
+.line.ai.streaming .answer>:last-child::after,.line.ai.streaming .answer:empty::after{content:"▌"!important;display:inline!important;width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;color:var(--who,#7cb8ff)!important;animation:blink 1s steps(1) infinite!important;margin-left:2px}
+
+/* actions: lowercase mono, separated by dots, only on hover (and always for the newest answer, but dimmer) */
+.line.ai .msg-acts{display:flex!important;flex-wrap:wrap;align-items:center;gap:0!important;margin-top:8px!important;font:500 .72em var(--mono,"Cascadia Mono",Consolas,monospace)!important;opacity:0;transition:opacity .18s}
+.line.ai:last-child .msg-acts{opacity:.55}
+.line.ai:hover .msg-acts,.line.ai:focus-within .msg-acts{opacity:1!important;transform:none}
+.line.ai .msg-acts button{padding:2px 0!important;background:none!important;border:0!important;color:var(--faint,#6b6b75)!important;font:inherit!important;cursor:pointer}
+.line.ai .msg-acts button:hover{color:var(--text)!important}
+.line.ai .msg-acts button:not([hidden])~button:not([hidden])::before{content:"·";margin:0 8px;color:var(--faint,#4b4b55)}
+.line.ai .msg-acts .ai-tags{margin-left:auto;margin-right:12px;color:var(--faint,#5b5b65)}
+
+/* your messages: a quiet block instead of a bubble */
+.line.user .prompt,.line.user .bubble{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:12px!important;box-shadow:none!important}
+
+@media (prefers-reduced-motion:reduce){.line.ai.streaming .act-h::before,.line.ai.streaming .answer>:last-child::after{animation:none!important}}
+
+.ag-face{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin:-6px 6px -6px -4px}
+.line.ai .answer{overflow-wrap:anywhere}
+.line.ai .msg-acts .ai-tags~button:not([hidden])::before{content:none}
+.line.ai .msg-acts .ai-tags~button:not([hidden])~button:not([hidden])::before{content:"·"}

@@ -215,24 +215,33 @@ function orlStream(input, pre, text) {
 })();
 
 // =============== 5. Agent builder ===============
-const AB = { steps: [], sel: null, undo: [], paused: false, name: "", zoom: 1 };
+const AB = { steps: [], sel: null, undo: [], paused: false, name: "", zoom: 1, mascot: "cobalt" };
 const AB_DEF = () => [{ id: "t", type: "trigger", label: "You send a message", text: "Starts when you message this agent" }, { id: "a", type: "agent", label: "Orlune thinks", text: "You help with the task. Work step by step and explain what you did." }, { id: "o", type: "output", label: "Reply in chat", text: "Shows the answer in the chat" }];
 function abPush() { AB.undo.push(JSON.stringify(AB.steps)); if (AB.undo.length > 30) AB.undo.shift(); }
 function abOpen() {
   if (document.getElementById("ab")) return;
   if (!AB.steps.length) { AB.steps = AB_DEF(); AB.name = ""; } AB.sel = null;
   const m = document.createElement("div"); m.id = "ab";
-  m.innerHTML = `<div class="ab-top"><div><span class="ab-k">Agent builder</span><input id="ab-name" placeholder="Name your agent" maxlength="30" spellcheck="false"></div>
+  m.innerHTML = `<div class="ab-top"><div class="ab-id"><img id="ab-face" alt=""><div><span class="ab-k">Agent builder</span><input id="ab-name" placeholder="Name your agent" maxlength="30" spellcheck="false"></div></div>
     <div class="ab-btns"><button id="ab-add" type="button">${o9ico(O9.plus, 14)}Add step</button><button id="ab-undo" type="button">${o9ico(O9.undo, 14)}Undo edit</button><button id="ab-json" type="button">${o9ico(O9.copy, 14)}Export JSON</button><button id="ab-save" class="go" type="button">Save agent</button><button id="ab-x" aria-label="Close" type="button">${o9ico(O9.x, 16)}</button></div></div>
     <div class="ab-body"><div class="ab-cv"><div class="ab-tools"><button id="ab-fit" type="button">Fit all</button><button id="ab-pause" type="button">Pause motion</button></div><div class="ab-stage" id="ab-stage"><svg class="ab-lines" id="ab-lines"></svg><div id="ab-nodes"></div></div></div>
-      <aside class="ab-side"><h4>Connection stack</h4><p>Tools this agent can use</p><div id="ab-stack"></div><div class="ab-sel" id="ab-sel"></div></aside></div>`;
-  document.body.appendChild(m); requestAnimationFrame(() => m.classList.add("on")); $("ab-name").value = AB.name;
+      <aside class="ab-side"><h4>Mascot</h4><p>Pick who this agent is</p><div id="ab-masc" class="ab-masc"></div><h4>Connection stack</h4><p>Tools this agent can use</p><div id="ab-stack"></div><div class="ab-sel" id="ab-sel"></div></aside></div>`;
+  document.body.appendChild(m); requestAnimationFrame(() => m.classList.add("on")); $("ab-name").value = AB.name; abMascots();
   $("ab-name").oninput = (e) => (AB.name = e.target.value);
   $("ab-x").onclick = abClose; $("ab-add").onclick = () => { AB.sel = null; abSel(true); }; $("ab-undo").onclick = () => { const p = AB.undo.pop(); if (!p) return toast("Nothing to undo"); AB.steps = JSON.parse(p); AB.sel = null; abPaint(); };
   $("ab-json").onclick = async () => { const j = JSON.stringify(abAgent(), null, 2); try { await navigator.clipboard.writeText(j); } catch (e) {} toast("Agent JSON copied"); };
   $("ab-save").onclick = abSave; $("ab-pause").onclick = () => { AB.paused = !AB.paused; $("ab").classList.toggle("paused", AB.paused); $("ab-pause").textContent = AB.paused ? "Resume motion" : "Pause motion"; };
   $("ab-fit").onclick = () => { AB.zoom = 1; abPaint(); }; window.addEventListener("resize", abLines); abPaint();
   document.addEventListener("keydown", abKey, true);
+}
+function abMascots() {
+  const box = $("ab-masc"); if (!box || typeof MASCOTS === "undefined") return;
+  box.innerHTML = Object.entries(MASCOTS).map(([k, m]) => `<button class="ab-mc${AB.mascot === k ? " on" : ""}" data-k="${k}" style="--ac:${m.accent}" type="button" title="${m.name}"><img src="agent-mascots/${k}/still.png" alt=""><span>${m.name}</span></button>`).join("");
+  box.querySelectorAll(".ab-mc").forEach((b) => (b.onclick = () => { AB.mascot = b.dataset.k; abMascots(); }));
+  const m = MASCOTS[AB.mascot], face = $("ab-face"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (face) face.src = `agent-mascots/${AB.mascot}/${still ? "still.png" : "wave.webp?r=" + Date.now()}`;
+  if (face && !still) { clearTimeout(abMascots.t); abMascots.t = setTimeout(() => { if ($("ab-face")) $("ab-face").src = `agent-mascots/${AB.mascot}/idle.webp`; }, 1900); }
+  $("ab-name").placeholder = m.name; $("ab").style.setProperty("--ac", m.accent);
 }
 function abKey(e) { if (e.key === "Escape" && document.getElementById("ab")) { e.stopPropagation(); abClose(); } }
 function abClose() { const m = $("ab"); if (!m) return; m.classList.remove("on"); document.removeEventListener("keydown", abKey, true); setTimeout(() => m.remove(), 180); }
@@ -243,10 +252,11 @@ function abToolList() {
 function abAgent() {
   const tools = [...new Set(AB.steps.filter((s) => s.type === "tool").map((s) => s.tool))], flow = AB.steps.filter((s) => s.type === "tool" || s.type === "step").map((s, i) => `${i + 1}. ${s.type === "tool" ? "Use " + s.label + (s.text ? ": " + s.text : "") : s.label + (s.text ? ": " + s.text : "")}`);
   const brain = AB.steps.find((s) => s.type === "agent") || { text: "" };
-  return { name: AB.name.trim() || "My agent", about: (AB.steps.find((s) => s.type === "trigger") || {}).text || "", instructions: brain.text + (flow.length ? "\n\nFollow these steps in order:\n" + flow.join("\n") : ""), tools: tools.length ? tools : ["run_python"], mode: "high", steps: Math.max(6, Math.min(20, flow.length * 2 + 4)), color: "#60a5fa", flow: AB.steps };
+  const mm = typeof MASCOTS !== "undefined" ? MASCOTS[AB.mascot] : null;
+  return { name: AB.name.trim() || (mm ? mm.name : "My agent"), mascot: AB.mascot, about: (AB.steps.find((s) => s.type === "trigger") || {}).text || "", instructions: brain.text + (flow.length ? "\n\nFollow these steps in order:\n" + flow.join("\n") : ""), tools: tools.length ? tools : ["run_python"], mode: "high", steps: Math.max(6, Math.min(20, flow.length * 2 + 4)), color: mm ? mm.accent : "#60a5fa", flow: AB.steps };
 }
 function abSave() {
-  const a = abAgent(); if (!AB.name.trim()) return toast("Name your agent first");
+  const a = abAgent();
   const { flow, ...v } = a; state.settings.agents = state.settings.agents || []; state.settings.agents.push({ ...v, id: "u" + Date.now().toString(36), built: true }); save();
   toast("Saved. Find it under Agents"); abClose(); if (typeof paintAgents === "function") try { paintAgents(); } catch (e) {}
 }
@@ -305,4 +315,33 @@ function abSel(adding) {
     box.querySelector(".sky-p").style.setProperty("--cols", cols);
   };
   const t = $("pf2-tip"); document.addEventListener("pointermove", (e) => { const s = e.target.closest && e.target.closest(".sk"); if (!s || !t) return; const c = pfDays()[+s.dataset.i]; t.textContent = `${c.d.toLocaleDateString("en", { month: "short", day: "numeric" })} · ${c.t ? tokFmt(c.t) + " tokens" : "no activity"}`; t.hidden = false; const host = act.getBoundingClientRect(), r = s.getBoundingClientRect(); t.style.left = Math.max(8, Math.min(host.width - t.offsetWidth - 8, r.left - host.left + r.width / 2 - t.offsetWidth / 2)) + "px"; t.style.top = r.top - host.top - 34 + "px"; });
+})();
+
+// =============== 7. the crew: every agent mascot in the Agents panel, with what it is doing right now ===============
+(function crew() {
+  const p = $("p-agents"); if (!p || typeof MASCOTS === "undefined") return;
+  const box = document.createElement("section"); box.id = "ag-crew"; box.setAttribute("aria-label", "Your agents");
+  box.innerHTML = Object.entries(MASCOTS).map(([k, m]) => `<div class="cr" data-k="${k}" style="--ac:${m.accent}"><img alt=""><b>${m.name}</b><span class="cr-bar"><i></i><em>Idle</em></span><small></small></div>`).join("");
+  (p.querySelector(".ag-safe") || p.querySelector(".ag-intro") || p.querySelector(".p-head")).after(box);
+  const LOOK = ["list_files", "read_file", "file_info", "find_in_files", "folder_overview", "search_knowledge", "web_research", "web_search", "web_fetch"];
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function now() { // what the running chat's agent is doing: [mascot, animation, words]
+    if (typeof generating === "undefined" || !generating) return null;
+    const c = cur(), a = c && c.agent && typeof agentById === "function" ? agentById(c.agent.id) : null; if (!a) return null;
+    const m = [...c.messages].reverse().find((x) => x.role !== "user") || {}, step = (m.steps || []).find((s) => s.status === "running");
+    if (step) { const lbl = (STEP_LABEL[step.name] || [TOOL_INFO[step.name]?.label || step.name])[0]; return [agentMascot(a), LOOK.includes(step.name) ? "listen" : "working", lbl, a.name]; }
+    return [agentMascot(a), m.content ? "talk" : "think", m.content ? "Typing" : "Thinking", a.name];
+  }
+  function paint() {
+    if (!p.classList.contains("on")) return; const act = now();
+    const users = {}; (typeof allAgents === "function" ? allAgents() : []).forEach((a) => { const k = agentMascot(a); (users[k] = users[k] || []).push(a.name); });
+    box.querySelectorAll(".cr").forEach((el) => {
+      const k = el.dataset.k, busy = act && act[0] === k, anim = busy ? act[1] : "sleep", key = anim + (still() ? ":s" : "");
+      if (el.dataset.a !== key) { el.dataset.a = key; el.querySelector("img").src = `agent-mascots/${k}/${still() ? "still.png" : anim + ".webp"}`; }
+      el.classList.toggle("busy", !!busy); el.querySelector("em").textContent = busy ? `${act[2]}…` : "Idle";
+      el.querySelector("small").textContent = busy ? act[3] : (users[k] || []).slice(0, 2).join(", ") || "Not used yet";
+    });
+  }
+  setInterval(paint, 400);
+  const base = openPanel; openPanel = function (name) { const r = base.apply(this, arguments); if (name === "agents") setTimeout(paint, 30); return r; };
 })();

@@ -1,0 +1,421 @@
+{
+  "frameSizePx": 240,
+  "transparent": true,
+  "defaultState": "idle",
+  "previewSizesPx": [
+    48,
+    96,
+    160,
+    224
+  ],
+  "variants": {
+    "cobalt": {
+      "name": "Cobalt",
+      "accent": "#4592ff",
+      "displaySizePx": 48,
+      "fallback": "cobalt/still.png",
+      "animations": {
+        "idle": {
+          "file": "cobalt/idle.webp",
+          "durationMs": 3600,
+          "loop": true
+        },
+        "blink": {
+          "file": "cobalt/blink.webp",
+          "durationMs": 640,
+          "loop": false
+        },
+        "listen": {
+          "file": "cobalt/listen.webp",
+          "durationMs": 2400,
+          "loop": true
+        },
+        "think": {
+          "file": "cobalt/think.webp",
+          "durationMs": 2880,
+          "loop": true
+        },
+        "talk": {
+          "file": "cobalt/talk.webp",
+          "durationMs": 1680,
+          "loop": true
+        },
+        "working": {
+          "file": "cobalt/working.webp",
+          "durationMs": 1920,
+          "loop": true
+        },
+        "happy": {
+          "file": "cobalt/happy.webp",
+          "durationMs": 1280,
+          "loop": false
+        },
+        "surprised": {
+          "file": "cobalt/surprised.webp",
+          "durationMs": 960,
+          "loop": false
+        },
+        "sleep": {
+          "file": "cobalt/sleep.webp",
+          "durationMs": 4400,
+          "loop": true
+        },
+        "confused": {
+          "file": "cobalt/confused.webp",
+          "durationMs": 1680,
+          "loop": false
+        },
+        "sad": {
+          "file": "cobalt/sad.webp",
+          "durationMs": 2880,
+          "loop": true
+        },
+        "wave": {
+          "file": "cobalt/wave.webp",
+          "durationMs": 1840,
+          "loop": false
+        }
+      }
+    },
+    "mint": {
+      "name": "Mint",
+      "accent": "#4ff2b9",
+      "displaySizePx": 56,
+      "fallback": "mint/still.png",
+      "animations": {
+        "idle": {
+          "file": "mint/idle.webp",
+          "durationMs": 3120,
+          "loop": true
+        },
+        "blink": {
+          "file": "mint/blink.webp",
+          "durationMs": 560,
+          "loop": false
+        },
+        "listen": {
+          "file": "mint/listen.webp",
+          "durationMs": 2080,
+          "loop": true
+        },
+        "think": {
+          "file": "mint/think.webp",
+          "durationMs": 2520,
+          "loop": true
+        },
+        "talk": {
+          "file": "mint/talk.webp",
+          "durationMs": 1480,
+          "loop": true
+        },
+        "working": {
+          "file": "mint/working.webp",
+          "durationMs": 1680,
+          "loop": true
+        },
+        "happy": {
+          "file": "mint/happy.webp",
+          "durationMs": 1120,
+          "loop": false
+        },
+        "surprised": {
+          "file": "mint/surprised.webp",
+          "durationMs": 840,
+          "loop": false
+        },
+        "sleep": {
+          "file": "mint/sleep.webp",
+          "durationMs": 3840,
+          "loop": true
+        },
+        "confused": {
+          "file": "mint/confused.webp",
+          "durationMs": 1480,
+          "loop": false
+        },
+        "sad": {
+          "file": "mint/sad.webp",
+          "durationMs": 2520,
+          "loop": true
+        },
+        "wave": {
+          "file": "mint/wave.webp",
+          "durationMs": 1600,
+          "loop": false
+        }
+      }
+    },
+    "amber": {
+      "name": "Amber",
+      "accent": "#ffab41",
+      "displaySizePx": 40,
+      "fallback": "amber/still.png",
+      "animations": {
+        "idle": {
+          "file": "amber/idle.webp",
+          "durationMs": 4080,
+          "loop": true
+        },
+        "blink": {
+          "file": "amber/blink.webp",
+          "durationMs": 720,
+          "loop": false
+        },
+        "listen": {
+          "file": "amber/listen.webp",
+          "durationMs": 2720,
+          "loop": true
+        },
+        "think": {
+          "file": "amber/think.webp",
+          "durationMs": 3280,
+          "loop": true
+        },
+        "talk": {
+          "file": "amber/talk.webp",
+          "durationMs": 1920,
+          "loop": true
+        },
+        "working": {
+          "file": "amber/working.webp",
+          "durationMs": 2200,
+          "loop": true
+        },
+        "happy": {
+          "file": "amber/happy.webp",
+          "durationMs": 1440,
+          "loop": false
+        },
+        "surprised": {
+          "file": "amber/surprised.webp",
+          "durationMs": 1080,
+          "loop": false
+        },
+        "sleep": {
+          "file": "amber/sleep.webp",
+          "durationMs": 5000,
+          "loop": true
+        },
+        "confused": {
+          "file": "amber/confused.webp",
+          "durationMs": 1920,
+          "loop": false
+        },
+        "sad": {
+          "file": "amber/sad.webp",
+          "durationMs": 3280,
+          "loop": true
+        },
+        "wave": {
+          "file": "amber/wave.webp",
+          "durationMs": 2080,
+          "loop": false
+        }
+      }
+    },
+    "violet": {
+      "name": "Violet",
+      "accent": "#ae76ff",
+      "displaySizePx": 56,
+      "fallback": "violet/still.png",
+      "animations": {
+        "idle": {
+          "file": "violet/idle.webp",
+          "durationMs": 4320,
+          "loop": true
+        },
+        "blink": {
+          "file": "violet/blink.webp",
+          "durationMs": 760,
+          "loop": false
+        },
+        "listen": {
+          "file": "violet/listen.webp",
+          "durationMs": 2880,
+          "loop": true
+        },
+        "think": {
+          "file": "violet/think.webp",
+          "durationMs": 3480,
+          "loop": true
+        },
+        "talk": {
+          "file": "violet/talk.webp",
+          "durationMs": 2040,
+          "loop": true
+        },
+        "working": {
+          "file": "violet/working.webp",
+          "durationMs": 2320,
+          "loop": true
+        },
+        "happy": {
+          "file": "violet/happy.webp",
+          "durationMs": 1560,
+          "loop": false
+        },
+        "surprised": {
+          "file": "violet/surprised.webp",
+          "durationMs": 1160,
+          "loop": false
+        },
+        "sleep": {
+          "file": "violet/sleep.webp",
+          "durationMs": 5320,
+          "loop": true
+        },
+        "confused": {
+          "file": "violet/confused.webp",
+          "durationMs": 2040,
+          "loop": false
+        },
+        "sad": {
+          "file": "violet/sad.webp",
+          "durationMs": 3480,
+          "loop": true
+        },
+        "wave": {
+          "file": "violet/wave.webp",
+          "durationMs": 2200,
+          "loop": false
+        }
+      }
+    },
+    "rose": {
+      "name": "Rose",
+      "accent": "#ff74a4",
+      "displaySizePx": 48,
+      "fallback": "rose/still.png",
+      "animations": {
+        "idle": {
+          "file": "rose/idle.webp",
+          "durationMs": 3040,
+          "loop": true
+        },
+        "blink": {
+          "file": "rose/blink.webp",
+          "durationMs": 520,
+          "loop": false
+        },
+        "listen": {
+          "file": "rose/listen.webp",
+          "durationMs": 2000,
+          "loop": true
+        },
+        "think": {
+          "file": "rose/think.webp",
+          "durationMs": 2440,
+          "loop": true
+        },
+        "talk": {
+          "file": "rose/talk.webp",
+          "durationMs": 1400,
+          "loop": true
+        },
+        "working": {
+          "file": "rose/working.webp",
+          "durationMs": 1600,
+          "loop": true
+        },
+        "happy": {
+          "file": "rose/happy.webp",
+          "durationMs": 1080,
+          "loop": false
+        },
+        "surprised": {
+          "file": "rose/surprised.webp",
+          "durationMs": 800,
+          "loop": false
+        },
+        "sleep": {
+          "file": "rose/sleep.webp",
+          "durationMs": 3680,
+          "loop": true
+        },
+        "confused": {
+          "file": "rose/confused.webp",
+          "durationMs": 1400,
+          "loop": false
+        },
+        "sad": {
+          "file": "rose/sad.webp",
+          "durationMs": 2440,
+          "loop": true
+        },
+        "wave": {
+          "file": "rose/wave.webp",
+          "durationMs": 1560,
+          "loop": false
+        }
+      }
+    },
+    "silver": {
+      "name": "Silver",
+      "accent": "#d5e5f5",
+      "displaySizePx": 64,
+      "fallback": "silver/still.png",
+      "animations": {
+        "idle": {
+          "file": "silver/idle.webp",
+          "durationMs": 4000,
+          "loop": true
+        },
+        "blink": {
+          "file": "silver/blink.webp",
+          "durationMs": 720,
+          "loop": false
+        },
+        "listen": {
+          "file": "silver/listen.webp",
+          "durationMs": 2680,
+          "loop": true
+        },
+        "think": {
+          "file": "silver/think.webp",
+          "durationMs": 3200,
+          "loop": true
+        },
+        "talk": {
+          "file": "silver/talk.webp",
+          "durationMs": 1880,
+          "loop": true
+        },
+        "working": {
+          "file": "silver/working.webp",
+          "durationMs": 2120,
+          "loop": true
+        },
+        "happy": {
+          "file": "silver/happy.webp",
+          "durationMs": 1440,
+          "loop": false
+        },
+        "surprised": {
+          "file": "silver/surprised.webp",
+          "durationMs": 1080,
+          "loop": false
+        },
+        "sleep": {
+          "file": "silver/sleep.webp",
+          "durationMs": 4880,
+          "loop": true
+        },
+        "confused": {
+          "file": "silver/confused.webp",
+          "durationMs": 1880,
+          "loop": false
+        },
+        "sad": {
+          "file": "silver/sad.webp",
+          "durationMs": 3200,
+          "loop": true
+        },
+        "wave": {
+          "file": "silver/wave.webp",
+          "durationMs": 2040,
+          "loop": false
+        }
+      }
+    }
+  }
+}

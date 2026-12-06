@@ -352,7 +352,7 @@ function paintAgents() {
   const el = $("ag-list"); el.innerHTML = "";
   allAgents().forEach((a) => {
     const d = document.createElement("div"); d.className = "card src agent";
-    d.innerHTML = `<div class="row1"><span class="nm"><span class="ag-dot" style="background:${a.color}"></span>${esc(a.name)}${a.builtin ? "" : ' <span class="tagv">yours</span>'}</span><span class="badge">${esc((MODES[a.mode] || MODES.high).label)} thinking</span></div>
+    d.innerHTML = `<div class="row1"><span class="nm">${typeof agentMascot === "function" ? `<img class="ag-face" src="${mascotStill(agentMascot(a))}" alt="">` : `<span class="ag-dot" style="background:${a.color}"></span>`}${esc(a.name)}${a.builtin ? "" : ' <span class="tagv">yours</span>'}</span><span class="badge">${esc((MODES[a.mode] || MODES.high).label)} thinking</span></div>
       <div class="sub small">${esc(a.about || "")}</div><div class="chips">${a.tools.map((t) => `<span class="tool">${TOOL_INFO[t].label}</span>`).join("")}</div>
       <div class="acts"><button class="btn go st">Start chat</button><button class="btn ed">${a.builtin ? "Customise" : "Edit"}</button>${a.builtin ? "" : '<button class="btn stop rm">Delete</button>'}</div>`;
     d.querySelector(".st").onclick = async () => { let ws = ""; if (a.tools.some((t) => FILE_TOOLS.includes(t)) && confirm(`${a.name} can work with files in one folder you choose. Pick a folder now?\n\n(Cancel to start without one; you can pick it later from the chat.)`)) ws = await wsPick(); startAgentChat(a, ws); };

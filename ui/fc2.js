@@ -25,7 +25,7 @@ paintAgents = function () {
   allAgents().forEach((a, i) => {
     const d = document.createElement("div"); d.className = "ag-card"; d.style.animationDelay = i * 30 + "ms";
     const tools = a.tools.map((t) => TOOL_INFO[t] ? TOOL_INFO[t].label : t);
-    d.innerHTML = `<div class="ag-top"><span class="ag-ico" style="--c:${a.color}">${esc((a.name || "?").trim()[0] || "?")}</span>
+    d.innerHTML = `<div class="ag-top">${typeof agentMascot === "function" ? `<img class="ag-ico ag-mi" src="${mascotStill(agentMascot(a))}" alt="">` : `<span class="ag-ico" style="--c:${a.color}">${esc((a.name || "?").trim()[0] || "?")}</span>`}
         <div class="ag-nm"><b>${esc(a.name)}</b><span>${tools.length} tool${tools.length === 1 ? "" : "s"} · ${esc((MODES[a.mode] || MODES.high).label)} thinking${a.builtin ? "" : " · yours"}</span></div>
         <button class="ag-ed fc-ico" title="${a.builtin ? "Customise" : "Edit"}">${svgI(ICON.more)}</button>
         ${a.builtin ? "" : `<button class="ag-rm fc-ico" title="Delete">${svgI(ICON.trash, 15)}</button>`}</div>
