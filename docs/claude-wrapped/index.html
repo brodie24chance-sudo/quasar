@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Claude Wrapped 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--clay:#D97757;--ivory:#FAF9F5;--slate:#191919;--mute:#6f6c66;--line:#e4e0d6;--oat:#F0EEE6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--ivory)}
+body{font:400 17px/1.55 Inter,system-ui,sans-serif;color:var(--slate);-webkit-font-smoothing:antialiased}
+.deck{height:100vh;height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+section{min-height:100vh;min-height:100dvh;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;justify-content:center;padding:80px max(28px,10vw);overflow:hidden}
+section.alt{background:var(--oat)}
+section.dk{background:var(--slate);color:var(--ivory)}
+.serif,h1,h2,.big{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.025em}
+.kick{font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.kick::before{content:"";width:18px;height:1px;background:var(--clay)}
+.dk .kick{color:#a9a69e}
+h1{font-size:clamp(44px,8vw,104px);line-height:1.02}
+h2{font-size:clamp(28px,4.4vw,52px);line-height:1.1;max-width:16em}
+.big{font-size:clamp(96px,21vw,260px);line-height:.88;color:var(--clay);margin:6px 0 10px;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+em{font-style:italic;color:var(--clay)}
+p.sub{font-size:clamp(16px,1.7vw,20px);max-width:28em;margin-top:22px;color:var(--mute)}
+.dk p.sub{color:#a9a69e}
+p.sub b{color:var(--slate);font-weight:500}.dk p.sub b{color:var(--ivory)}
+.mark{width:34px;height:34px;color:var(--clay);margin-bottom:34px}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+section.on .rv{opacity:1;transform:none}
+section.on .rv:nth-child(2){transition-delay:.06s}section.on .rv:nth-child(3){transition-delay:.12s}section.on .rv:nth-child(4){transition-delay:.18s}section.on .rv:nth-child(5){transition-delay:.24s}section.on .rv:nth-child(6){transition-delay:.3s}
+.hint{position:absolute;bottom:26px;left:max(28px,10vw);font-size:13px;color:var(--mute)}
+/* rows */
+.rows{margin-top:36px;max-width:720px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr 90px;gap:16px;align-items:center;padding:14px 0 12px;border-bottom:1px solid var(--line);position:relative}
+.row span{font-size:17px}.row em{font-style:normal;color:var(--slate);text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.row i{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--clay);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+/* hours */
+.hours{display:flex;gap:5px;align-items:flex-end;height:180px;margin-top:34px;max-width:760px;border-bottom:1px solid var(--line)}
+.hours div{flex:1;background:var(--line);height:0;transition:height 1.1s cubic-bezier(.2,.8,.2,1);border-radius:3px 3px 0 0}
+.hours div.pk{background:var(--clay)}
+.hl{display:flex;justify-content:space-between;max-width:760px;font-size:12px;color:var(--mute);margin-top:8px}
+/* stack */
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:36px;max-width:720px;background:var(--line)}
+.stack i{display:block;width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;font-size:15px;max-width:720px;color:var(--mute)}
+.legend span{display:inline-flex;gap:8px;align-items:center}.legend i{width:9px;height:9px;border-radius:50%}
+/* tags */
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;max-width:760px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:15px;background:var(--ivory)}
+.tag small{color:var(--mute);margin-left:8px}
+.alt .tag{background:var(--oat);border-color:#d9d4c6}
+/* meter */
+.num{font-family:Fraunces,Georgia,serif;font-size:clamp(40px,11vw,160px);line-height:1;letter-spacing:-.035em;color:var(--clay);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:26px}
+.mt{position:relative;height:14px;margin:54px 0 8px;border-radius:7px;background:#2c2b29}
+.mt .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:7px;background:var(--clay)}
+.mt .cap{position:absolute;left:100%;top:-14px;bottom:-14px;width:2px;background:var(--ivory);z-index:2}
+.mt .cap b{position:absolute;top:-24px;right:0;white-space:nowrap;font:500 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#a9a69e}
+#meter.broke .mt{animation:shake .45s 4}
+#meter.broke .mt .fill{box-shadow:0 0 40px var(--clay)}
+@keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-7px,2px)}50%{transform:translate(6px,-2px)}75%{transform:translate(-4px,3px)}}
+.stamp{position:absolute;right:max(28px,10vw);top:16%;font:600 clamp(18px,3.4vw,38px)/1 Inter,sans-serif;letter-spacing:.14em;color:var(--clay);border:2px solid var(--clay);padding:10px 18px;border-radius:6px;transform:rotate(6deg) scale(2.4);opacity:0;transition:all .3s cubic-bezier(.2,1.5,.4,1)}
+#meter.broke .stamp{opacity:1;transform:rotate(6deg) scale(1)}
+.flash{position:absolute;inset:0;background:var(--ivory);opacity:0;pointer-events:none}
+#meter.broke .flash{animation:fl .5s}@keyframes fl{0%{opacity:.5}100%{opacity:0}}
+.split{display:flex;gap:28px;flex-wrap:wrap;margin-top:24px;font-size:15px;opacity:0;transition:opacity .8s;color:#a9a69e}
+.split b{color:var(--ivory);font-weight:500}
+#meter.done .split{opacity:1}
+/* card */
+.card{border:1px solid var(--line);border-radius:20px;padding:clamp(24px,4vw,44px);max-width:640px;background:#fff}
+.card h2{font-size:clamp(28px,4vw,44px)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin-top:26px;border-top:1px solid var(--line)}
+.grid div{padding:16px 0;border-bottom:1px solid var(--line)}.grid div:nth-child(odd){padding-right:16px;border-right:1px solid var(--line)}.grid div:nth-child(even){padding-left:20px}
+.grid b{display:block;font:400 32px Fraunces,Georgia,serif;color:var(--clay)}.grid span{font-size:13px;color:var(--mute)}
+.card ul{list-style:none;margin-top:18px;font-size:15px;color:var(--mute);line-height:1.9}.card ul b{color:var(--slate);font-weight:500}
+.btn{margin-top:22px;border:1px solid var(--slate);border-radius:999px;padding:12px 24px;font:500 15px Inter,sans-serif;background:var(--slate);color:var(--ivory);cursor:pointer;transition:background .2s,color .2s}.btn:hover{background:var(--clay);border-color:var(--clay);color:#fff}
+.prog{position:fixed;left:0;top:0;height:2px;width:0;background:var(--clay);z-index:9;transition:width .4s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="sp" viewBox="0 0 100 100"><path fill="currentColor" d="M50 4 55 38 80 14 62 44 96 42 64 56 90 80 58 64 60 98 50 68 40 98 42 64 10 80 36 56 4 42 38 44 20 14 45 38Z"/></symbol></defs></svg>
+<div class="prog" id="prog"></div>
+<main class="deck" id="deck">
+
+<section>
+  <svg class="mark rv" viewBox="0 0 100 100"><use href="#sp"/></svg>
+  <div class="kick rv">Claude Wrapped · 2026</div>
+  <h1 class="rv">Your year<br>with <em>Claude.</em></h1>
+  <p class="sub rv">April 14 to December 4. Every build, every bug, every "wtf".</p>
+  <div class="hint">Scroll or press ↓</div>
+</section>
+
+<section class="alt">
+  <div class="kick rv">You said</div>
+  <div class="big rv" data-count="497">0</div>
+  <h2 class="rv">things to Claude.</h2>
+  <p class="sub rv">Across <b>19 days</b> and <b>19 sessions</b>. Claude replied <b>8,454</b> times. It does talk more than you.</p>
+</section>
+
+<section>
+  <div class="kick rv">The total</div>
+  <div class="big rv"><span data-count="1.4" data-dec="1">0</span>B</div>
+  <h2 class="rv">tokens with Claude.</h2>
+  <p class="sub rv">About a billion words. Over <b>10,000 novels</b>, for "can you just fix this real quick".</p>
+</section>
+
+<section id="meter" class="dk">
+  <div class="flash"></div>
+  <div class="stamp">METER BROKEN</div>
+  <div class="kick rv">Where it went</div>
+  <h2 class="rv">1 billion tokens went to <em>Orlune.</em></h2>
+  <div class="num rv" id="mnum">0</div>
+  <div class="mt rv"><div class="fill" id="mfill"></div><div class="cap"><b>Everything else · 0.4B</b></div></div>
+  <div class="split"><span><b>1,000,000,000</b> Orlune</span><span><b>400,000,000</b> everything else</span></div>
+  <p class="sub rv">The meter stops at what all your other chats used. Orlune went 2.5 times past it.</p>
+</section>
+
+<section class="alt">
+  <div class="kick rv">Claude's hands</div>
+  <h2 class="rv">It used tools <em data-count="4727">0</em> times.</h2>
+  <div class="rows rv" id="tools"></div>
+</section>
+
+<section>
+  <div class="kick rv">Favorite brain</div>
+  <h2 class="rv">Sonnet 5.5 did the <em>heavy lifting.</em></h2>
+  <div class="stack rv" id="stack"></div>
+  <div class="legend rv" id="legend"></div>
+  <p class="sub rv">Five models this year. Opus came in for the hard ones.</p>
+</section>
+
+<section class="alt">
+  <div class="kick rv">Golden hour</div>
+  <div class="big rv">5<span style="font-size:.38em;letter-spacing:0"> PM</span></div>
+  <h2 class="rv">When you talk to Claude the most.</h2>
+  <div class="hours rv" id="hours"></div>
+  <div class="hl rv"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>
+</section>
+
+<section>
+  <div class="kick rv">Best day</div>
+  <div class="big rv">Nov 30</div>
+  <h2 class="rv">81 messages in one day.</h2>
+  <p class="sub rv">Mondays win with <b>221</b> messages. Your longest streak was <b>5 days</b> in a row.</p>
+  <div class="tags rv" id="wk"></div>
+</section>
+
+<section class="alt">
+  <div class="kick rv">Where you built</div>
+  <h2 class="rv"><em>Orlune</em> took over.</h2>
+  <p class="sub rv">More than half your messages went into one app: the offline AI that runs on your PC. It reached <b>version 2.8.2</b>, with a mascot, a blue gradient and a website.</p>
+  <div class="rows rv" id="proj"></div>
+</section>
+
+<section>
+  <div class="kick rv">Skills unlocked</div>
+  <h2 class="rv">You called in the specialists.</h2>
+  <div class="tags rv" id="skills"></div>
+</section>
+
+<section class="alt">
+  <div class="kick rv">Your Claude personality</div>
+  <h1 class="rv" style="font-size:clamp(40px,7vw,88px)">The Evening <em>Architect.</em></h1>
+  <p class="sub rv">You show up in the evening, spec a huge idea in one sentence, say "wtf" when Claude touches the wrong thing, and ship anyway. Blue gradients, offline apps, tiny mascots. A builder.</p>
+  <div class="tags rv"><span class="tag">Ships fast</span><span class="tag">Picky about pixels</span><span class="tag">Weekly limit: 95%</span></div>
+</section>
+
+<section>
+  <div class="kick rv">Share it</div>
+  <div class="card rv">
+    <svg width="30" height="30" viewBox="0 0 100 100" style="color:var(--clay)"><use href="#sp"/></svg>
+    <h2 style="margin-top:14px">Claude Wrapped 2026</h2>
+    <p class="sub" style="margin-top:6px">The Evening Architect</p>
+    <div class="grid">
+      <div><b>497</b><span>messages sent</span></div>
+      <div><b>1.4B</b><span>tokens used</span></div>
+      <div><b>1B</b><span>went to Orlune</span></div>
+      <div><b>5 PM</b><span>golden hour</span></div>
+    </div>
+    <ul><li>Top model <b>Sonnet 5.5</b></li><li>Best day <b>Nov 30, 81 messages</b></li></ul>
+  </div>
+  <div><button class="btn rv" id="copy">Copy my summary</button></div>
+  <div id="msg" style="margin-top:12px;font-size:14px;color:var(--mute)"></div>
+</section>
+</main>
+
+<script>
+const D={tools:[["Terminal commands",1108],["File edits",618],["PowerShell",564],["Files written",352],["Browser checks",314]],
+models:[["Sonnet 5.5",5039,"#D97757"],["Opus 5.5",2160,"#191919"],["Sonnet 4.6",624,"#b7b2a4"],["Fable 5.2",444,"#8a857a"],["Opus 4.7",180,"#d9d4c6"]],
+hours:[8,5,0,0,0,0,0,2,7,6,0,29,23,55,1,13,7,106,60,30,20,38,52,35],
+wk:[["Mon",221],["Tue",187],["Wed",32],["Thu",0],["Fri",41],["Sat",5],["Sun",11]],
+proj:[["Orlune",260],["Quick chats",101],["Video edits",49],["Roblox game",41],["Luis AI",41]],
+skills:["apple-design","unslop","brag-slim","humanizer","cloudflare:wrangler","cloudflare:cf-cli"]};
+const $=s=>document.querySelector(s),fmt=n=>n.toLocaleString();
+const rows=(el,l)=>el.innerHTML=l.map(([n,v])=>`<div class="row"><span>${n}</span><em>${fmt(v)}</em><i data-w="${v/l[0][1]*100}"></i></div>`).join("");
+rows($("#tools"),D.tools);rows($("#proj"),D.proj);
+const tot=D.models.reduce((a,m)=>a+m[1],0);
+$("#stack").innerHTML=D.models.map(m=>`<i style="background:${m[2]}" data-w="${m[1]/tot*100}"></i>`).join("");
+$("#legend").innerHTML=D.models.map(m=>`<span><i style="background:${m[2]}"></i>${m[0]} ${Math.round(m[1]/tot*100)}%</span>`).join("");
+const hm=Math.max(...D.hours);
+$("#hours").innerHTML=D.hours.map((v,i)=>`<div class="${v===hm?'pk':''}" data-h="${v/hm*100}" title="${i}:00 · ${v}"></div>`).join("");
+$("#wk").innerHTML=D.wk.map(([d,v])=>`<span class="tag">${d}<small>${v}</small></span>`).join("");
+$("#skills").innerHTML=D.skills.map(s=>`<span class="tag">${s}</span>`).join("");
+function count(el){const to=parseFloat(el.dataset.count),dec=+el.dataset.dec||0,t0=performance.now();
+  (function f(t){const p=Math.min(1,(t-t0)/1400),v=to*(1-Math.pow(1-p,3));el.textContent=dec?v.toFixed(dec):fmt(Math.round(v));if(p<1)requestAnimationFrame(f)})(t0)}
+function meter(s){const num=$("#mnum"),fill=$("#mfill"),T=1e9,CAP=4e8,t0=performance.now(),DUR=5200;let broke=false;
+  (function f(t){const p=Math.min(1,(t-t0)/DUR),e=p*p*p*.6+p*p*.4,v=T*e;
+    num.textContent=fmt(Math.round(v));fill.style.width=(v/CAP*100)+"%";
+    if(!broke&&v>=CAP){broke=true;s.classList.add("broke")}
+    if(p<1)requestAnimationFrame(f);else{num.textContent=fmt(T);s.classList.add("done")}})(t0)}
+const secs=[...document.querySelectorAll("section")],deck=$("#deck");let cur=0;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const s=e.target;cur=secs.indexOf(s);
+  $("#prog").style.width=((cur+1)/secs.length*100)+"%";s.classList.add("on");
+  if(!s.dataset.done){s.dataset.done=1;
+    s.querySelectorAll("[data-count]").forEach(count);
+    if(s.id==="meter")setTimeout(()=>meter(s),500);
+    s.querySelectorAll("[data-w]").forEach(b=>setTimeout(()=>b.style.width=b.dataset.w+"%",150));
+    s.querySelectorAll("[data-h]").forEach((b,i)=>setTimeout(()=>b.style.height=Math.max(3,b.dataset.h*1.7)+"px",i*25));}
+}),{root:deck,threshold:.55});
+secs.forEach(s=>io.observe(s));
+addEventListener("keydown",e=>{
+  if(["ArrowDown","PageDown"," ","ArrowRight"].includes(e.key)){e.preventDefault();secs[Math.min(secs.length-1,cur+1)].scrollIntoView({behavior:"smooth"})}
+  if(["ArrowUp","PageUp","ArrowLeft"].includes(e.key)){e.preventDefault();secs[Math.max(0,cur-1)].scrollIntoView({behavior:"smooth"})}});
+$("#copy").onclick=async()=>{const t="Claude Wrapped 2026 — The Evening Architect\n497 messages · 1.4B tokens (1B went to Orlune)\nGolden hour: 5 PM · Top model: Sonnet 5.5\nBest day: Nov 30 (81 messages)";
+  try{await navigator.clipboard.writeText(t);$("#msg").textContent="Copied. Paste it anywhere."}catch(e){$("#msg").textContent=t}};
+</script>
+</body>
+</html>

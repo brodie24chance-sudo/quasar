@@ -10,13 +10,13 @@ const SX_ICONS = {
   "Updates": lu("refresh-cw"),
   "Memory": lu("bookmark"),
   "Scheduled tasks": lu("clock"),
-  "Tools (MCP)": lu("plug"),
+  "Plugins / MCPs": lu("plug"),
   "Voice": lu("mic"),
   "Danger zone": lu("trash-2"),
   "_": lu("circle-help"),
 };
 // sections, in order, like Claude's: general first, the AI parts, then the app itself
-const SX_ORDER = [["General", ["Answers", "Appearance", "My prompts"]], ["Orlune's AI", ["Models and agents", "Memory", "Voice", "Tools (MCP)", "Scheduled tasks"]], ["App", ["Updates", "Danger zone"]]];
+const SX_ORDER = [["General", ["Answers", "Appearance", "My prompts"]], ["Orlune's AI", ["Models and agents", "Memory", "Voice", "Plugins / MCPs", "Scheduled tasks"]], ["App", ["Updates", "Danger zone"]]];
 const SX_RENAME = { "Danger zone": "Data" };
 const sxSvg = (d, s = 17) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 

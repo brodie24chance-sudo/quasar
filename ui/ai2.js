@@ -91,10 +91,28 @@ runTool = async function (node, m, call, ws) {
 };
 const baseStepLabelMcp = typeof stepDetail === "function" ? stepDetail : null;
 
-// ---------- settings: Tools (MCP) ----------
+// ---------- Plugins / MCPs: a folder card with the logos of what is connected (offline: a coloured tile with the initials) ----------
+const MCP_BRAND = { github: "#24292f", gitlab: "#fc6d26", figma: "#a259ff", notion: "#2b2b2b", slack: "#4a154b", postgres: "#336791", sqlite: "#0f80cc", filesystem: "#3b82f6", roblox: "#e2231a", puppeteer: "#40b5a4", playwright: "#2ead33", fetch: "#6366f1", memory: "#8b5cf6", brave: "#fb542b", google: "#4285f4", stripe: "#635bff", linear: "#5e6ad2", sentry: "#362d59", docker: "#2496ed", blender: "#ea7600" };
+function mcpTile(name, size = 40) {
+  const key = String(name).toLowerCase(), hit = Object.keys(MCP_BRAND).find((k) => key.includes(k));
+  let hue = 0; for (const c of key) hue = (hue * 31 + c.charCodeAt(0)) % 360;
+  const bg = hit ? MCP_BRAND[hit] : `hsl(${hue} 55% 42%)`;
+  const words = String(name).replace(/[_-]+/g, " ").trim().split(/\s+/), ini = ((words[0] || "?")[0] + (words.length > 1 ? words[1][0] : (words[0] || "")[1] || "")).toUpperCase();
+  return `<span class="mcp-tile" style="--s:${size}px;background:${bg}" aria-hidden="true">${esc(ini)}</span>`;
+}
+function mcpFolder(list) {
+  const tilt = [-14, -5, 5, 14, 22], shown = list.slice(0, 5);
+  const icons = shown.map((s, i) => `<span class="pf-ic" style="left:${20 + i * 58}px;transform:rotate(${tilt[i] || 0}deg)">${mcpTile(s.name, 64)}</span>`).join("");
+  const chips = list.length ? list.slice(0, 8).map((s) => `<span class="pf-chip">${esc(mcpPretty(s.name))}</span>`).join("") + (list.length > 8 ? `<span class="pf-chip">+${list.length - 8}</span>` : "") : '<span class="pf-chip dim">Nothing connected yet</span>';
+  const tools = list.reduce((n, s) => n + (s.status === "ready" ? s.tools.length : 0), 0);
+  return `<div class="pf"><div class="pf-back"></div><div class="pf-icons">${icons}</div><div class="pf-front"><h5>Connected</h5><div class="pf-chips">${chips}</div>
+    <div class="pf-logos">${list.slice(0, 6).map((s) => mcpTile(s.name, 22)).join("")}</div><div class="pf-meta">${list.length} connection${list.length === 1 ? "" : "s"} · ${tools} tool${tools === 1 ? "" : "s"}</div></div></div>`;
+}
+// ---------- settings: Plugins / MCPs ----------
 function paintMcp(list) {
   const el = $("mcp-list"); if (!el) return;
-  el.innerHTML = list.length ? list.map((s) => `<div class="mem-i mcp-i"><span><b>${esc(s.name)}</b> <span class="mcp-st ${s.status}">${s.status === "ready" ? s.tools.length + " tool" + (s.tools.length === 1 ? "" : "s") : esc(s.status)}</span>
+  const fo = $("mcp-folder"); if (fo) fo.innerHTML = mcpFolder(list);
+  el.innerHTML = list.length ? list.map((s) => `<div class="mem-i mcp-i">${mcpTile(s.name, 34)}<span class="mcp-main"><b>${esc(s.name)}</b> <span class="mcp-st ${s.status}">${s.status === "ready" ? s.tools.length + " tool" + (s.tools.length === 1 ? "" : "s") : esc(s.status)}</span>
       <span class="dim small mcp-cmd" title="${esc(s.command)}">${esc(s.command)}</span>${s.error ? `<span class="mcp-err">${esc(s.error).slice(0, 200)}</span>` : ""}</span>
       <span class="sch-acts"><label class="row small" title="Run this server's tools without asking each time"><input type="checkbox" data-a="trust" data-n="${esc(s.name)}" ${s.trust ? "checked" : ""}> Always allow</label>
       <button class="btn" data-a="restart" data-n="${esc(s.name)}">Restart</button><button class="fc-ico" data-a="del" data-n="${esc(s.name)}" title="Remove">${svgI('<path d="M6 6l12 12M18 6 6 18"/>', 14)}</button></span></div>`).join("")
@@ -115,8 +133,8 @@ function confirmInline(btn, label) {
   return false;
 }
 (function () {
-  const card = settingsGroup("Tools (MCP)", "MCP tool servers give agents new abilities, like GitHub, databases or other apps. Each server is a program on your PC that you add here; the Connected tools agent can use them, and you approve each call unless you tick Always allow.");
-  card.innerHTML = `<div id="mcp-list" class="mem-list"></div>
+  const card = settingsGroup("Plugins / MCPs", "Plugins and MCP tool servers give agents new abilities, like GitHub, databases or other apps. Each server is a program on your PC that you add here; the Connected tools agent can use them, and you approve each call unless you tick Always allow.");
+  card.innerHTML = `<div id="mcp-folder"></div><div id="mcp-list" class="mem-list"></div>
     <div class="sched-form"><input id="mcp-name" class="upd-src" placeholder="Name, e.g. github" spellcheck="false">
       <input id="mcp-cmd" class="upd-src" placeholder="Command that starts it, e.g. npx -y @modelcontextprotocol/server-filesystem C:\\Users\\you\\Documents" spellcheck="false">
       <div class="sch-row"><button class="btn" id="mcp-add">Add tool server</button><span class="dim small" id="mcp-msg"></span></div></div>`;
@@ -144,6 +162,6 @@ paletteActions = function () {
   const A = basePaletteActionsAI2(), act = (label, hint, fn) => A.push({ label, hint, run: fn, kind: "action" });
   act("Ask about my screen", "Ctrl+Alt+S", () => screenAsk());
   act("Quick question about copied text", "Ctrl+Alt+Q", async () => quickAsk(await navigator.clipboard?.readText?.().catch(() => "") || ""));
-  act("Open Tools (MCP)", "Settings", () => { openPanel("settings"); setTimeout(() => $("mcp-list")?.scrollIntoView({ block: "center" }), 200); });
+  act("Open Plugins / MCPs", "Settings", () => { openPanel("settings"); setTimeout(() => $("mcp-list")?.scrollIntoView({ block: "center" }), 200); });
   return A;
 };

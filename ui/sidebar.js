@@ -87,7 +87,7 @@ function toggleMore(force) {
   const items = [
     ["memory", "Memory", "Facts it keeps about you", () => jumpSettings("mem-list")],
     ["voice", "Voice", "Talk and listen", () => jumpSettings("voice-parts")],
-    ["tools", "Tools (MCP)", "Connected tool servers", () => jumpSettings("mcp-list")],
+    ["tools", "Plugins / MCPs", "Connected plugins and tool servers", () => jumpSettings("mcp-list")],
     ["compare", "Compare models", "One prompt, two models", () => openPanel("compare")],
     ["perf", "Performance", "Live speed and memory", () => perfToggle(true)],
     ["context", "Context", "How full this chat is", () => openPanel("usage")],

@@ -1,12 +1,12 @@
-/* ===== the control row: toggles on the left, three small chips and send on the right ===== */
-#box{container-type:inline-size}
+/* Keep the input and toolbar close without shrinking the main controls. */
+#box{container-type:inline-size;padding-block:12px 8px}
+#box>.bar{margin-top:8px}
 .bar{flex-wrap:nowrap!important;align-items:center;gap:4px!important}
 .bar>.spacer{flex:1 1 0;min-width:8px;order:3}
 .bar>.sel:has(#chatmode-btn){order:4;flex:none!important}
-.bar>.sel:has(#mode-btn){order:5;flex:none!important}
-.bar>.sel:has(#model-btn){order:6;flex:0 1 210px!important;min-width:84px}
+.bar>.sel:has(#model-btn){order:6;flex:0 1 auto!important;min-width:0;max-width:min(36%,230px)}
 .bar>#send,.bar>#stop{order:7;margin-left:6px}
-.bar>#attach-btn,.bar>#files-btn,.bar>#screen-btn,.bar>#mic-btn,.bar>#check-toggle,.bar>#web-toggle{order:0}
+.bar>#attach-btn,.bar>#mic-btn{order:0;flex:none}
 /* chips: plain text with a soft hover, not heavy pills */
 .bar .sel>.pill{background:transparent;border:1px solid transparent;color:var(--sub);padding:5px 9px;border-radius:9px;font-size:.84em;white-space:nowrap;transition:background-color .15s ease,color .15s ease}
 .bar .sel>.pill:hover,.bar .sel>.pill[aria-expanded="true"]{background:rgba(255,255,255,.07);color:var(--text)}
@@ -35,10 +35,6 @@
 .mm-more{margin-top:4px;border-top:1px solid var(--line)!important;border-radius:0 0 8px 8px!important;color:var(--sub)}
 body.code-mode .bar .sel>.pill:hover{background:rgba(255,255,255,.06)}
 
-/* a narrow box: the switches lose their words first, then the row may wrap */
-@container (max-width:640px){.bar #check-toggle>span,.bar #web-toggle>span{display:none}.bar #check-toggle,.bar #web-toggle{padding-right:2px}}
-@container (max-width:470px){.bar{flex-wrap:wrap!important}.bar>.sel:has(#model-btn){flex:1 1 140px!important}}
-
 /* Overdrive: blue and white */
 :root{--od1:#dbeafe;--od2:#60a5fa;--od3:#2563eb;--od1l:#eff6ff;--od2l:#93c5fd;--od3l:#60a5fa;--od-bg:#0a1226;--od-glow:rgba(96,165,250,.35)}
 body.code-mode{--od1:#dbeafe;--od2:#60a5fa;--od3:#2563eb;--od1l:#eff6ff;--od2l:#93c5fd;--od3l:#60a5fa;--od-bg:#0a1226;--od-glow:rgba(96,165,250,.35)}
@@ -53,3 +49,31 @@ body.code-mode{--od1:#dbeafe;--od2:#60a5fa;--od3:#2563eb;--od1l:#eff6ff;--od2l:#
 ::-webkit-scrollbar-thumb:active{background:var(--accent,#3b82f6);border:3px solid transparent;background-clip:padding-box}
 .mm-list::-webkit-scrollbar{width:8px}
 .mm-list::-webkit-scrollbar-thumb{border-width:2px}
+
+
+/* The composer keeps secondary actions in one picker and shows only active options. */
+.bar > :is(#files-btn,#screen-btn,#check-toggle,#web-toggle),
+.bar > .sel:has(> #mode-btn){display:none!important}
+.bar #model-btn{overflow:hidden;text-overflow:ellipsis}
+#composer-tools{left:12px;right:auto;bottom:48px;min-width:0;width:min(232px,calc(100% - 24px));max-height:55vh;overflow:auto;padding:4px;border-radius:12px;z-index:20}
+#composer-tools .mi{display:flex;flex-direction:row;align-items:center;justify-content:space-between;text-align:left;min-height:32px;padding:6px 9px;border-radius:8px;color:var(--text);font-size:.85rem;gap:12px;white-space:normal}
+#composer-tools .mi[hidden],#composer-active-tools[hidden],#composer-active-tools button[hidden]{display:none!important}
+#composer-tools .composer-tool-toggle span{color:var(--sub)}
+#composer-tools .composer-tool-toggle[aria-pressed="true"] span{color:var(--text)}
+#composer-active-tools{display:flex;align-items:center;flex:none;gap:4px;order:1}
+#composer-active-tools .pill{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--raise2);color:var(--text);font-size:.76rem}
+#composer-active-tools .pill:hover{background:var(--raise);border-color:var(--sub)}
+.mm-reasoning{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:5px 6px 8px;border-bottom:1px solid var(--line);margin-bottom:6px;color:var(--sub);font-size:.8em}
+.mm-reasoning .mm-tabs{flex-wrap:wrap}
+.mm-reasoning button{padding-inline:7px}
+.mm-reasoning button[aria-pressed="true"]{background:var(--raise2);color:var(--text)}
+#composer-tools button:focus-visible,#composer-active-tools button:focus-visible,.mm-reasoning button:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
+#box.ai-collapsed #composer-active-tools{display:none}
+@container (max-width:470px){
+  #composer-active-tools .pill{width:28px;padding:0;justify-content:center}
+  #composer-active-tools .pill span{display:none}
+  .bar > .sel:has(> #model-btn){max-width:35%}
+  .bar > .sel:has(> #chatmode-btn){flex:0 1 auto!important;min-width:0;max-width:26%}
+  #chatmode-btn{width:100%;overflow:hidden;text-overflow:ellipsis}
+  .bar #chatmode-menu{left:auto;right:-75px;min-width:0;width:min(230px,76vw)}
+}

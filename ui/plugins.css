@@ -1,0 +1,19 @@
+/* Plugins / MCPs: a folder card with the logos of what is connected */
+.mcp-tile{--s:40px;flex:none;display:inline-grid;place-items:center;width:var(--s);height:var(--s);border-radius:calc(var(--s)*.28);color:#fff;font:600 calc(var(--s)*.38)/1 var(--mono);letter-spacing:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 10px rgba(0,0,0,.35)}
+.pf{position:relative;height:196px;margin:2px 0 22px;max-width:520px}
+.pf-back{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:22px;background:#202023;border:1px solid rgba(255,255,255,.08);clip-path:polygon(0 18px,46% 18px,50% 0,100% 0,100% 100%,0 100%)}
+.pf-icons{position:absolute;left:0;right:0;top:6px;height:84px;z-index:1}
+.pf-ic{position:absolute;top:0;transition:transform .25s var(--ease)}
+.pf-ic .mcp-tile{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 20px rgba(0,0,0,.5)}
+.pf:hover .pf-ic{transform:translateY(-4px) rotate(0)!important}
+.pf-front{position:absolute;left:0;right:0;bottom:0;height:128px;z-index:2;padding:18px 20px;border-radius:22px;background:linear-gradient(180deg,#1c1c1f,#141416);border:1px solid rgba(255,255,255,.1);box-shadow:0 -10px 24px rgba(0,0,0,.35)}
+.pf-front h5{margin:0 0 12px;font:500 17px var(--mono);color:var(--text)}
+.pf-chips{display:flex;flex-wrap:wrap;gap:8px;max-height:56px;overflow:hidden}
+.pf-chip{font-size:12px;color:var(--sub);padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.pf-logos{position:absolute;right:16px;bottom:14px;display:flex;gap:6px;padding:6px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08)}
+.pf-logos:empty{display:none}
+.pf-meta{position:absolute;left:20px;bottom:14px;font-size:12px;color:var(--faint)}
+.mcp-i{display:flex!important;align-items:center;gap:12px}
+.mcp-i .sch-acts{flex:none}
+.mcp-main{flex:1;min-width:0}
+.mcp-i>.mcp-tile{flex:none!important;width:var(--s)!important;height:var(--s)!important}

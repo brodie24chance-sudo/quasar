@@ -12,7 +12,7 @@ function aiBoxSync() {
   const empty = document.body.classList.contains("fc-empty"), focused = box.contains(document.activeElement);
   const has = ($("input").value || "").trim() !== "" || (typeof IMG !== "undefined" && IMG.attach.length > 0);
   const busy = (typeof generating !== "undefined" && generating) || (typeof VOICE !== "undefined" && (VOICE.recording || VOICE.busy));
-  const menu = document.querySelector("#model-menu:not([hidden]),#mode-menu:not([hidden]),#chatmode-menu:not([hidden]),#think-pop:not([hidden])");
+  const menu = document.querySelector("#model-menu:not([hidden]),#mode-menu:not([hidden]),#chatmode-menu:not([hidden]),#think-pop:not([hidden]),#composer-tools:not([hidden])");
   box.classList.toggle("ai-collapsed", empty && !focused && !has && !busy && !menu);
 }
 ["focusin", "focusout", "input"].forEach((t) => $("box").addEventListener(t, () => setTimeout(aiBoxSync, 0)));

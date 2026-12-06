@@ -1,6 +1,5 @@
 "use strict";
-// The control row under the message box, redone: short chips on the right (mode, thinking, model), small menus,
-// and a model menu you can sort by use, size or speed.
+// Composer controls, extra message tools, and the model picker.
 
 // ---------- short chip labels ----------
 const CMP_THINK = { low: "Low", medium: "Medium", high: "High", ultramode: "Overdrive" };
@@ -11,7 +10,7 @@ function cmpChatLabel() {
 const baseChatModeCMP = paintChatMode;
 paintChatMode = function () { baseChatModeCMP(); const b = $("chatmode-btn"); if (b) b.textContent = cmpChatLabel() + " ▾"; };
 const basePaintModeCMP = paintMode;
-paintMode = function () { basePaintModeCMP(); const b = $("mode-btn"), k = modeKey(); if (b) { b.textContent = "Think · " + (CMP_THINK[k] || k) + " ▾"; b.title = "How hard Orlune thinks (Ctrl+T cycles)"; } };
+paintMode = function () { basePaintModeCMP(); const b = $("mode-btn"), k = modeKey(); if (b) { b.textContent = "Think · " + (CMP_THINK[k] || k) + " ▾"; b.title = "How hard Orlune thinks (Ctrl+T cycles)"; } cmpPaintReasoning(); };
 const baseSetChipCMP = setChip;
 setChip = function (s) {
   baseSetChipCMP(s);
@@ -61,9 +60,19 @@ function cmpPaintModelMenu() {
   const rows = cmpModels.filter((m) => m.kind !== "image").map(cmpInfo).filter((r) => !r.p.helper);
   const tabs = CMP_SORTS.map(([k, l]) => `<button class="mm-tab${k === cmpSort ? " on" : ""}" data-s="${k}">${l}</button>`).join("");
   const body = cmpGroups(rows, cmpSort).map(([t, list]) => `<div class="mm-h">${esc(t)}</div>${list.map((r) => cmpRow(r, cmpActive)).join("")}`).join("") || `<div class="mm-h">No models yet</div>`;
-  menu.innerHTML = `<div class="mm-top"><span>Sort by</span><div class="mm-tabs">${tabs}</div></div><div class="mm-list">${body}</div>` +
+  const levels = Object.entries(CMP_THINK).map(([key, label]) =>
+    `<button type="button" class="mm-tab" data-level="${key}" aria-pressed="false">${label}</button>`).join("");
+  menu.innerHTML = `<div class="mm-reasoning" role="group" aria-label="Reasoning level"><span>Reasoning</span><div class="mm-tabs">${levels}</div></div>` +
+    `<div class="mm-top"><span>Sort by</span><div class="mm-tabs">${tabs}</div></div><div class="mm-list">${body}</div>` +
     `<button class="mi more mm-more"><span>Download more…</span></button>`;
-  menu.querySelectorAll(".mm-tab").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); cmpSort = b.dataset.s; try { localStorage.setItem("orlune-msort", cmpSort); } catch (x) {} cmpPaintModelMenu(); }));
+  cmpPaintReasoning();
+  menu.querySelectorAll("button[data-level]").forEach((button) => {
+    button.onclick = () => {
+      if (generating) return toast("Wait for the reply to finish first");
+      if (button.dataset.level !== modeKey()) setMode(button.dataset.level);
+    };
+  });
+  menu.querySelectorAll("button[data-s]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); cmpSort = b.dataset.s; try { localStorage.setItem("orlune-msort", cmpSort); } catch (x) {} cmpPaintModelMenu(); }));
   menu.querySelectorAll(".mm-row").forEach((b) => (b.onclick = () => {
     menu.hidden = true; const m = cmpModels.find((x) => x.path === b.dataset.path);
     if (m && m.path !== cmpActive && !generating) switchModel(m);
@@ -90,3 +99,114 @@ paintChatMenu = function () {
   basePaintChatMenuCMP();
   $("chatmode-menu").querySelectorAll("button[data-m]").forEach((b) => { b.querySelector("span:first-child").textContent = b.dataset.m[0].toUpperCase() + b.dataset.m.slice(1); b.querySelector(".meta").textContent = CMP_CHAT_DESC[b.dataset.m] || ""; });
 };
+
+function cmpPaintReasoning() {
+  const group = $("model-menu").querySelector(".mm-reasoning");
+  if (!group) return;
+  for (const button of group.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.level === modeKey()));
+  }
+}
+
+(function setupComposerTools() {
+  const attach = $("attach-btn");
+  const box = $("box");
+  const menu = document.createElement("div");
+  menu.id = "composer-tools";
+  menu.className = "menu";
+  menu.hidden = true;
+  menu.setAttribute("role", "group");
+  menu.setAttribute("aria-label", "Message tools");
+  box.appendChild(menu);
+
+  const active = document.createElement("div");
+  active.id = "composer-active-tools";
+  active.hidden = true;
+  $("mic-btn").after(active);
+
+  attach.setAttribute("aria-label", "Add to message");
+  attach.setAttribute("aria-controls", menu.id);
+  attach.setAttribute("aria-expanded", "false");
+  attach.title = "Add to message";
+  attach.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">' + lu("plus") + '</svg>';
+
+  const close = (returnFocus = false) => {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    attach.setAttribute("aria-expanded", "false");
+    if (returnFocus) attach.focus();
+  };
+
+  function addAction(label, handler) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mi";
+    button.textContent = label;
+    button.addEventListener("click", handler);
+    menu.appendChild(button);
+    return button;
+  }
+
+  addAction("Attach images", () => { close(true); $("file-in").click(); });
+  addAction("Work with a file…", () => { close(true); pointAt("file"); });
+  addAction("Work with a folder…", () => { close(true); pointAt("folder"); });
+  addAction("Ask about your screen", () => { close(true); $("screen-btn").click(); });
+
+  const options = [
+    ["check-toggle", "Double-check", "Check", "check"],
+    ["web-toggle", "Web search", "Web", "search"]
+  ];
+  for (const [id, label, shortLabel, icon] of options) {
+    const toggle = $(id);
+    const button = addAction(label, () => toggle.click());
+    button.classList.add("composer-tool-toggle");
+    const status = document.createElement("span");
+    status.setAttribute("aria-hidden", "true");
+    button.appendChild(status);
+
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "pill";
+    chip.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + lu(icon) + '</svg>';
+    const chipLabel = document.createElement("span");
+    chipLabel.textContent = shortLabel;
+    chip.appendChild(chipLabel);
+    chip.title = "Turn off " + label.toLowerCase();
+    chip.setAttribute("aria-label", chip.title);
+    chip.addEventListener("click", () => {
+      toggle.click();
+      attach.focus();
+    });
+    active.appendChild(chip);
+
+    const sync = () => {
+      const enabled = toggle.classList.contains("on");
+      button.hidden = toggle.hidden;
+      button.setAttribute("aria-pressed", String(enabled));
+      status.textContent = enabled ? "On" : "Off";
+      chip.hidden = toggle.hidden || !enabled;
+      active.hidden = !active.querySelector("button:not([hidden])");
+    };
+    new MutationObserver(sync).observe(toggle, { attributes: true, attributeFilter: ["class", "hidden"] });
+    sync();
+  }
+
+  attach.onclick = () => {
+    if (!menu.hidden) { close(); return; }
+    $("model-menu").hidden = true;
+    $("chatmode-menu").hidden = true;
+    menu.hidden = false;
+    attach.setAttribute("aria-expanded", "true");
+    menu.querySelector("button").focus();
+  };
+
+  const belongs = (node) => node && (attach.contains(node) || menu.contains(node));
+  document.addEventListener("pointerdown", (e) => { if (!belongs(e.target)) close(); }, true);
+  box.addEventListener("focusout", (e) => { if (belongs(e.target) && e.relatedTarget && !belongs(e.relatedTarget)) close(); });
+  box.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || menu.hidden) return;
+    e.preventDefault();
+    e.stopPropagation();
+    close(true);
+  });
+})();
