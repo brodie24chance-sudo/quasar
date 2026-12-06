@@ -1,0 +1,28 @@
+/* Upload pill: when a picture is added (picker, paste or drop) a pill reaches up from the message box, swallows the file,
+   fills with the blue gradient while the percentage climbs, then shrinks to "Uploaded" with a few bubbles. */
+#up-stack{position:fixed;z-index:40;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;left:50%;transform:translateX(-50%);bottom:120px;transition:bottom .3s var(--ease)}
+.up{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;opacity:0;transform:translateY(16px) scale(.96);transition:opacity .3s var(--ease),transform .5s cubic-bezier(.34,1.56,.64,1)}
+.up.in{opacity:1;transform:none}
+.up.out{opacity:0;transform:translateY(8px) scale(.96);transition:opacity .35s ease,transform .35s ease}
+.up-pct{font:500 12px var(--mono);color:var(--sub);font-variant-numeric:tabular-nums;height:16px;transition:opacity .25s,transform .25s}
+.up.done .up-pct{opacity:0;transform:translateY(-4px)}
+.up-pill{position:relative;display:flex;align-items:center;gap:10px;height:46px;min-width:46px;width:min(340px,calc(100vw - 48px));padding:0 18px;border-radius:23px;overflow:hidden;background:#1b1b22;border:1px solid var(--line);color:var(--text);box-shadow:0 12px 30px rgba(0,0,0,.45);transition:width .55s cubic-bezier(.2,.9,.2,1),padding .55s cubic-bezier(.2,.9,.2,1),border-color .3s}
+.up-fill{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#bfdbfe,#7cb8ff 30%,#4aa3ff 65%,#2f6bff);opacity:.9;transition:width .12s linear}
+.up-ico,.up-name,.up-type{position:relative;z-index:1;white-space:nowrap}
+.up-ico{flex:none;display:grid;place-items:center;width:22px;height:22px}
+.up-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px;transition:opacity .25s}
+.up-type{flex:none;font:600 10px var(--mono);letter-spacing:.04em;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.1);color:var(--sub);transition:opacity .25s}
+.up.busy .up-ico svg{animation:upnudge 1s ease-in-out infinite}
+@keyframes upnudge{50%{transform:translateY(-3px)}}
+.up.busy .up-fill~.up-name,.up.busy .up-fill~.up-type{mix-blend-mode:normal}
+.up.done .up-pill{width:150px;border-color:#4aa3ff;box-shadow:0 12px 30px rgba(47,107,255,.35)}
+.up.done .up-fill{width:100%!important}
+.up.done .up-name,.up.done .up-type{opacity:0;position:absolute}
+.up-ok{position:relative;z-index:1;display:none;align-items:center;gap:8px;font-size:14px;font-weight:500;color:#06101f;white-space:nowrap}
+.up.done .up-ok{display:flex}
+.up.done .up-ico{color:#06101f}
+.up.fail .up-pill{border-color:#5a2529}.up.fail .up-fill{background:#5a2529}
+.up-b{position:absolute;bottom:20px;border-radius:50%;background:#bfdbfe;opacity:0;pointer-events:none}
+.up.done .up-b{animation:upb 1s ease-out forwards}
+@keyframes upb{0%{opacity:.9;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-46px) scale(1)}}
+@media (prefers-reduced-motion:reduce){.up,.up.in,.up.out,.up-pill,.up-fill{transition:none}.up.busy .up-ico svg,.up.done .up-b{animation:none}}
