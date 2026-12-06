@@ -16,7 +16,9 @@ setChip = function (s) {
   baseSetChipCMP(s);
   const b = $("model-btn"); if (!b) return;
   const n = s.model || "";
-  b.textContent = (n ? parseModel(n, 0).pretty : "No model") + " ▾"; b.title = n ? "Switch model: " + n : "Pick a model";
+  const label = (n ? parseModel(n, 0).pretty : "No model") + " ▾";
+  if (b.textContent !== label) { b.textContent = label; b.classList.remove("swap"); void b.offsetWidth; b.classList.add("swap"); }
+  b.title = n ? "Switch model: " + n : "Pick a model";
 };
 paintChatMode(); paintMode();
 
@@ -46,20 +48,42 @@ function cmpGroups(rows, sort) {
   }
   return CMP_USE_ORDER.map((u) => [u, rows.filter((r) => r.use === u).sort((a, b) => b.p.smarts - a.p.smarts || a.m.size - b.m.size)]).filter((x) => x[1].length);
 }
+let cmpIdx = 0;
 function cmpRow(r, active) {
   const q = r.p.quant ? r.p.quant.q : "";
   const rest = sortRowMeta(r);
-  return `<button class="mi mm-row${r.m.path === active ? " on" : ""}" data-path="${esc(r.m.path)}" title="${esc(r.m.name)}">` +
+  return `<button class="mi mm-row${r.m.path === active ? " on" : ""}" style="--i:${cmpIdx++}" data-path="${esc(r.m.path)}" title="${esc(r.m.name)}">` +
     `<i class="mm-dot" style="background:${r.f.color}" title="${esc(r.f.label)}"></i><span class="mm-name">${esc(r.p.pretty)}</span>` +
     `<span class="mm-meta">${rest}${q ? `<em>${esc(q)}</em>` : ""}</span></button>`;
 }
 const sortRowMeta = (r) => `${cmpGb(r.m.size)}`;
 let cmpModels = [], cmpActive = "";
+function cmpListHtml() {
+  cmpIdx = 0;
+  const rows = cmpModels.filter((m) => m.kind !== "image").map(cmpInfo).filter((r) => !r.p.helper);
+  return cmpGroups(rows, cmpSort).map(([t, list]) => `<div class="mm-h">${esc(t)}</div>${list.map((r) => cmpRow(r, cmpActive)).join("")}`).join("") || `<div class="mm-h">No models yet</div>`;
+}
+// a soft highlight that slides between the buttons of a segmented control (sort, reasoning)
+function cmpInk(tabs) {
+  if (!tabs) return;
+  let ink = tabs.querySelector(".mm-ink"); if (!ink) { ink = document.createElement("i"); ink.className = "mm-ink"; tabs.prepend(ink); }
+  const b = tabs.querySelector('[aria-pressed="true"], .on'); if (!b || !b.offsetWidth) return;
+  if (!ink.dataset.init) { ink.style.transition = "none"; }
+  ink.style.left = b.offsetLeft + "px"; ink.style.top = b.offsetTop + "px"; ink.style.width = b.offsetWidth + "px"; ink.style.height = b.offsetHeight + "px";
+  if (!ink.dataset.init) { ink.dataset.init = "1"; void ink.offsetWidth; ink.style.transition = ""; }
+  tabs.dataset.ink = "1";
+}
+function cmpBindRows(menu) {
+  menu.querySelectorAll(".mm-row").forEach((b) => (b.onclick = () => {
+    const m = cmpModels.find((x) => x.path === b.dataset.path);
+    b.classList.add("picked");
+    setTimeout(() => { menu.hidden = true; b.classList.remove("picked"); if (m && m.path !== cmpActive && !generating) switchModel(m); }, 170);
+  }));
+}
 function cmpPaintModelMenu() {
   const menu = $("model-menu");
-  const rows = cmpModels.filter((m) => m.kind !== "image").map(cmpInfo).filter((r) => !r.p.helper);
   const tabs = CMP_SORTS.map(([k, l]) => `<button class="mm-tab${k === cmpSort ? " on" : ""}" data-s="${k}">${l}</button>`).join("");
-  const body = cmpGroups(rows, cmpSort).map(([t, list]) => `<div class="mm-h">${esc(t)}</div>${list.map((r) => cmpRow(r, cmpActive)).join("")}`).join("") || `<div class="mm-h">No models yet</div>`;
+  const body = cmpListHtml();
   const levels = Object.entries(CMP_THINK).map(([key, label]) =>
     `<button type="button" class="mm-tab" data-level="${key}" aria-pressed="false">${label}</button>`).join("");
   menu.innerHTML = `<div class="mm-reasoning" role="group" aria-label="Reasoning level"><span>Reasoning</span><div class="mm-tabs">${levels}</div></div>` +
@@ -72,17 +96,21 @@ function cmpPaintModelMenu() {
       if (button.dataset.level !== modeKey()) setMode(button.dataset.level);
     };
   });
-  menu.querySelectorAll("button[data-s]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); cmpSort = b.dataset.s; try { localStorage.setItem("orlune-msort", cmpSort); } catch (x) {} cmpPaintModelMenu(); }));
-  menu.querySelectorAll(".mm-row").forEach((b) => (b.onclick = () => {
-    menu.hidden = true; const m = cmpModels.find((x) => x.path === b.dataset.path);
-    if (m && m.path !== cmpActive && !generating) switchModel(m);
+  menu.querySelectorAll("button[data-s]").forEach((b) => (b.onclick = (e) => {
+    e.stopPropagation(); if (b.dataset.s === cmpSort) return; cmpSort = b.dataset.s; try { localStorage.setItem("orlune-msort", cmpSort); } catch (x) {}
+    menu.querySelectorAll("button[data-s]").forEach((x) => x.classList.toggle("on", x === b)); cmpInk(b.parentElement);
+    const list = menu.querySelector(".mm-list"); list.classList.add("swap-out");
+    setTimeout(() => { list.innerHTML = cmpListHtml(); list.classList.remove("swap-out"); list.scrollTop = 0; cmpBindRows(menu); }, 110);
   }));
+  cmpBindRows(menu);
+  menu.querySelectorAll(".mm-tabs").forEach((t) => { t.dataset.ink = ""; });
   menu.querySelector(".mm-more").onclick = () => { menu.hidden = true; openPanel("models"); setTab("web"); };
 }
 openModelMenu = async function () {
   const menu = $("model-menu"); if (!menu.hidden) { menu.hidden = true; return; }
   const r = await api().list_models(); cmpModels = r.models || []; cmpActive = r.active;
   cmpPaintModelMenu(); menu.hidden = false;
+  menu.querySelectorAll(".mm-tabs").forEach(cmpInk);
   menu.querySelector(".mm-row.on")?.scrollIntoView({ block: "nearest" });
 };
 
@@ -106,7 +134,12 @@ function cmpPaintReasoning() {
   for (const button of group.querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.dataset.level === modeKey()));
   }
+  group.dataset.lv = modeKey(); cmpInk(group.querySelector(".mm-tabs"));
 }
+// the chat bar shows the current effort as a small coloured dot on the model chip
+const cmpLvBase = paintMode;
+paintMode = function () { cmpLvBase(); document.body.dataset.lv = modeKey(); const b = $("model-btn"); if (b) { b.classList.remove("lv-pop"); void b.offsetWidth; b.classList.add("lv-pop"); } };
+paintMode();
 
 (function setupComposerTools() {
   const attach = $("attach-btn");

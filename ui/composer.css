@@ -77,3 +77,61 @@ body.code-mode{--od1:#dbeafe;--od2:#60a5fa;--od3:#2563eb;--od1l:#eff6ff;--od2l:#
   #chatmode-btn{width:100%;overflow:hidden;text-overflow:ellipsis}
   .bar #chatmode-menu{left:auto;right:-75px;min-width:0;width:min(230px,76vw)}
 }
+
+/* ===== Motion and effort colours for the chat bar menus ===== */
+:root{--lv-low:#4ade80;--lv-med:#facc15;--lv-high:#fb923c;--lv-od:#4aa3ff}
+/* menus pop in */
+@keyframes mmpop{from{opacity:0;transform:translateY(8px) scale(.965)}to{opacity:1;transform:none}}
+@keyframes mmrow{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bar .sel>.menu:not([hidden]),#composer-tools:not([hidden]){animation:mmpop .22s cubic-bezier(.2,.9,.25,1.1);transform-origin:bottom right}
+#composer-tools:not([hidden]){transform-origin:bottom left}
+.mm-row,#composer-tools .mi,.bar .sel>.menu .mi{transition:background-color .15s ease,transform .15s ease,box-shadow .2s ease}
+.mm-row{animation:mmrow .32s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i,0) * 22ms + 60ms)}
+.mm-row:hover,#composer-tools .mi:hover,.bar .sel>.menu .mi:hover{background:rgba(255,255,255,.065);transform:translateX(3px)}
+.mm-row:active,#composer-tools .mi:active{transform:scale(.98)}
+.mm-row.on{box-shadow:inset 2px 0 0 var(--accent)}
+.mm-row.picked{background:rgba(74,163,255,.2)!important;transform:scale(.985)}
+.mm-row.picked .mm-dot{animation:mmdot .17s ease-out}
+@keyframes mmdot{50%{transform:scale(2.2);box-shadow:0 0 12px currentColor}}
+.mm-dot{transition:transform .2s,box-shadow .2s}
+.mm-row:hover .mm-dot{transform:scale(1.35)}
+.mm-list{transition:opacity .11s ease,transform .11s ease}
+.mm-list.swap-out{opacity:0;transform:translateY(4px)}
+.mm-more{transition:background-color .15s,color .15s}.mm-more:hover{color:var(--text)}
+/* the sliding highlight inside the segmented controls */
+.mm-tabs{position:relative;isolation:isolate}
+.mm-ink{position:absolute;z-index:-1;left:0;top:0;width:0;height:0;border-radius:7px;background:rgba(255,255,255,.13);transition:left .32s cubic-bezier(.3,1.25,.4,1),top .25s ease,width .32s cubic-bezier(.3,1.25,.4,1),height .25s ease,background .25s ease,box-shadow .3s ease}
+.mm-tabs[data-ink="1"] .mm-tab.on,.mm-tabs[data-ink="1"] .mm-reasoning button[aria-pressed="true"],.mm-reasoning[data-lv] button[aria-pressed="true"]{background:transparent}
+.mm-tab{position:relative;transition:color .2s ease}
+.mm-tab:hover{color:var(--text)}
+.mm-tab:active{transform:scale(.95)}
+/* reasoning: one colour per effort, Overdrive is the cool one */
+.mm-reasoning button[data-level="low"]{--lc:var(--lv-low)}
+.mm-reasoning button[data-level="medium"]{--lc:var(--lv-med)}
+.mm-reasoning button[data-level="high"]{--lc:var(--lv-high)}
+.mm-reasoning button[data-level="ultramode"]{--lc:var(--lv-od)}
+.mm-reasoning button[data-level]:not([aria-pressed="true"]):hover{color:var(--lc)}
+.mm-reasoning button[aria-pressed="true"]{color:var(--lc)!important;font-weight:500}
+.mm-reasoning[data-lv="low"] .mm-ink{background:rgba(74,222,128,.17);box-shadow:inset 0 0 0 1px rgba(74,222,128,.5),0 0 14px rgba(74,222,128,.2)}
+.mm-reasoning[data-lv="medium"] .mm-ink{background:rgba(250,204,21,.16);box-shadow:inset 0 0 0 1px rgba(250,204,21,.5),0 0 14px rgba(250,204,21,.2)}
+.mm-reasoning[data-lv="high"] .mm-ink{background:rgba(251,146,60,.17);box-shadow:inset 0 0 0 1px rgba(251,146,60,.5),0 0 14px rgba(251,146,60,.2)}
+.mm-reasoning[data-lv="ultramode"] .mm-ink{background:linear-gradient(110deg,#2f6bff,#38bdf8,#818cf8,#2f6bff);background-size:220% 100%;box-shadow:0 0 18px rgba(74,163,255,.65),inset 0 1px 0 rgba(255,255,255,.35);animation:mmflow 2.6s linear infinite}
+.mm-reasoning[data-lv="ultramode"] button[aria-pressed="true"]{color:#fff!important;text-shadow:0 1px 8px rgba(8,20,60,.6)}
+@keyframes mmflow{to{background-position:220% 0}}
+/* the effort dot on the model chip */
+#model-btn::before{content:"";display:inline-block;width:7px;height:7px;margin:0 7px 1px 0;border-radius:50%;background:var(--lvc,var(--lv-high));vertical-align:middle;transition:background .3s ease,box-shadow .3s ease}
+body[data-lv="low"] #model-btn{--lvc:var(--lv-low)}
+body[data-lv="medium"] #model-btn{--lvc:var(--lv-med)}
+body[data-lv="high"] #model-btn{--lvc:var(--lv-high)}
+body[data-lv="ultramode"] #model-btn{--lvc:var(--lv-od)}
+body[data-lv="ultramode"] #model-btn::before{box-shadow:0 0 0 0 rgba(74,163,255,.7),0 0 10px rgba(74,163,255,.8);animation:mmpulse 1.8s ease-out infinite}
+@keyframes mmpulse{0%{box-shadow:0 0 0 0 rgba(74,163,255,.6),0 0 10px rgba(74,163,255,.8)}100%{box-shadow:0 0 0 8px rgba(74,163,255,0),0 0 10px rgba(74,163,255,.8)}}
+#model-btn.lv-pop::before{animation:mmdotpop .45s cubic-bezier(.3,1.6,.5,1)}
+body[data-lv="ultramode"] #model-btn.lv-pop::before{animation:mmdotpop .45s cubic-bezier(.3,1.6,.5,1),mmpulse 1.8s .45s ease-out infinite}
+@keyframes mmdotpop{0%{transform:scale(.3)}60%{transform:scale(1.9)}100%{transform:scale(1)}}
+#model-btn.swap{animation:mmswap .35s cubic-bezier(.2,.9,.25,1)}
+@keyframes mmswap{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bar .sel>.menu:not([hidden]),#composer-tools:not([hidden]),.mm-row,#model-btn.swap,#model-btn::before,.mm-ink{animation:none!important;transition:none!important}}
+.mm-reasoning .mm-tab{white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none;flex:none}
+.mm-reasoning .mm-tabs{flex-wrap:nowrap}
+.mm-reasoning{flex-wrap:nowrap;justify-content:space-between;gap:10px}
