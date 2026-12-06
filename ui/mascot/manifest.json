@@ -1,0 +1,69 @@
+{
+  "width": 320,
+  "height": 320,
+  "transparent": true,
+  "fallback": "still.png",
+  "defaultState": "idle",
+  "animations": {
+    "idle": {
+      "file": "idle.webp",
+      "durationMs": 3600,
+      "loop": true
+    },
+    "blink": {
+      "file": "blink.webp",
+      "durationMs": 640,
+      "loop": false
+    },
+    "listen": {
+      "file": "listen.webp",
+      "durationMs": 2400,
+      "loop": true
+    },
+    "think": {
+      "file": "think.webp",
+      "durationMs": 2880,
+      "loop": true
+    },
+    "talk": {
+      "file": "talk.webp",
+      "durationMs": 1680,
+      "loop": true
+    },
+    "working": {
+      "file": "working.webp",
+      "durationMs": 1920,
+      "loop": true
+    },
+    "happy": {
+      "file": "happy.webp",
+      "durationMs": 1280,
+      "loop": false
+    },
+    "surprised": {
+      "file": "surprised.webp",
+      "durationMs": 960,
+      "loop": false
+    },
+    "sleep": {
+      "file": "sleep.webp",
+      "durationMs": 4400,
+      "loop": true
+    },
+    "confused": {
+      "file": "confused.webp",
+      "durationMs": 1680,
+      "loop": false
+    },
+    "sad": {
+      "file": "sad.webp",
+      "durationMs": 2880,
+      "loop": true
+    },
+    "wave": {
+      "file": "wave.webp",
+      "durationMs": 1840,
+      "loop": false
+    }
+  }
+}
