@@ -108,6 +108,7 @@ function aiGallery(img, thumb) {
     baseShowLive(on, label);
     const el = $("voice-live"); if (!el || !on || label || el.querySelector(".vbars")) return;
     const wave = el.querySelector("#voice-wave");
+    if (wave) return; // the glyph mound (orl29.js) draws the level instead of five bars
     const bars = document.createElement("span"); bars.className = "vbars"; bars.innerHTML = "<i></i><i></i><i></i><i></i><i></i>";
     if (wave) { wave.style.display = "none"; wave.after(bars); } else el.prepend(bars);
     const draw = () => {

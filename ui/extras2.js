@@ -124,7 +124,7 @@ async function pointAt(kind) {
     startAgentChat(agent, r.dir, r.name);
     $("input").value = "Look at this file and tell me what it is and what's in it."; autosize();
   } else {
-    const p = await api().ws_pick(); if (!p) return;
+    const p = await wsPick(); if (!p) return;
     startAgentChat(agent, p, "");
     $("input").value = "Give me an overview of this folder: what's in it and anything worth knowing."; autosize();
   }

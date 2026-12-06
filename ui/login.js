@@ -34,6 +34,7 @@
 
   // the thinking orb behind the logo (made once the orb engine has loaded)
   const orb = () => {
+    if (!$("lg-orb")) return;
     if (typeof Orbs === "undefined" || !Orbs) return;
     const cv = Orbs.make("breathing", 64); cv.classList.add("lg-orbcv"); $("lg-orb").appendChild(cv);
   };

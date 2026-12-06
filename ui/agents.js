@@ -221,13 +221,13 @@ async function runAgent(text) {
       reply.steps.push(s); reply.content = ""; reply.live = STEP_LABEL[call.name] ? STEP_LABEL[call.name][0] : "Working";
       updateAi(node, reply); Mascot.set(call.name === "run_python" ? "work" : "think");
       const result = await runTool(node, reply, call, ws);
-      s.status = /^Error|denied/i.test(result) ? "bad" : "ok"; s.result = result; reply.live = "";
+      s.status = /^Error|denied/i.test(result) ? "bad" : "ok"; s.result = result; reply.live = ""; if (typeof orlStep === "function") { orlStep(s.status === "ok", (STEP_LABEL[call.name] ? STEP_LABEL[call.name][1] : call.name) + (s.status === "ok" ? "" : " failed")); if (s.status === "bad" && typeof orlFail === "function") orlFail("A tool step failed", result); }
       updateAi(node, reply); save();
       convo.push({ role: "assistant", content: raw.trim() });
       convo.push({ role: "user", content: `<tool_result name="${call.name}">\n${result}\n</tool_result>\nThat was the real output. Continue: use another tool, or give your final answer in plain sentences based on it. Never write a <tool_result> tag yourself.` });
       if (step === (agent.steps || 10) - 1) reply.content = "_(stopped: reached the step limit for this agent; ask it to continue)_";
     }
-  } catch (e) { reply.content += `\n\n**Error:** ${e.message}`; outcome = "hurt"; }
+  } catch (e) { reply.content += `\n\n**Error:** ${e.message}`; outcome = "hurt"; if (typeof orlFail === "function") orlFail("The agent stopped", e.message); }
   if (outcome === "happy" && wantsGraph(text) && reply.content.trim() && !hasGraph(reply.content) && !agentStop) {
     reply.live = "Drawing the graph"; reply.hold = true; updateAi(node, reply);
     try { const g = await graphFollowUp(convo, reply.content); if (g) reply.content += "\n\n" + g; } catch (e) {}
@@ -320,7 +320,7 @@ function paintAgentBar() {
   if (!a) { $("input").placeholder = IMG.mode ? "Describe a picture" : "Message Orlune"; return; }
   bar.innerHTML = `<span class="ag-dot" style="background:${a.color}"></span><b>${esc(a.name)}</b><span class="sub">${a.tools.map((t) => TOOL_INFO[t].label).join(" · ")}</span><span class="spacer"></span>` +
     (a.tools.some((t) => FILE_TOOLS.includes(t)) ? `<button class="pill ws" title="The only folder this agent's file tools can use">${c.agent.ws ? "Folder: " + esc(c.agent.ws.split(/[\\/]/).pop()) : "Pick a folder…"}</button>` : "");
-  bar.querySelector(".ws")?.addEventListener("click", async () => { const p = await api().ws_pick(); if (p) { c.agent.ws = p; save(); paintAgentBar(); toast("Folder set"); } });
+  bar.querySelector(".ws")?.addEventListener("click", async () => { const p = await wsPick(); if (p) { c.agent.ws = p; save(); paintAgentBar(); toast("Folder set"); } });
   $("input").placeholder = "Ask " + a.name + "…";
 }
 const baseRenderAll = renderAll;
@@ -355,7 +355,7 @@ function paintAgents() {
     d.innerHTML = `<div class="row1"><span class="nm"><span class="ag-dot" style="background:${a.color}"></span>${esc(a.name)}${a.builtin ? "" : ' <span class="tagv">yours</span>'}</span><span class="badge">${esc((MODES[a.mode] || MODES.high).label)} thinking</span></div>
       <div class="sub small">${esc(a.about || "")}</div><div class="chips">${a.tools.map((t) => `<span class="tool">${TOOL_INFO[t].label}</span>`).join("")}</div>
       <div class="acts"><button class="btn go st">Start chat</button><button class="btn ed">${a.builtin ? "Customise" : "Edit"}</button>${a.builtin ? "" : '<button class="btn stop rm">Delete</button>'}</div>`;
-    d.querySelector(".st").onclick = async () => { let ws = ""; if (a.tools.some((t) => FILE_TOOLS.includes(t)) && confirm(`${a.name} can work with files in one folder you choose. Pick a folder now?\n\n(Cancel to start without one; you can pick it later from the chat.)`)) ws = await api().ws_pick(); startAgentChat(a, ws); };
+    d.querySelector(".st").onclick = async () => { let ws = ""; if (a.tools.some((t) => FILE_TOOLS.includes(t)) && confirm(`${a.name} can work with files in one folder you choose. Pick a folder now?\n\n(Cancel to start without one; you can pick it later from the chat.)`)) ws = await wsPick(); startAgentChat(a, ws); };
     d.querySelector(".ed").onclick = () => editAgent(a);
     d.querySelector(".rm")?.addEventListener("click", () => { if (!confirm(`Delete ${a.name}?`)) return; state.settings.agents = AG().filter((x) => x.id !== a.id); save(); paintAgents(); });
     el.appendChild(d);

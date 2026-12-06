@@ -48,8 +48,8 @@ window.addEventListener("dragover", (e) => {
   DZ.last = performance.now();
   const r = box.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   const ex = Math.max(Math.abs(e.clientX - cx) - r.width / 2, 0), ey = Math.max(Math.abs(e.clientY - cy) - r.height / 2, 0);
-  const dist = Math.hypot(ex, ey), over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-  const prox = Math.max(0, 1 - dist / DZ_NEAR);
+  const dist = Math.hypot(ex, ey), mr = ($("main") || box).getBoundingClientRect(), over = e.clientX >= mr.left && e.clientX <= mr.right && e.clientY >= mr.top && e.clientY <= mr.bottom;
+  const prox = over ? 1 : Math.max(0, 1 - dist / DZ_NEAR);
   if (prox === 0) return dzReset();
   const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.max(Math.hypot(dx, dy), 1), pull = over ? 0 : prox * DZ_MAX_PULL;
   const calm = dzReduced();

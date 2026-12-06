@@ -33,7 +33,7 @@ paintAgents = function () {
       <div class="ag-foot"><span class="ag-tools" title="${esc(tools.join(", "))}">${esc(tools.slice(0, 3).join(" · "))}${tools.length > 3 ? " +" + (tools.length - 3) : ""}</span><button class="btn go ag-st">Start</button></div>`;
     d.querySelector(".ag-st").onclick = async () => {
       let ws = "";
-      if (a.tools.some((t) => FILE_TOOLS.includes(t)) && confirm(`${a.name} can work with files in one folder you choose. Pick a folder now?\n\n(Cancel to start without one; you can pick it later from the chat.)`)) ws = await api().ws_pick();
+      if (a.tools.some((t) => FILE_TOOLS.includes(t)) && confirm(`${a.name} can work with files in one folder you choose. Pick a folder now?\n\n(Cancel to start without one; you can pick it later from the chat.)`)) ws = await wsPick();
       startAgentChat(a, ws);
     };
     d.querySelector(".ag-ed").onclick = () => editAgent(a);

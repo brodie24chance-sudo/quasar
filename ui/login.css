@@ -41,3 +41,9 @@
 .lg-go:disabled{opacity:.6}
 .lg-note{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px!important;color:var(--faint)!important;margin-top:8px!important}
 @media (prefers-reduced-motion:reduce){.lg-aurora i,.lg-word,.lg-go::before{animation:none}.lg-ink{transition:none}}
+
+.lg-hero{width:132px!important;height:132px!important;margin:0 auto 10px!important}.lg-hero #lg-logo{display:block}
+#lg-logo{width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(47,107,255,.35));animation:lgfloat 5s ease-in-out infinite}
+.lg-hero::after{content:"";position:absolute;inset:-30px;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(74,163,255,.28),transparent 40%);filter:blur(22px);animation:lgspin 7s linear infinite;z-index:-1}
+@keyframes lgfloat{50%{transform:translateY(-4px) scale(1.02)}}@keyframes lgspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#lg-logo,.lg-hero::after{animation:none}}

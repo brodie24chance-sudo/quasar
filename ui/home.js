@@ -26,7 +26,7 @@ function homeActions() {
   const code = document.body.classList.contains("code-mode");
   return [
     ["chat", "New chat", "Start fresh", () => { if (code) setCodeMode(false); else { closePanels(); newChat(); $("input").focus(); } if (code) setTimeout(() => $("input").focus(), 400); }],
-    ["code", "New code project", "Pick a folder and start building", async () => { closePanels(); if (!document.body.classList.contains("code-mode")) await setCodeMode(true); newChat(); const p = await api().ws_pick(); if (p) { const c = cur(); if (c && c.agent) c.agent.ws = p; state.settings.codeWs = p; save(); paintAgentBar(); } $("input").focus(); }],
+    ["code", "New code project", "Pick a folder and start building", async () => { closePanels(); if (!document.body.classList.contains("code-mode")) await setCodeMode(true); newChat(); const p = await wsPick(); if (p) { const c = cur(); if (c && c.agent) c.agent.ws = p; state.settings.codeWs = p; save(); paintAgentBar(); } $("input").focus(); }],
     ["compare", "Compare models", "One prompt, two answers", () => openPanel("compare")],
     ["image", "Make a picture", "Describe it, get an image", () => { closePanels(); const c = cur(); if (!c || c.messages.length || c.agent) newChat(); if (typeof setImageMode === "function") setImageMode(true); $("input").focus(); }],
     ["folder", "Open a folder", "Explore and summarize it", () => { closePanels(); if (typeof pointAt === "function") pointAt("folder"); }],

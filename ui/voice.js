@@ -104,7 +104,8 @@ async function finishMic(transcribe) {
       return toast("I didn't catch that. Try again a little closer to the microphone.");
     }
     const i = $("input");
-    i.value = (i.value.trim() ? i.value.replace(/\s*$/, " ") : "") + text; autosize(); i.focus(); i.setSelectionRange(i.value.length, i.value.length);
+    const pre = i.value.trim() ? i.value.replace(/\s*$/, " ") : ""; if (typeof orlStream === "function") await orlStream(i, pre, text);
+    i.value = pre + text; autosize(); i.focus(); i.setSelectionRange(i.value.length, i.value.length);
     if (state.settings.voiceSend && !generating) send();
   } finally { VOICE.busy = false; micBtn.classList.remove("busy"); showLive(false); }
 }

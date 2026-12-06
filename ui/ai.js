@@ -350,7 +350,7 @@ function paintMemory() {
     if (!name || !prompt) return toast("Give the task a name and something to ask");
     const t = { id: Date.now().toString(36), name, prompt, every: $("sch-every").value, day: +$("sch-day").value, time: $("sch-time").value || "09:00", agent: $("sch-agent").value, last: Date.now() };
     const ag = t.agent && agentById(t.agent);
-    if (ag && ag.tools.some((x) => FILE_TOOLS.includes(x))) { const p = await api().ws_pick(); if (p) t.ws = p; }
+    if (ag && ag.tools.some((x) => FILE_TOOLS.includes(x))) { const p = await wsPick(); if (p) t.ws = p; }
     SCHED().push(t); save(); paintSched(); $("sch-name").value = ""; $("sch-prompt").value = ""; toast("Scheduled: " + name);
   };
   const baseApplyAIX = applySettings;

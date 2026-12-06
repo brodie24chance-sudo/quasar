@@ -1271,6 +1271,16 @@ class Api:
             stat = self._git(cwd, "diff", "--shortstat", "HEAD")[1].strip()
         except Exception:
             stat = ""
+        try:  # per-file added / removed line counts for the Review changes card
+            ns = {}
+            for ln in self._git(cwd, "diff", "--numstat", "HEAD")[1].splitlines():
+                p = ln.split("\t")
+                if len(p) == 3:
+                    ns[p[2].strip().strip('"')] = [int(p[0]) if p[0].isdigit() else 0, int(p[1]) if p[1].isdigit() else 0]
+            for f in files:
+                f["a"], f["d"] = ns.get(f["path"], [0, 0])
+        except Exception:
+            pass
         return {"ok": True, "repo": True, "branch": branch, "files": files, "stat": stat, "more": max(0, len(lines) - 201)}
 
     def git_diff(self, ws, rel=""):

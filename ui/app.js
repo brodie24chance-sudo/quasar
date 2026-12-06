@@ -229,7 +229,7 @@ async function send() {
       if (typeof looping === "function" && (looping(reply.content) || looping(reply.reasoning))) { reply.looped = true; abortCtl.abort(); break; }
       if (!frame) frame = requestAnimationFrame(paint);
     }
-  } catch (e) { outcome = e.name === "AbortError" ? "confused" : "hurt"; if (e.name !== "AbortError") reply.content += `\n\n**Error:** ${e.message}`; }
+  } catch (e) { outcome = e.name === "AbortError" ? "confused" : "hurt"; if (e.name !== "AbortError") { reply.content += `\n\n**Error:** ${e.message}`; if (typeof orlFail === "function") orlFail("The reply failed", e.message); } }
   if (reply.looped) {
     delete reply.looped; outcome = "confused";
     reply.content = (typeof trimLoop === "function" ? trimLoop(reply.content) : reply.content).trim() + "\n\n_(stopped: the model started repeating itself. A bigger or less compressed model, like a Q4 one, avoids this.)_";
