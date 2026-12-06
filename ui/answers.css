@@ -84,3 +84,12 @@ body.code-mode .line.user::before{color:var(--blue-2,#60a5fa)}
 #model-menu .mm-meta em{background:rgba(255,255,255,.05);padding:1px 6px;border-radius:5px;margin-left:8px}
 #model-menu .mm-more{font-size:.78em!important;color:var(--sub)!important}
 #model-menu .mm-more::before{content:"+ "}
+
+/* the whip beside send */
+.whip{font:600 .8em var(--mono,"Cascadia Mono",Consolas,monospace);background:none;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:var(--faint,#8a8a95);padding:6px 9px;margin-right:6px;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.whip:hover{color:var(--text);border-color:rgba(255,255,255,.22)}
+.whip-cv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}
+.whip .wh-g{display:inline-flex;vertical-align:middle}
+.whip.on{color:#ffab41;border-color:rgba(255,171,65,.5);background:rgba(255,171,65,.08);text-shadow:0 0 10px rgba(255,171,65,.5)}
+.whip-say{position:fixed;z-index:10000;max-width:220px;padding:6px 10px;border-radius:10px;background:#09090c;border:1px solid rgba(255,171,65,.45);color:#ffd9a0;font:600 .8em var(--mono,"Cascadia Mono",Consolas,monospace);box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none;transition:opacity .4s}
+.whip-say.out{opacity:0}
