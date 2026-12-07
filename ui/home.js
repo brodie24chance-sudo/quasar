@@ -56,7 +56,7 @@ async function homePaint() {
   }).join("") : `<div class="hm2-empty">Your chats will show up here.</div>`;
   $("hm2-chats").querySelectorAll(".hm2-chat").forEach((b) => (b.onclick = () => { if (generating) return toast("Wait for the reply to finish first"); state.current = b.dataset.id; closePanels(); renderAll(); $("input").focus(); }));
   $("hm2-tip").textContent = "Tip: " + HOME_TIPS[Math.floor(Date.now() / 60000) % HOME_TIPS.length];
-  $("hm2-start").checked = state.settings.homeStart !== false;
+  $("hm2-start").checked = state.settings.homeStart === true;
   setTimeout(() => p.classList.add("seen"), 40);
 }
 // open Home when Orlune starts, once, if you are not already in the middle of something
@@ -65,7 +65,7 @@ const baseApplySettingsHM = applySettings;
 applySettings = function () {
   baseApplySettingsHM();
   if (homeOnce) return; homeOnce = true;
-  setTimeout(() => { const c = cur(); if (state.settings.homeStart !== false && !document.querySelector(".panel.on") && (!c || !c.messages.length) && $("auth")?.hidden !== false) openPanel("home"); }, 900);
+  setTimeout(() => { const c = cur(); if (state.settings.homeStart === true && !document.querySelector(".panel.on") && (!c || !c.messages.length) && $("auth")?.hidden !== false) openPanel("home"); }, 900);
 };
 const basePaletteActionsHM = paletteActions;
 paletteActions = function () { const A = basePaletteActionsHM(); A.push({ label: "Go to Home", hint: "", kind: "action", run: () => openPanel("home") }); return A; };

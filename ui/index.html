@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="tools.css">
 <link rel="stylesheet" href="mascot.css">
 <link rel="stylesheet" href="answers.css">
+<link rel="stylesheet" href="simple.css">
 </head>
 <body>
 
@@ -50,13 +51,6 @@
   </div>
 </section>
 
-<section id="boot">
-  <img src="icon.png" alt="">
-  <p><span id="spin">⠋</span> <span id="boot-title">Loading</span><span class="dots"></span></p>
-  <div class="pbar"><i></i></div>
-  <p id="boot-msg" class="sub">starting</p>
-  <button id="boot-open-models" class="btn" hidden>Open Models</button>
-</section>
 
 <div id="app" hidden>
   <aside id="sidebar">
@@ -192,6 +186,7 @@
     <label>Text size: <b id="fs-val">15</b><input id="set-fs" type="range" min="12" max="22" step="1"></label>
     <label class="row"><input id="set-hl" type="checkbox"> Red and green highlights in replies</label>
     <label class="row"><input id="set-anim" type="checkbox"> Animations</label>
+    <label>Free up memory when idle<select id="set-rest"><option value="0">Off</option><option value="5">After 5 minutes</option><option value="15">After 15 minutes</option><option value="30">After 30 minutes</option><option value="60">After 1 hour</option></select></label>
     <label class="row" hidden><input id="set-mascot" type="checkbox"> Mascot</label>
     <button id="delete-all" class="btn stop">Delete all chats</button>
   </aside>
@@ -263,5 +258,6 @@
 <script src="tune.js"></script>
 <script src="uploadpill.js"></script>
 <script src="orl29.js"></script>
+<script src="rest.js"></script>
 </body>
 </html>

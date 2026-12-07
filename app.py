@@ -764,6 +764,14 @@ class Api:
                 return {"reloading": True}
         return {"reloading": False}
 
+    def idle_unload(self):
+        """The window has been idle: unload the chat model to give the memory back. wake_text() loads it again."""
+        if server.state != "ready":
+            return {"ok": False}
+        server.pause()
+        server.message = "resting to free memory"
+        return {"ok": True}
+
     def wake_text(self):
         """Called before a chat message: give the graphics card back to the chat model if images had it."""
         if server.state == "paused":

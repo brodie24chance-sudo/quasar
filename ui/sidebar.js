@@ -85,13 +85,18 @@ function toggleMore(force) {
   if (m) m.remove();
   m = document.createElement("div"); m.id = "sb-more-menu"; m.className = "sb-menu";
   const items = [
+    ["home", "Home", "Your overview", () => openPanel("home")],
+    ["saved", "Saved", "Answers you kept", () => openPanel("saved")],
+    ["sched", "Scheduled", "Tasks that run on a schedule", () => jumpSettings("sched-list")],
+    ["train", "Train", "Teach it your files and rules", () => openPanel("train")],
+    ["plus", "Open a folder", "Work on files in a folder", () => pointAt("folder")],
+    ["compare", "Side by side", "Show a second chat next to this one", () => tbSplit(true)],
+    ["context", "Check for updates", "Get the newest Orlune", () => $("upd-btn").click()],
     ["memory", "Memory", "Facts it keeps about you", () => jumpSettings("mem-list")],
     ["voice", "Voice", "Talk and listen", () => jumpSettings("voice-parts")],
     ["tools", "Plugins / MCPs", "Connected plugins and tool servers", () => jumpSettings("mcp-list")],
     ["compare", "Compare models", "One prompt, two models", () => openPanel("compare")],
     ["perf", "Performance", "Live speed and memory", () => perfToggle(true)],
-    ["context", "Context", "How full this chat is", () => openPanel("usage")],
-    ["settings", "Settings", "Everything else", () => openPanel("settings")],
   ];
   m.innerHTML = items.map(([i, l, h], n) => `<button data-n="${n}">${sbSvg(i, 16)}<span><b>${l}</b><em>${h}</em></span></button>`).join("");
   m.querySelectorAll("button").forEach((b) => (b.onclick = () => { toggleMore(); items[+b.dataset.n][3](); }));

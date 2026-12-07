@@ -97,7 +97,7 @@ const Orbs = (() => {
   const E = window.ThinkingOrbs; if (!E) return null;
   const RAINBOW = [[226, 238, 255], [147, 197, 253], [74, 163, 255], [47, 107, 255], [96, 165, 250], [191, 219, 254], [226, 238, 255]]; // blue only
   const BLUES = [[226, 238, 255], [147, 197, 253], [59, 130, 246], [37, 99, 235], [96, 165, 250], [191, 219, 254], [226, 238, 255]];
-  const rain = (f) => { const RAIN = document.body.classList.contains("code-mode") ? BLUES : RAINBOW; f = ((f % 1) + 1) % 1; const p = f * (RAIN.length - 1), i = Math.floor(p), k = p - i, a = RAIN[i], b = RAIN[i + 1]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
+  const rain = (f, pal) => { const RAIN = pal || (document.body.classList.contains("code-mode") ? BLUES : RAINBOW); f = ((f % 1) + 1) % 1; const p = f * (RAIN.length - 1), i = Math.floor(p), k = p - i, a = RAIN[i], b = RAIN[i + 1]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
   const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const live = new Set();
   function paint(o, tSec) {
@@ -109,7 +109,7 @@ const Orbs = (() => {
     if (o.gain != null) ctx.setTransform(dpr * o.gain, 0, 0, dpr * o.gain, c * dpr * (1 - o.gain), c * dpr * (1 - o.gain)); // voice level pulses the orb
     const col = (x, y, w, a) => {
       const depth = 1 - Math.min(1, Math.max(0, w));           // near dots brighter, like the original on dark
-      const [r, g, b] = o.still ? [150, 150, 150] : rain(Math.atan2(y - c, x - c) / (Math.PI * 2) + 0.5 + spin);
+      const [r, g, b] = o.still ? [150, 150, 150] : rain(Math.atan2(y - c, x - c) / (Math.PI * 2) + 0.5 + spin, o.pal);
       const k = 0.45 + 0.55 * depth;
       return `rgba(${r * k | 0},${g * k | 0},${b * k | 0},${(a ?? 1) * (o.still ? 0.55 : 1)})`;
     };

@@ -1,0 +1,28 @@
+/* model loading bar, in the chat box's place */
+#load-bar{display:none;width:100%;max-width:720px;margin:0 auto 14px;padding:16px 20px;border:1px solid var(--line);border-radius:16px;background:var(--raise);--lb:#ff5c5c}
+#composer.loading>*{display:none!important}
+#composer.loading>#load-bar{display:block!important}
+#load-bar[data-c="orange"]{--lb:#ff9a3d}#load-bar[data-c="yellow"]{--lb:#ffd84a}#load-bar[data-c="green"]{--lb:#4ade80}
+.lb-top{display:flex;justify-content:space-between;gap:12px;font-size:.85em;color:var(--sub);margin-bottom:8px}
+.lb-pct{font-family:var(--mono,monospace);color:var(--lb)}
+.lb-g{font:600 15px/1.2 var(--mono,"Cascadia Mono",Consolas,monospace);color:var(--lb);white-space:nowrap;overflow:hidden;transition:color .35s}
+.lb-acts{display:flex;gap:8px;margin-top:12px}.lb-acts[hidden]{display:none}
+
+/* ---------- a quieter screen: the extras live under More ---------- */
+#sb-home,#sb-saved,#sb-sched,#sidebar nav [data-open="train"]{display:none!important}
+body:not(.code-mode) #sidebar nav+.sb-sec,body:not(.code-mode) #sb-folder{display:none!important}
+#sb-more-menu{max-height:min(62vh,520px);overflow:auto}
+#sb-more-menu em{display:none}
+#sb-tabs:has([data-k="all"][aria-selected="true"]){max-height:0;opacity:0;overflow:hidden;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0!important;transition:max-height .2s,opacity .2s}
+.sb-chats:hover+#sb-tabs,#sb-tabs:hover,#sb-tabs:focus-within{max-height:44px!important;opacity:1!important;padding:3px!important;border-width:1px!important}
+#upd-btn:not(.has):not(.busy),#rail-btn,#title,#tabs{display:none!important}
+body:not(.nosb) #sb-open{display:none!important}
+#dl-btn:not(.busy){display:none!important}
+#messages .greet .greet-sub,#composer #fc-foot{display:none!important}
+/* Code mode's side panel: drop the what-if simulator and the token breakdown */
+#cd-try,#cd-legend{display:none!important}
+#p-home:not(.stats) .hm2-stats,#p-home:not(.stats) #hd-grid{display:none!important}
+.hm2-more{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--sub);font:inherit;font-size:.85em;cursor:pointer}.hm2-more:hover{color:var(--text)}
+
+/* Chat and Code: a large thinking orb */
+.line.ai .body>canvas.msc.orb{filter:brightness(1.45) saturate(1.2) drop-shadow(0 0 9px rgba(150,130,255,.55))!important}

@@ -93,18 +93,46 @@ function applySettings() {
   document.querySelectorAll(".theme").forEach((b) => b.classList.toggle("on", b.dataset.theme === s.theme));
 }
 
-// ---------- boot / loading overlay ----------
-const frames = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏";
-let spinI = 0; setInterval(() => ($("spin").textContent = frames[spinI++ % frames.length]), 90);
+// ---------- model loading: a bar takes the chat box's place until the model is ready ----------
+const LOAD = { run: 0 };
+function loadBar() {
+  let el = $("load-bar"); if (el) return el;
+  el = document.createElement("div"); el.id = "load-bar"; el.setAttribute("role", "status");
+  el.innerHTML = '<div class="lb-top"><span class="lb-t"></span><span class="lb-pct"></span></div><div class="lb-g" aria-hidden="true"></div>' +
+    '<div class="lb-acts" hidden><button class="btn go" data-a="models">Open Models</button><button class="btn" data-a="close">Close</button></div>';
+  el.addEventListener("click", (e) => { const a = e.target.closest("button")?.dataset.a; if (!a) return; $("composer").classList.remove("loading"); if (a === "models") openPanel("models"); });
+  $("box").before(el); return el;
+}
+function loadPaint(el, p) {
+  const N = Math.max(24, Math.floor((el.querySelector(".lb-g").clientWidth || 360) / 9)), f = p * N, t = performance.now() / 160, g = ".:+%#@"; let s = "";
+  for (let i = 0; i < N; i++) { const d = f - i; s += d >= 1 ? g[(Math.floor(t + i * 1.7) % 3) + 3] : d > 0 ? g[Math.floor(d * 3)] : "\u00b7"; }
+  el.querySelector(".lb-g").textContent = s; el.querySelector(".lb-pct").textContent = Math.round(p * 100) + "%";
+  el.dataset.c = p < 0.25 ? "red" : p < 0.5 ? "orange" : p < 0.75 ? "yellow" : "green";
+}
 async function waitReady(title) {
-  const boot = $("boot"); boot.classList.remove("hide", "err"); boot.style.display = "";
-  $("boot-title").textContent = title; $("boot-open-models").hidden = true; Mascot.set("work");
+  const run = ++LOAD.run, el = loadBar(), start = Date.now(), mine = () => run === LOAD.run; let shown = false;
+  // the engine gives no percentage, so the bar is paced by how long this took last time
+  const expect = ((state.settings && state.settings.loadMs) || {})[title] || 12000;
   for (;;) {
     let s; try { s = await api().get_status(); } catch (e) { await sleep(300); continue; }
-    $("boot-msg").textContent = s.message; port = s.port;
-    if (s.state === "ready") { nCtx = 0; setChip(s); Mascot.set("idle"); Mascot.happy(); boot.classList.add("hide"); setTimeout(() => (boot.style.display = "none"), 520); return true; }
-    if (s.state === "error") { Mascot.set("dead"); boot.classList.add("err"); $("boot-title").textContent = "Could not load the model"; $("boot-open-models").hidden = false; return false; }
-    await sleep(600);
+    port = s.port;
+    if (s.state === "ready") {
+      nCtx = 0; setChip(s); Mascot.set("idle"); Mascot.happy();
+      if (shown) (state.settings.loadMs = state.settings.loadMs || {})[title] = Date.now() - start;
+      if (shown && mine()) { loadPaint(el, 1); await sleep(450); }
+      if (mine()) $("composer").classList.remove("loading");
+      return true;
+    }
+    if (s.state === "error") {
+      Mascot.set("dead");
+      if (mine()) { $("composer").classList.add("loading"); loadPaint(el, 1); el.dataset.c = "red"; el.querySelector(".lb-t").textContent = s.message || "Could not load the model"; el.querySelector(".lb-pct").textContent = ""; el.querySelector(".lb-acts").hidden = false; }
+      return false;
+    }
+    if (mine()) {
+      if (!shown) { shown = true; Mascot.set("work"); $("composer").classList.add("loading"); el.querySelector(".lb-acts").hidden = true; }
+      el.querySelector(".lb-t").textContent = /retry/i.test(s.message || "") ? title + " · " + s.message : title; loadPaint(el, 0.95 * (1 - Math.exp((-1.8 * (Date.now() - start)) / expect)));
+    }
+    await sleep(250);
   }
 }
 let lastStatus = {};
@@ -344,7 +372,6 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePanel
 document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => setTab(t.dataset.tab)));
 $("q-go").onclick = () => searchWeb($("q").value.trim()); $("q").addEventListener("keydown", (e) => e.key === "Enter" && searchWeb($("q").value.trim()));
 document.querySelectorAll(".chipbtn").forEach((b) => (b.onclick = () => { $("q").value = b.dataset.q; searchWeb(b.dataset.q); }));
-$("boot-open-models").onclick = () => { $("boot").style.display = "none"; openPanel("models"); };
 $("messages").addEventListener("click", (e) => {
   if (!e.target.classList.contains("copy")) return;
   const code = e.target.closest(".codeblock").querySelector("code").innerText, ok = () => { e.target.textContent = "Copied!"; setTimeout(() => (e.target.textContent = "Copy code"), 1500); };
@@ -362,10 +389,9 @@ $("delete-all").onclick = () => { if (generating || !confirm("Delete all chats?"
 async function boot() {
   await ensureLogin();
   await loadData(); applySettings();
-  const ok = await waitReady("Loading model");
   $("app").hidden = false;
   if (!state.chats.length) newChat(); else { state.current = state.chats[0].id; renderAll(); }
-  if (ok) $("input").focus();
+  if (await waitReady("Loading model")) $("input").focus();
   pollDownload();
 }
 window.addEventListener("pywebviewready", boot);

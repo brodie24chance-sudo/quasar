@@ -12,15 +12,6 @@ if (!api().auth_profile) {
 }
 const sleepT = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// ---------- boot log ----------
-(function () {
-  const boot = $("boot"), log = document.createElement("pre"); log.id = "boot-log"; boot.appendChild(log);
-  const line = (t, tag = "ok") => { const d = document.createElement("div"); d.innerHTML = tag === "dim" ? `<span class="dim">      ${esc(t)}</span>` : `<span class="${tag === "wait" ? "dim" : "ok"}">[ ${tag === "wait" ? ".." : "ok"} ]</span> ${esc(t)}`; log.appendChild(d); while (log.children.length > 8) log.firstChild.remove(); };
-  ["orlune // offline ai", "bootloader", "sandbox: python locked down", "engine: llama.cpp"].forEach((t, i) => setTimeout(() => line(t, i ? "ok" : "dim"), 180 + i * 260));
-  let last = "";
-  new MutationObserver(() => { const m = $("boot-msg").textContent.trim(); if (m && m !== last) { last = m; line(m, /^ready/i.test(m) ? "ok" : "wait"); } }).observe($("boot-msg"), { childList: true, characterData: true, subtree: true });
-})();
-
 // ---------- typed greeting ----------
 function typeInto(el, parts, speed = 22) {
   let i = 0, shown = ""; const full = parts.map((p) => (typeof p === "string" ? p : p.t)).join("");
