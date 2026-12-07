@@ -358,7 +358,7 @@ function paintAgents() {
 function editAgent(a) {
   const isNew = !a, base = a || { name: "", about: "", instructions: "", tools: ["run_python"], mode: "high", steps: 10, color: "#a78bfa" };
   const el = $("ag-edit"); $("ag-list").hidden = true; el.hidden = false;
-  const colors = ["#a78bfa", "#38bdf8", "#4ade80", "#f472b6", "#facc15", "#fb923c", "#f87171", "#e5e7eb"];
+  const dots = { cobalt: "#38bdf8", mint: "#4ade80", amber: "#facc15", violet: "#a78bfa", rose: "#f472b6", silver: "#e5e7eb" }; // the small dot that goes with each mascot
   el.innerHTML = `<div class="sec-h">${isNew ? "New agent" : (a.builtin ? "Customise " : "Edit ") + esc(a.name)}</div>
     <label>Name<input id="ae-name" maxlength="30" spellcheck="false"></label>
     <label>What it's for (shown on its card)<input id="ae-about" maxlength="120"></label>
@@ -366,19 +366,19 @@ function editAgent(a) {
     <div class="sec-h" style="margin-top:6px">Tools</div><div id="ae-tools" class="ae-tools">${Object.entries(TOOL_INFO).map(([k, t]) => `<label class="row"><input type="checkbox" data-t="${k}"> ${t.label}<span class="sub small"> — ${esc(t.desc)}</span></label>`).join("")}</div>
     <label>Thinking<select id="ae-mode">${Object.entries(MODES).filter(([k]) => k !== "ultramode").map(([k, m]) => `<option value="${k}">${m.label}</option>`).join("")}</select></label>
     <label>Most steps per message: <b id="ae-steps-v"></b><input id="ae-steps" type="range" min="2" max="20" step="1"></label>
-    <div class="sec-h">Colour</div><div class="ae-colors">${colors.map((c) => `<button data-c="${c}" style="background:${c}"></button>`).join("")}</div>
+    <div class="sec-h">Mascot</div><div class="ae-masc">${Object.entries(MASCOTS).map(([k, m]) => `<button class="ab-mc" data-k="${k}" style="--ac:${m.accent}" type="button"><img src="${mascotStill(k)}" alt=""><span>${m.name}</span></button>`).join("")}</div>
     <div class="acts" style="margin-top:8px"><button class="btn go" id="ae-save">Save</button><button class="btn" id="ae-cancel">Cancel</button>${a && a.builtin && AG().some((x) => x.id === a.id) ? '<button class="btn stop" id="ae-reset">Reset to default</button>' : ""}</div>`;
   $("ae-name").value = base.name; $("ae-about").value = base.about || ""; $("ae-ins").value = base.instructions; $("ae-mode").value = base.mode;
   $("ae-steps").value = base.steps || 10; $("ae-steps-v").textContent = base.steps || 10; $("ae-steps").oninput = (e) => ($("ae-steps-v").textContent = e.target.value);
   el.querySelectorAll("#ae-tools input").forEach((i) => (i.checked = base.tools.includes(i.dataset.t)));
-  let color = base.color; const paintC = () => el.querySelectorAll(".ae-colors button").forEach((b) => b.classList.toggle("on", b.dataset.c === color)); paintC();
-  el.querySelectorAll(".ae-colors button").forEach((b) => (b.onclick = () => { color = b.dataset.c; paintC(); }));
+  let color = base.color, mascot = agentMascot(base); const paintC = () => el.querySelectorAll(".ae-masc button").forEach((b) => b.classList.toggle("on", b.dataset.k === mascot)); paintC();
+  el.querySelectorAll(".ae-masc button").forEach((b) => (b.onclick = () => { mascot = b.dataset.k; color = dots[mascot]; paintC(); }));
   $("ae-cancel").onclick = () => { el.hidden = true; $("ag-list").hidden = false; paintAgents(); };
   $("ae-reset")?.addEventListener("click", () => { state.settings.agents = AG().filter((x) => x.id !== a.id); save(); $("ae-cancel").click(); });
   $("ae-save").onclick = () => {
     const name = $("ae-name").value.trim(), ins = $("ae-ins").value.trim();
     if (!name || !ins) return toast("Give it a name and instructions");
-    const v = { name, about: $("ae-about").value.trim(), instructions: ins, tools: [...el.querySelectorAll("#ae-tools input:checked")].map((i) => i.dataset.t), mode: $("ae-mode").value, steps: +$("ae-steps").value, color };
+    const v = { name, about: $("ae-about").value.trim(), instructions: ins, tools: [...el.querySelectorAll("#ae-tools input:checked")].map((i) => i.dataset.t), mode: $("ae-mode").value, steps: +$("ae-steps").value, color, mascot };
     if (a && a.builtin) { state.settings.agents = AG().filter((x) => x.id !== a.id); AG().push({ ...v, id: a.id, override: true, builtin: true }); }
     else if (a) Object.assign(AG().find((x) => x.id === a.id), v);
     else AG().push({ ...v, id: "u" + Date.now().toString(36) });

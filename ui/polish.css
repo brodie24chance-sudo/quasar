@@ -165,9 +165,7 @@ input[type=checkbox]:checked{background:var(--accent2)}
 .ae-tools label.row{align-items:flex-start;gap:10px;font-size:.92em;color:var(--text)}
 .ae-tools label.row .sub{display:contents}
 .panel select{font:inherit;background:var(--raise);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:7px 10px}
-.ae-colors{display:flex;gap:8px}
-.ae-colors button{width:24px;height:24px;border-radius:50%;border:2px solid transparent;padding:0}
-.ae-colors button.on{border-color:#fff}
+.ae-masc{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}.ae-masc span{color:var(--ac)}
 .steps{display:flex;flex-direction:column;margin-top:6px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--side);font-size:.88em}
 .step{border-top:1px solid var(--line)}.step:first-child{border-top:0}
 .step summary{display:flex;gap:10px;align-items:center;padding:7px 12px;cursor:pointer;list-style:none;color:var(--sub)}
