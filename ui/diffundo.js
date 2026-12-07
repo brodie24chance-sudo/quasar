@@ -38,7 +38,7 @@ function dfHtml(ops, ctx = 3) {
 }
 
 // the approval card, now with the diff
-approveWrite = async function (node, step, path, content, existed) {
+async function approveWrite(node, step, path, content, existed) {
   const c = cur(), ws = c && c.agent && c.agent.ws; let before = null;
   if (existed && ws) { try { const r = await api().ws_read_full(ws, path); if (r.ok) before = r.text; } catch (e) {} }
   return new Promise((resolve) => {
@@ -54,7 +54,7 @@ approveWrite = async function (node, step, path, content, existed) {
       resolve(ok); };
     box.querySelector(".ok").onclick = () => done(true); box.querySelector(".no").onclick = () => done(false); node._deny = () => { box.remove(); resolve(false); };
   });
-};
+}
 
 // ---------- undo ----------
 const baseUpdateAiDF = updateAi;

@@ -191,47 +191,6 @@ updateAi = function (node, m) {
 })();
 
 // =========================================================== 4. agents: diffs, precise edits, a terminal
-function lineDiff(a, b) {
-  const A = a.split("\n"), B = b.split("\n");
-  let s = 0; while (s < A.length && s < B.length && A[s] === B[s]) s++;
-  let ea = A.length - 1, eb = B.length - 1; while (ea >= s && eb >= s && A[ea] === B[eb]) { ea--; eb--; }
-  const midA = A.slice(s, ea + 1), midB = B.slice(s, eb + 1), out = [];
-  const ctx = 3;
-  for (let i = Math.max(0, s - ctx); i < s; i++) out.push([" ", A[i], i + 1]);
-  if (midA.length * midB.length <= 250000) {
-    // LCS on the changed middle part
-    const n = midA.length, m = midB.length, L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
-    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = midA[i] === midB[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-    let i = 0, j = 0;
-    while (i < n || j < m) {
-      if (i < n && j < m && midA[i] === midB[j]) { out.push([" ", midA[i], s + i + 1]); i++; j++; }
-      else if (j < m && (i >= n || L[i][j + 1] > L[i + 1][j])) { out.push(["+", midB[j], null]); j++; }
-      else { out.push(["-", midA[i], s + i + 1]); i++; }
-    }
-  } else { midA.forEach((l, i) => out.push(["-", l, s + i + 1])); midB.forEach((l) => out.push(["+", l, null])); }
-  for (let i = ea + 1; i < Math.min(A.length, ea + 1 + ctx); i++) out.push([" ", A[i], i + 1]);
-  const add = out.filter((x) => x[0] === "+").length, del = out.filter((x) => x[0] === "-").length;
-  return { rows: out, add, del };
-}
-function diffHtml(d) {
-  return `<div class="diff">${d.rows.slice(0, 600).map(([k, l]) => `<div class="dl ${k === "+" ? "a" : k === "-" ? "d" : ""}"><span class="dk">${k}</span><span class="dt">${esc(l)}</span></div>`).join("")}${d.rows.length > 600 ? '<div class="dl"><span class="dk"></span><span class="dt">… more changes not shown</span></div>' : ""}</div>`;
-}
-// writes to an existing file now show a diff instead of the whole new file
-approveWrite = async function (node, step, path, content, existed) {
-  let old = "";
-  if (existed) { try { const r = await api().ws_read_full(node._agent && cur().agent ? cur().agent.ws : "", path); if (r.ok) old = r.text; } catch (e) {} }
-  return new Promise((resolve) => {
-    const box = document.createElement("div"); box.className = "approve";
-    const d = existed && old ? lineDiff(old, content) : null;
-    box.innerHTML = `<div><b>${esc(node._agent.name)}</b> wants to ${existed ? "change" : "create"} <code>${esc(path)}</code>${d ? ` <span class="dstat"><b class="a">+${d.add}</b> <b class="d">−${d.del}</b></span>` : ` (${(new Blob([content]).size / 1024).toFixed(1)} KB)`}</div>
-      ${d ? diffHtml(d) : `<details open><summary>Preview</summary><pre>${esc(clip(content, 6000))}</pre></details>`}
-      <div class="acts"><button class="btn go ok">Allow</button><button class="btn no">Deny</button></div>`;
-    node.querySelector(".body").appendChild(box); scrollDown(true);
-    box.querySelector(".ok").onclick = () => { box.remove(); resolve(true); };
-    box.querySelector(".no").onclick = () => { box.remove(); resolve(false); };
-    node._deny = () => { box.remove(); resolve(false); };
-  });
-};
 async function approveCommand(node, command) {
   return new Promise((resolve) => {
     const box = document.createElement("div"); box.className = "approve";

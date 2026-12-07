@@ -143,7 +143,7 @@ function confirmInline(btn, label) {
     if (!n || !c) return toast("Give it a name and the command that starts it");
     $("mcp-msg").textContent = "Starting it…";
     const r = await api().mcp_add(n, c, false);
-    $("mcp-msg").textContent = r.ok ? "Connected." : "Added, but it did not start: " + (r.error || "");
+    $("mcp-msg").textContent = r.ok ? "Connected." : r.denied ? r.error : "Added, but it did not start: " + (r.error || "");
     if (r.ok) { $("mcp-name").value = ""; $("mcp-cmd").value = ""; }
     refreshMcp();
   };

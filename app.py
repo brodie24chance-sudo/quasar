@@ -587,6 +587,16 @@ def switch_user():
 WINDOW = None
 
 
+APPROVE_LOCK = threading.Lock()  # one approval dialog at a time
+
+
+def native_confirm(title, message):
+    """OK / Cancel box from Windows itself: stays in front, and Cancel is the default so Enter cannot approve by accident."""
+    import ctypes
+    flags = 0x1 | 0x30 | 0x100 | 0x10000 | 0x40000  # OKCANCEL, ICONWARNING, DEFBUTTON2, SETFOREGROUND, TOPMOST
+    return ctypes.windll.user32.MessageBoxW(None, message, title, flags) == 1
+
+
 class Api:
     # --- accounts (local to this PC)
     def auth_state(self):
@@ -963,10 +973,24 @@ class Api:
         except Exception:
             return False
 
+    # --- approvals: a Windows dialog raised here, so a script in the page cannot answer it
+    def _approve(self, title, intro, exact):
+        if not WINDOW:
+            return False
+        if len(exact) > 1800:
+            exact = f"{exact[:1200]}\n\n... [{len(exact) - 1700} characters not shown] ...\n\n{exact[-500:]}"
+        try:
+            with APPROVE_LOCK:
+                return native_confirm(title, f"{intro}\n\n{exact}")
+        except Exception:
+            return False
+
     # --- running code (chat Run buttons and agents)
     def code_run(self, code, full=False, rid=None, timeout=30, read_dir=None):
-        """full=True is only ever sent after the user clicks 'Run with full access'.
+        """full=True always asks in a Windows dialog first, showing the code.
         read_dir: an agent's workspace, which the code may read (never write)."""
+        if full and not self._approve("Run with full access?", "This Python code can read and change anything your account can:", str(code or "")):
+            return {"ok": False, "output": "Not run: full access was not allowed.", "exit": -1, "ms": 0}
         try:
             return RUNNER.run(code or "", full=bool(full), timeout=max(5, min(int(timeout or 30), 120)), rid=rid,
                               read_dirs=[read_dir] if read_dir else [])
@@ -1112,7 +1136,7 @@ class Api:
         return {"ok": True, "text": raw.decode("utf-8", errors="replace")}
 
     def run_command(self, ws, command, timeout=120):
-        """Run one shell command in the workspace folder. Only called after the user clicked Allow on this exact command.
+        """Run one shell command in the workspace folder. Always asks in a Windows dialog first, showing this exact command.
         Output is capped; the whole process tree is killed at the time limit."""
         cwd = in_workspace(ws, ".")
         if not cwd or not os.path.isdir(cwd):
@@ -1120,6 +1144,10 @@ class Api:
         command = str(command or "").strip()
         if not command:
             return {"ok": False, "output": "Empty command.", "code": -1}
+        if len(command) > 1800:
+            return {"ok": False, "output": "That command is too long to show for approval, so it was not run.", "code": -1}
+        if not self._approve("Run this command?", f"In {cwd}:", command):
+            return {"ok": False, "output": "Not run: the command was not allowed.", "code": -1}
         t0 = time.time()
         try:
             p = subprocess.Popen(command, shell=True, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -1361,6 +1389,8 @@ class Api:
         return MCP.listing()
 
     def mcp_add(self, name, command, trust=False):
+        if not self._approve("Add this tool server?", "Orlune will run this program now and each time it starts" + (", and use its tools without asking:" if trust else ":"), f"{name}\n{command}"):
+            return {"ok": False, "denied": True, "error": "Not added: it was not allowed."}
         return MCP.add(name, command, trust)
 
     def mcp_remove(self, name):
@@ -1679,43 +1709,6 @@ class Api:
         return True
 
 
-RENDER_LOCK = threading.Lock()
-
-
-def render_page(url, settle=1.8):
-    """Load a page that builds itself with JavaScript in a hidden window of the built-in browser (WebView2) and return
-    its visible text. Only public addresses: checked before loading and again where the page ended up."""
-    try:
-        webtools._public(url)
-    except ValueError:
-        return None
-    if not RENDER_LOCK.acquire(timeout=30):
-        return None
-    w = None
-    try:
-        loaded = threading.Event()
-        w = webview.create_window("Orlune page reader", url, hidden=True, width=1280, height=900, focus=False)
-        w.events.loaded += lambda: loaded.set()
-        if not loaded.wait(20):
-            return None
-        time.sleep(settle)  # give the page's scripts a moment to fill it in
-        try:
-            webtools._public(w.get_current_url() or url)
-        except ValueError:
-            return None
-        text = w.evaluate_js("(document.title || '') + '\\n\\n' + (document.body ? document.body.innerText : '')")
-        return str(text or "")[:400000]
-    except Exception:
-        return None
-    finally:
-        if w is not None:
-            try:
-                w.destroy()
-            except Exception:
-                pass
-        RENDER_LOCK.release()
-
-
 def shutdown():
     server.stop = True
     try:
@@ -1930,7 +1923,6 @@ def main():
                                    width=1180, height=780, min_size=(820, 560), background_color="#1a1a1a",
                                    frameless=not classic, easy_drag=False)
     window.events.closed += shutdown
-    webtools.RENDER = render_page
 
     def wire_drop():
         """Dropping a Moku-Update zip anywhere on the window starts the update."""

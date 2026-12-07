@@ -143,20 +143,11 @@ def fetch(url, limit=7000):
         body = re.sub(r"[ \t\r\f\v]+", " ", "".join(p.out))
         body = re.sub(r"\n\s*\n+", "\n\n", body).strip()
         text = (p.title.strip() + "\n\n" if p.title.strip() else "") + body
-    # little or no text usually means the page builds itself with JavaScript: load it in the built-in browser instead
-    if "html" in kind and RENDER and (len(text) < 600 or re.search(r"enable javascript|requires javascript|javascript is (disabled|required)", text, re.I)):
-        try:
-            rendered = RENDER(url)
-            if rendered and len(rendered.strip()) > len(text):
-                text = re.sub(r"\n\s*\n+", "\n\n", rendered).strip()
-        except Exception:
-            pass
     cut = len(text) > limit
     return text[:limit] + (f"\n... [cut: page has {len(text)} characters]" if cut else "")
 
 
 # ---------- deeper search: search, then read the best pages and keep the parts that answer the question ----------
-RENDER = None  # set by the app: a function(url) -> page text, using the built-in browser for pages that need JavaScript
 SKIP_HOSTS = ("youtube.com", "youtu.be", "tiktok.com", "instagram.com", "facebook.com", "x.com", "twitter.com", "pinterest.")
 
 

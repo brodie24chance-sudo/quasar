@@ -102,18 +102,6 @@ const stripFake = (text) => (text || "").replace(/<tool_result[^>]*>[\s\S]*?(<\/
 const clip = (s, n = 4000) => (s.length > n ? s.slice(0, n) + `\n... [cut: ${s.length - n} more characters]` : s);
 
 // ---------- running tools ----------
-async function approveWrite(node, step, path, content, existed) {
-  return new Promise((resolve) => {
-    const box = document.createElement("div"); box.className = "approve";
-    box.innerHTML = `<div><b>${esc(node._agent.name)}</b> wants to ${existed ? "overwrite" : "create"} <code>${esc(path)}</code> (${(new Blob([content]).size / 1024).toFixed(1)} KB)</div>
-      <details><summary>Preview</summary><pre>${esc(clip(content, 6000))}</pre></details>
-      <div class="acts"><button class="btn go ok">Allow</button><button class="btn no">Deny</button></div>`;
-    node.querySelector(".body").appendChild(box); scrollDown(true); Mascot.emote("confused", 30);
-    box.querySelector(".ok").onclick = () => { box.remove(); resolve(true); };
-    box.querySelector(".no").onclick = () => { box.remove(); resolve(false); };
-    node._deny = () => { box.remove(); resolve(false); };
-  });
-}
 async function runTool(node, m, call, ws) {
   const a = call.args || {}, agent = node._agent;
   if (!agent.tools.includes(call.name) || !TOOL_INFO[call.name]) return `Error: there is no tool called ${call.name} here. Available: ${agent.tools.join(", ")}.`;

@@ -29,13 +29,14 @@ New-Item -ItemType Directory -Force dist\Orlune\resources | Out-Null
 Get-ChildItem resources -File | Where-Object { $_.Extension -ne '.gguf' } | Copy-Item -Destination dist\Orlune\resources\ -Force
 # every engine folder (resources\sd image engine, resources\python code runner, ...), never model files
 Get-ChildItem resources -Directory | ForEach-Object { Copy-Item $_.FullName dist\Orlune\resources\ -Recurse -Force }
-foreach ($need in 'resources\sd\sd-server.exe', 'resources\python\python.exe', 'resources\python\moku_boot.py', 'resources\python\Lib\site-packages\sympy\__init__.py', '_internal\ui\vendor\katex\katex.min.js', '_internal\ui\vendor\mermaid\mermaid.min.js', '_internal\ui\fc.css', '_internal\ui\mascot-sheet.png', 'Orlune.exe') {
+foreach ($need in 'resources\sd\sd-server.exe', 'resources\python\python.exe', 'resources\python\moku_boot.py', 'resources\python\Lib\site-packages\sympy\__init__.py', '_internal\ui\vendor\katex\katex.min.js', '_internal\ui\vendor\mermaid\mermaid.min.js', '_internal\ui\fc.css', 'Orlune.exe') {
     if (-not (Test-Path "dist\Orlune\$need")) { throw "build is missing $need" }
 }
 if (-not (Test-Path dist\Orlune\resources\BODDA-1.gguf)) { Copy-Item resources\BODDA-1.gguf dist\Orlune\resources\ }
 
 # 2. the installer: a small single exe (also used as Uninstall.exe). It downloads the app from the GitHub release.
-Copy-Item ui\mascot.js, ui\mascot-sheet.png, ui\icon.png setup_ui\ -Force
+Copy-Item ui\icon.png setup_ui\ -Force
+Copy-Item ui\agent-mascots\cobalt\still.png setup_ui\mascot.png -Force
 & $py -m PyInstaller --log-level ERROR --noconfirm --onefile --noconsole --name Orlune-Setup --icon app.ico --distpath dist_tmp --add-data "setup_ui;setup_ui" --collect-all webview setup.py
 Remove-Item -Recurse -Force installer -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force installer | Out-Null
