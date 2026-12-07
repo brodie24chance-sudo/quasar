@@ -67,5 +67,5 @@ if (fxPreview()) {
       return new Response(stream, { status: 200, headers: { "Content-Type": "text/event-stream" } });
     });
   };
-  if (!api().perf_status) api().perf_status = async () => ({ ok: true, ram_total: 34.2e9, ram_used: 18e9 + Math.random() * 3e8, engine_ram: 6.7e9 });
+  if (!api().perf_status) api().perf_status = async () => ({ ok: true, ram_total: 34.2e9, ram_used: 18e9 + Math.random() * 3e8, engine_ram: 6.7e9, cpu: Math.round(18 + Math.random() * 20), disk_total: 1e12, disk_used: 6.2e11 });
 }

@@ -26,3 +26,12 @@ body:not(.nosb) #sb-open{display:none!important}
 
 /* Chat and Code: a large thinking orb */
 .line.ai .body>canvas.msc.orb{filter:brightness(1.45) saturate(1.2) drop-shadow(0 0 9px rgba(150,130,255,.55))!important}
+
+/* one small meter, four readings: the thin line under each is its level */
+#gpu-chip{gap:0!important;padding:3px 4px!important;border:1px solid var(--line)!important;border-radius:8px!important;font-size:10px!important;line-height:1.2;height:auto!important}
+#gpu-chip .g-m{display:inline-flex;flex-direction:column;gap:3px;padding:0 6px;--m:#a78bfa}#gpu-chip .g-m[hidden]{display:none}
+#gpu-chip .g-cpu{--m:#4aa3ff}#gpu-chip .g-ram{--m:#4ade80}#gpu-chip .g-ssd{--m:#ffab41}
+#gpu-chip .g-t{display:flex!important;justify-content:space-between;gap:4px;min-width:40px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+#gpu-chip .g-t em{font-style:normal;color:var(--m)}
+#gpu-chip .g-m .g-bar{width:100%;height:2px;display:block}#gpu-chip .g-m .g-bar b{background:var(--m)!important}
+#gpu-chip .g-m.warn .g-t em{color:#ff5c5c}#gpu-chip .g-m.warn .g-bar b{background:#ff5c5c!important}

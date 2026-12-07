@@ -597,6 +597,28 @@ def native_confirm(title, message):
     return ctypes.windll.user32.MessageBoxW(None, message, title, flags) == 1
 
 
+CPU_SAMPLE = {"t": 0.0, "idle": 0, "all": 0, "pct": None}
+
+
+def cpu_percent():
+    """Processor use since the last sample, as Windows counts it. None until there are two samples."""
+    try:
+        import ctypes
+        if time.time() - CPU_SAMPLE["t"] < 0.8:
+            return CPU_SAMPLE["pct"]
+        v = [ctypes.c_ulonglong() for _ in range(3)]  # idle, kernel (includes idle), user
+        if not ctypes.windll.kernel32.GetSystemTimes(*[ctypes.byref(x) for x in v]):
+            return None
+        idle, total = v[0].value, v[1].value + v[2].value
+        d_all, d_idle = total - CPU_SAMPLE["all"], idle - CPU_SAMPLE["idle"]
+        if CPU_SAMPLE["t"] and d_all > 0:
+            CPU_SAMPLE["pct"] = round(max(0.0, min(100.0, 100.0 * (d_all - d_idle) / d_all)))
+        CPU_SAMPLE.update(t=time.time(), idle=idle, all=total)
+        return CPU_SAMPLE["pct"]
+    except Exception:
+        return None
+
+
 class Api:
     # --- accounts (local to this PC)
     def auth_state(self):
@@ -1633,7 +1655,13 @@ class Api:
 
     def perf_status(self):
         """For the live performance panel: system memory, and how much of it the model engine holds."""
-        out = {"ok": True, "ram_total": 0, "ram_used": 0, "engine_ram": 0}
+        out = {"ok": True, "ram_total": 0, "ram_used": 0, "engine_ram": 0, "cpu": cpu_percent(), "disk_total": 0, "disk_used": 0}
+        try:  # the drive the models live on
+            import shutil
+            du = shutil.disk_usage(MODELS_DIR if os.path.isdir(MODELS_DIR) else DATA_DIR)
+            out.update(disk_total=du.total, disk_used=du.total - du.free)
+        except Exception:
+            pass
         try:
             total, avail = specs._ram()
             out.update(ram_total=total, ram_used=total - avail)

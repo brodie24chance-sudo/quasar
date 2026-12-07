@@ -48,30 +48,36 @@ updateAi = function (node, m) {
   paint();
 })();
 
-// ---------- graphics memory in the top bar ----------
+// ---------- GPU, CPU, RAM and SSD in the top bar, one chip, one colour each ----------
 (function () {
   const chip = document.createElement("button"); chip.id = "gpu-chip"; chip.className = "chip"; chip.hidden = true;
-  chip.title = "Graphics card memory in use (the same number Task Manager shows)";
-  chip.innerHTML = '<span class="g-t"></span><i class="g-bar"><b></b></i>';
+  chip.title = "Live performance (click to open)";
+  chip.innerHTML = ["gpu", "cpu", "ram", "ssd"].map((k) => `<span class="g-m g-${k}" hidden><span class="g-t"></span><i class="g-bar"><b></b></i></span>`).join("");
   chip.onclick = () => openPanel("usage");
   $("chip").replaceWith(chip);
   const old = $("chip") || null;
+  const gb = (n) => n / 1073741824;
+  function set(k, text, f, full) {
+    const m = chip.querySelector(".g-" + k); m.hidden = false; chip.hidden = false;
+    m.querySelector(".g-t").innerHTML = `<em>${k.toUpperCase()}</em>${text}`; m.querySelector(".g-bar b").style.width = Math.round(Math.min(1, f) * 100) + "%";
+    m.classList.toggle("warn", f >= 0.92); m.title = full;
+  }
   async function tick() {
     if (document.hidden) return;
-    let s; try { s = await api().gpu_status(); } catch (e) { return; }
-    if (!s || !s.ok || !s.total) { chip.hidden = true; return; }
-    const f = Math.min(1, s.used / s.total);
-    chip.hidden = false;
-    chip.querySelector(".g-t").textContent = `GPU ${(s.used / 1073741824).toFixed(1)} / ${(s.total / 1073741824).toFixed(0)} GB`;
-    chip.querySelector(".g-bar b").style.width = (f * 100).toFixed(0) + "%";
-    chip.classList.toggle("warn", f >= 0.92);
+    try { const s = await api().gpu_status(); if (s && s.ok && s.total) set("gpu", gb(s.used).toFixed(1), s.used / s.total, `Graphics memory: ${gb(s.used).toFixed(1)} of ${gb(s.total).toFixed(0)} GB`); } catch (e) {}
+    try {
+      const p = await api().perf_status(); if (!p) return;
+      if (p.cpu != null) set("cpu", p.cpu + "%", p.cpu / 100, `Processor: ${p.cpu}% busy`);
+      if (p.ram_total) set("ram", gb(p.ram_used).toFixed(1), p.ram_used / p.ram_total, `Memory: ${gb(p.ram_used).toFixed(1)} of ${gb(p.ram_total).toFixed(0)} GB`);
+      if (p.disk_total) set("ssd", Math.round((p.disk_used / p.disk_total) * 100) + "%", p.disk_used / p.disk_total, `Drive: ${gb(p.disk_total - p.disk_used).toFixed(0)} GB free of ${gb(p.disk_total).toFixed(0)} GB`);
+    } catch (e) {}
   }
-  tick(); setInterval(tick, 4000);
+  setTimeout(tick, 600); setInterval(tick, 3000);
   // the old chip showed "GPU" / "CPU": keep that information in the tooltip
   const baseSetChipK = setChip;
   setChip = function (s) {
     const hold = document.createElement("span"); hold.id = "chip"; hold.hidden = true; if (!$("chip")) document.body.appendChild(hold);
-    baseSetChipK(s); chip.title = `Running on ${s.mode || "?"} · graphics card memory in use`;
+    baseSetChipK(s); chip.title = `Running on ${s.mode || "?"} · click for live performance`;
   };
 })();
 
