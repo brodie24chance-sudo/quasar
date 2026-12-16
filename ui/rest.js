@@ -87,3 +87,27 @@
     if (u) u.hidden = !can;
   };
 })();
+
+// ---------- the model goes by its real name ----------
+// Local models do not reliably know what they are and often say "Claude" or "Gemini", so chats, agents and Code mode tell them.
+let whoFile = "";
+function whoLine() {
+  if (!whoFile) return "";
+  const name = parseModel(whoFile.replace(/-\d{5}-of-\d{5}$/, "")).pretty;
+  return `The language model you run on is ${name}, running on the user's own PC inside the Orlune app. If asked what model or AI you are, or who made you, go by that. Never claim to be a different one, such as Claude, ChatGPT or Gemini.`;
+}
+const whoRead = async () => { try { whoFile = (await api().get_status()).model || ""; } catch (e) {} };
+const baseSetChipWho = setChip;
+setChip = function (s) { if (s && s.model) whoFile = s.model; return baseSetChipWho(s); };
+const baseBuildMessagesWho = buildMessages;
+buildMessages = async function (chat, text, reply) {
+  const msgs = await baseBuildMessagesWho(chat, text, reply);
+  await whoRead();
+  const who = houseOn() ? "" : whoLine();  // Orlune's own setups already say who they are
+  if (!who) return msgs;
+  if (msgs[0] && msgs[0].role === "system") msgs[0] = { ...msgs[0], content: who + "\n\n" + msgs[0].content };
+  else msgs.unshift({ role: "system", content: who });
+  return msgs;
+};
+const baseToolSpecWho = toolSpec;  // agents and Code mode build their instructions here
+toolSpec = function (...args) { const who = whoLine(); return (who ? who + "\n\n" : "") + baseToolSpecWho(...args); };

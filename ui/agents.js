@@ -69,8 +69,23 @@ function toolSpec(agent, ws) {
     (ws ? `\n\nThe workspace folder is: ${ws}\nFile paths for the file tools are relative to it.${(cur() && cur().agent && cur().agent.file) ? `\nThe user pointed you at this file: ${cur().agent.file} (when they say "this file" or "it", they mean this one).` : ""}` : (agent.tools.some((t) => FILE_TOOLS.includes(t)) ? "\n\nNo workspace folder is set, so the file tools are off. If you need files, tell the user to pick a folder." : ""));
 }
 const CODE_LANG = /^(python|py|js|javascript|ts|typescript|bash|sh|powershell|ps1|lua|c|cpp|cs|java|go|rust|html|css|sql)$/i;
+// Qwen's newer models ask for tools as <function=name><parameter=key>value</parameter></function>
+function xmlCall(text) {
+  let found = null;
+  const fn = /<function=([\w-]+)>([\s\S]*?)(?:<\/function>|<\/tool_call>)/g; let f;
+  while ((f = fn.exec(text))) {
+    if ((text.slice(0, f.index).split("```").length - 1) % 2) continue;  // inside a code block: an example
+    const args = {}, first = /\((\w+)/.exec((TOOL_INFO[f[1]] || {}).sig || "");
+    const par = /<parameter(?:=([\w-]+))?>([\s\S]*?)<\/parameter>/g; let p;
+    while ((p = par.exec(f[2]))) { const key = p[1] || (first && first[1]); if (key) args[key] = p[2].replace(/^\r?\n|\r?\n$/g, ""); }
+    found = { name: f[1], args };
+  }
+  return found;
+}
 function parseTool(text) {
   if (!text) return null;
+  const xml = xmlCall(text);
+  if (xml) return xml;
   // ignore code blocks in real programming languages: those are examples, not calls
   const clean = text.replace(/```(\w*)[^\n]*\n[\s\S]*?```/g, (m, lang) => (CODE_LANG.test(lang) ? "" : m.replace(/```\w*/g, "")));
   const cands = [];
@@ -96,7 +111,7 @@ function parseTool(text) {
   const tagged = /<tool>([\s\S]*)$/.exec(clean);  // an unfinished or garbled <tool> block
   return tagged ? regexCall(tagged[1]) : null;
 }
-const beforeTool = (text) => (text || "").split(/<tool>|<tool_result|\{\s*"name"/)[0].replace(/```\w*\s*$/, "").trim();
+const beforeTool = (text) => (text || "").split(/<tool>|<tool_call>|<function=|<tool_result|\{\s*"name"/)[0].replace(/```\w*\s*$/, "").trim();
 // a model sometimes writes its own <tool_result> block (made up, never run): remove it, it is not a real result
 const stripFake = (text) => (text || "").replace(/<tool_result[^>]*>[\s\S]*?(<\/tool_result>|$)/gi, "").replace(/<\/?tool_result[^>]*>/gi, "").trim();
 const clip = (s, n = 4000) => (s.length > n ? s.slice(0, n) + `\n... [cut: ${s.length - n} more characters]` : s);
@@ -274,7 +289,7 @@ $("stop").addEventListener("click", () => {
 const baseUpdateAiAg = updateAi;
 updateAi = function (node, m) {
   if (m.hold && m.content) { const shown = m.content; m.content = ""; baseUpdateAiAg(node, m); m.content = shown; }
-  else if (m.steps && m.content) { const shown = m.content; m.content = beforeTool(shown) || (parseTool(shown) || /<tool>|<tool_result/.test(shown) ? "" : shown); baseUpdateAiAg(node, m); m.content = shown; }
+  else if (m.steps && m.content) { const shown = m.content; m.content = beforeTool(shown) || (parseTool(shown) || /<tool>|<tool_call>|<function=|<tool_result/.test(shown) ? "" : shown); baseUpdateAiAg(node, m); m.content = shown; }
   else baseUpdateAiAg(node, m);
   if (m.steps) paintSteps(node, m);
 };
