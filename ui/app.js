@@ -302,7 +302,7 @@ async function refreshModels() {
     const d = document.createElement("div"), on = m.path === active; d.className = "card" + (on ? " active" : ""); d.style.animationDelay = i * 50 + "ms";
     const notChat = m.kind && m.kind !== "chat";
     d.innerHTML = `<div class="row1"><span class="nm">${esc(m.name)}</span><span class="badge">${gb(m.size)}</span></div>
-      <div class="row1" style="margin-top:6px">${notChat ? `<span class="fit no">${m.kind === "image" ? "Image-generation model, not a chat model" : "Damaged or not a model file"}</span>` : fitTag(m.fit)}</div>
+      <div class="row1" style="margin-top:6px">${notChat ? `<span class="fit no">${m.kind === "partial" ? "Missing a part. Download it again to finish" : m.kind === "image" ? "Image-generation model, not a chat model" : "Damaged or not a model file"}</span>` : fitTag(m.fit)}</div>
       <div class="row1" style="margin-top:8px"><span class="dim small">${m.source}${m.arch ? " · " + esc(m.arch) : ""}</span><span>${on ? '<span class="dim">active</span>' : `${notChat ? "" : '<button class="btn load">Load</button>'} ${m.source === "downloaded" ? '<button class="btn del">Delete</button>' : ""}`}</span></div>`;
     d.querySelector(".load")?.addEventListener("click", () => switchModel(m));
     d.querySelector(".del")?.addEventListener("click", async () => { if (!confirm(`Delete ${m.name}?`)) return; const r = await api().delete_model(m.path); r.ok ? (toast("Deleted"), refreshModels()) : toast(r.error); });

@@ -78,6 +78,27 @@ def _is_loadable(name):
     return m is None or m.group(1) == "00001"
 
 
+SPLIT = re.compile(r"-(\d{5})-of-(\d{5})\.gguf$", re.I)
+
+
+def split_parts(name):
+    """Every file that makes up this model, part 1 first. A big model is often cut into several files."""
+    m = SPLIT.search(name)
+    if not m or not 1 < int(m.group(2)) <= 200:
+        return [name]
+    return [f"{name[:m.start()]}-{i:05d}-of-{m.group(2)}.gguf" for i in range(1, int(m.group(2)) + 1)]
+
+
+def missing_message(path):
+    """Empty when every part is on disk, else what to tell the person."""
+    parts = split_parts(path)
+    gone = [i for i, p in enumerate(parts, 1) if not os.path.isfile(p)]
+    if not gone:
+        return ""
+    return (f"Part {', '.join(map(str, gone))} of {len(parts)} of this model is missing. "
+            "Open Models and download it again to finish it.")
+
+
 def list_local_models():
     out = []
     for folder, src in ((RES_DIR, "bundled"), (MODELS_DIR, "downloaded")):
@@ -86,9 +107,10 @@ def list_local_models():
         for f in sorted(os.listdir(folder)):
             p = os.path.join(folder, f)
             if os.path.isfile(p) and _is_loadable(f):
-                out.append({"path": p, "name": f[:-5], "size": os.path.getsize(p), "source": src,
-                            "kind": ggufinfo.kind(p), "arch": ggufinfo.architecture(p) or "",
-                            "fit": SPECS.fit(os.path.getsize(p))})
+                size = sum(os.path.getsize(x) for x in split_parts(p) if os.path.isfile(x))
+                out.append({"path": p, "name": f[:-5], "size": size, "source": src,
+                            "kind": "partial" if missing_message(p) else ggufinfo.kind(p), "arch": ggufinfo.architecture(p) or "",
+                            "fit": SPECS.fit(size)})
     return out
 
 
@@ -255,6 +277,9 @@ class ServerManager:
             if self._cur(gen):
                 self.state, self.message = "error", "No model found. Open Models and download or pick one."
             return
+        gone = missing_message(model_path)
+        if gone:  # the engine would only fail on every retry
+            return self._recover(gen, model_path, gone)
         k = ggufinfo.kind(model_path)
         if k != "chat":  # wrong kind of file: no point retrying with less GPU
             name = os.path.basename(model_path)
@@ -507,64 +532,102 @@ class Downloader:
         threading.Thread(target=self._run, args=(repo, filename), daemon=True).start()
         return {"ok": True}
 
-    def _run(self, repo, filename):
-        dest = os.path.join(MODELS_DIR, filename)
-        part = dest + ".part"
-        try:
-            url = f"{HF}/{repo}/resolve/main/{filename}"
-            # first choice: several connections at once (much faster); it says False when the server can't do ranges
-            marks = []
+    def _plan(self, repo, filename):
+        """[(file, size)] still to fetch, plus the bytes already here and the full total. Size 0 means not known."""
+        parts = split_parts(filename)
+        if len(parts) == 1:
+            return [(filename, 0)], 0, 0
+        r = requests.get(f"{HF}/api/models/{repo}/tree/main", headers=UA, timeout=15)
+        r.raise_for_status()
+        sizes = {f["path"]: f.get("size", 0) for f in r.json() if f.get("type") == "file"}
+        if not all(sizes.get(p) for p in parts):
+            raise RuntimeError("Some parts of this model are not on Hugging Face. Pick a different file.")
+        todo, have, started = [], 0, 0
+        for p in parts:
+            dest = os.path.join(MODELS_DIR, p)
+            if os.path.isfile(dest) and os.path.getsize(dest) == sizes[p]:
+                have += sizes[p]
+                continue
+            todo.append((p, sizes[p]))
+            if os.path.isfile(dest + ".part"):
+                started += os.path.getsize(dest + ".part")
+        total = sum(sizes[p] for p in parts)
+        need, free = total - have - started, shutil.disk_usage(MODELS_DIR).free
+        if need > free - 200 * 1024 * 1024:
+            raise RuntimeError(f"Not enough disk space. Need {need / 1e9:.1f} GB, free {free / 1e9:.1f} GB.")
+        return todo, have, total
 
-            def progress(done, total):
-                now = time.time()
-                marks.append((now, done))
-                while len(marks) > 1 and now - marks[0][0] > 4:
-                    marks.pop(0)
-                span = now - marks[0][0]
-                speed = (done - marks[0][1]) / span if span > 0.5 else self.s.get("speed", 0)
-                self.s.update(total=total, done=done, speed=speed, eta=int((total - done) / speed) if speed > 1 else 0)
-            fast = parallel.download(url, part, dict(UA), lambda: self.cancel, progress)
-            if fast:
-                os.replace(part, dest)
-                self.s.update(active=False, finished=True, speed=0, eta=0)
-                return
-            if fast is None:  # paused or cancelled; what arrived is kept
-                self.s.update(active=False, error="Cancelled.")
-                return
-            have = os.path.getsize(part) if os.path.exists(part) else 0
-            headers = dict(UA)
-            if have:
-                headers["Range"] = f"bytes={have}-"
-            with requests.get(url, headers=headers, stream=True, timeout=30, allow_redirects=True) as r:
-                if r.status_code in (401, 403):
-                    raise RuntimeError("This model needs a Hugging Face login (gated). Pick a different one.")
-                if r.status_code == 404:
-                    raise RuntimeError("File not found on Hugging Face.")
-                if r.status_code == 416:  # already complete
-                    have = 0
-                    os.replace(part, dest)
-                    self.s.update(active=False, finished=True)
-                    return
-                r.raise_for_status()
-                resumed = r.status_code == 206
-                if not resumed:
-                    have = 0
-                total = have + int(r.headers.get("Content-Length", 0))
-                free = shutil.disk_usage(MODELS_DIR).free
-                if total and total - have > free - 200 * 1024 * 1024:
-                    raise RuntimeError(f"Not enough disk space. Need {(total - have) / 1e9:.1f} GB, free {free / 1e9:.1f} GB.")
-                self.s.update(total=total, done=have)
-                with open(part, "ab" if resumed else "wb") as f:
-                    for chunk in r.iter_content(1024 * 256):
-                        if self.cancel:
-                            self.s.update(active=False, error="Cancelled.")
-                            return
-                        f.write(chunk)
-                        self.s["done"] += len(chunk)
-            os.replace(part, dest)
-            self.s.update(active=False, finished=True)
+    def _run(self, repo, filename):
+        try:
+            todo, base, total = self._plan(repo, filename)
+            count = len(split_parts(filename))
+            for name, size in todo:
+                if count > 1:
+                    self.s["note"] = f"part {split_parts(filename).index(name) + 1} of {count}"
+                if not self._one(repo, name, base, total):
+                    return  # paused or cancelled
+                base += size
+            if total:
+                self.s.update(done=total, total=total)
+            self.s.update(active=False, finished=True, speed=0, eta=0)
         except Exception as e:  # network errors, disk errors...
             self.s.update(active=False, error=str(e) if isinstance(e, RuntimeError) else f"Download failed: {e}")
+
+    def _one(self, repo, filename, base, whole):
+        """One file. base = bytes of earlier parts, whole = size of all parts (0 for a single file)."""
+        dest = os.path.join(MODELS_DIR, filename)
+        part = dest + ".part"
+        url = f"{HF}/{repo}/resolve/main/{filename}"
+        # first choice: several connections at once (much faster); it says False when the server can't do ranges
+        marks = []
+
+        def progress(done, total):
+            done, total = base + done, whole or total
+            now = time.time()
+            marks.append((now, done))
+            while len(marks) > 1 and now - marks[0][0] > 4:
+                marks.pop(0)
+            span = now - marks[0][0]
+            speed = (done - marks[0][1]) / span if span > 0.5 else self.s.get("speed", 0)
+            self.s.update(total=total, done=done, speed=speed, eta=int((total - done) / speed) if speed > 1 else 0)
+        fast = parallel.download(url, part, dict(UA), lambda: self.cancel, progress)
+        if fast:
+            os.replace(part, dest)
+            return True
+        if fast is None:  # paused or cancelled; what arrived is kept
+            self.s.update(active=False, error="Cancelled.")
+            return False
+        have = os.path.getsize(part) if os.path.exists(part) else 0
+        headers = dict(UA)
+        if have:
+            headers["Range"] = f"bytes={have}-"
+        with requests.get(url, headers=headers, stream=True, timeout=30, allow_redirects=True) as r:
+            if r.status_code in (401, 403):
+                raise RuntimeError("This model needs a Hugging Face login (gated). Pick a different one.")
+            if r.status_code == 404:
+                raise RuntimeError("File not found on Hugging Face.")
+            if r.status_code == 416:  # already complete
+                have = 0
+                os.replace(part, dest)
+                return True
+            r.raise_for_status()
+            resumed = r.status_code == 206
+            if not resumed:
+                have = 0
+            total = have + int(r.headers.get("Content-Length", 0))
+            free = shutil.disk_usage(MODELS_DIR).free
+            if total and total - have > free - 200 * 1024 * 1024:
+                raise RuntimeError(f"Not enough disk space. Need {(total - have) / 1e9:.1f} GB, free {free / 1e9:.1f} GB.")
+            self.s.update(total=whole or total, done=base + have)
+            with open(part, "ab" if resumed else "wb") as f:
+                for chunk in r.iter_content(1024 * 256):
+                    if self.cancel:
+                        self.s.update(active=False, error="Cancelled.")
+                        return False
+                    f.write(chunk)
+                    self.s["done"] += len(chunk)
+        os.replace(part, dest)
+        return True
 
 
 downloader = Downloader()
@@ -1592,6 +1655,8 @@ class Api:
             return {"ok": False, "error": "That is an image-generation model, not a chat model. Use Image mode and the Image models tab."}
         if ms[path]["kind"] == "broken":
             return {"ok": False, "error": "That file is damaged or not a model. Delete it and download it again."}
+        if ms[path]["kind"] == "partial":
+            return {"ok": False, "error": missing_message(path)}
         server.load(path)
         return {"ok": True}
 
@@ -1601,7 +1666,10 @@ class Api:
         if os.path.abspath(path) == os.path.abspath(server.model_path):
             return {"ok": False, "error": "Switch to another model first."}
         try:
-            os.remove(path)
+            for p in split_parts(path):
+                for x in (p, p + ".part", p + ".part.json"):
+                    if os.path.isfile(x):
+                        os.remove(x)
             return {"ok": True}
         except OSError as e:
             return {"ok": False, "error": str(e)}
@@ -1632,8 +1700,14 @@ class Api:
         try:
             r = requests.get(f"{HF}/api/models/{repo}/tree/main", headers=UA, timeout=15)
             r.raise_for_status()
-            return {"ok": True, "files": [{"name": f["path"], "size": f.get("size", 0), "fit": SPECS.fit(f.get("size", 0))}
-                                          for f in r.json() if f.get("type") == "file" and _is_loadable(f["path"])]}
+            sizes = {f["path"]: f.get("size", 0) for f in r.json() if f.get("type") == "file"}
+            out = []
+            for name in sizes:
+                parts = split_parts(name)
+                if _is_loadable(name) and all(p in sizes for p in parts):
+                    size = sum(sizes[p] for p in parts)  # a split model is one download of all its parts
+                    out.append({"name": name, "size": size, "fit": SPECS.fit(size), "parts": len(parts)})
+            return {"ok": True, "files": out}
         except Exception:
             return {"ok": False, "error": "Couldn't list files for this model."}
 
@@ -1695,7 +1769,9 @@ class Api:
         out = []
         s = downloader.s
         if s.get("name"):
-            out.append({"id": "hf", "label": s["name"][:-5] if s["name"].endswith(".gguf") else s["name"], "done": s.get("done", 0),
+            label = s["name"][:-5] if s["name"].endswith(".gguf") else s["name"]
+            label = SPLIT.sub("", s["name"]) + f" ({s['note']})" if s.get("note") else label
+            out.append({"id": "hf", "label": label, "done": s.get("done", 0),
                         "total": s.get("total", 0), "speed": s.get("speed", 0), "active": bool(s.get("active")),
                         "finished": bool(s.get("finished")), "paused": bool(getattr(downloader, "paused", False)) and not s.get("active"),
                         "error": "" if getattr(downloader, "paused", False) else s.get("error", "")})

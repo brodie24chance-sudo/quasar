@@ -105,7 +105,7 @@ refreshModels = async function () {
     const tags = [];
     if (r === best) tags.push('<span class="mv-tag best">★ Best on this PC</span>');
     if (r === bestCode && r !== best) tags.push('<span class="mv-tag code">Best for code</span>');
-    const why = r.notChat ? (m.kind === "image" ? "Makes pictures, not a chat model. Use it from Image models." : "Damaged or not a model file.")
+    const why = r.notChat ? (m.kind === "partial" ? "Part of this model is missing. Download it again from Browse online to finish it." : m.kind === "image" ? "Makes pictures, not a chat model. Use it from Image models." : "Damaged or not a model file.")
       : p.projector ? "Vision add-on file. It goes with a model and can't chat on its own."
       : p.helper ? "Helper file, not a chat model. It speeds up a bigger model and can't run on its own."
       : p.quant && p.quant.tier.q === 1 ? "Squeezed too hard to think straight. Expect garbage and loops; pick another file of this model." : "";
